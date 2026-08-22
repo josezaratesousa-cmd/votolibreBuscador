@@ -20,6 +20,8 @@ import { fmt, f1, color, esc, capaFlotante } from '../nucleo/util.js';
 import { HIJOS, NIVEL, NIVEL_HOJA } from '../nucleo/config.js';
 import { mostrarTip, moverTip, ocultarTip } from './mapa.js';
 import { cargarHijos } from '../nucleo/datos.js';
+import * as C from '../nucleo/conjunto.js';
+import * as G from '../nucleo/grafo_conjunto.js';
 import { suscribir } from '../nucleo/estado.js';
 
 let wrap, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
@@ -395,11 +397,20 @@ const hondura = id => (id.match(/[-.#]/g) || []).length;
 export function estadoVista() {
   const posiciones = {};
   pos.forEach((v, k) => { posiciones[k] = [Math.round(v.x), Math.round(v.y)]; });
+  // El conjunto SI va entero en el archivo, al contrario que el resto: sus
+  // unidades no se pueden rehidratar desde el arbol estatico (los centros
+  // vienen del API) ni volver a buscarse, porque el buscador podria devolver
+  // otra cosa manana. Son ~200 bytes por unidad.
+  const conjunto = C.cuantos()
+    ? { consulta: C.consulta(), unidades: C.lista() }
+    : null;
+
   return {
     v: VERSION_VISTA,
     generado: new Date().toISOString(),
     cargo: estado.cargo,
     raiz: estado.actual,
+    conjunto,
     expandidos: [...estado.expandidos],
     seleccion: estado.seleccion || null,
     posiciones,
@@ -442,9 +453,20 @@ export async function aplicarVista(obj) {
   if (obj.v > VERSION_VISTA) { aviso('Vista de una versión más nueva'); return; }
 
   if (obj.cargo && obj.cargo !== estado.cargo) await pedirCargo(obj.cargo);
+
+  // El conjunto se rehidrata ANTES de navegar: si la vista estaba sobre el
+  // grafo de una busqueda, esa raiz no existe hasta haberlo reconstruido.
+  C.vaciar();
+  G.limpiar();
+  if (obj.conjunto && obj.conjunto.unidades && obj.conjunto.unidades.length) {
+    C.agregar(obj.conjunto.unidades, obj.conjunto.consulta || '');
+    G.construir();
+  }
+
   if (!nodo(obj.raiz)) { aviso(`La unidad ${obj.raiz} ya no existe`); return; }
 
   navegar(obj.raiz);                 // limpia posiciones y ramas
+  if (obj.conjunto) G.construir();   // repone los grupos, que nacen desplegados
   estado.etiquetaNodo = obj.etiqueta || estado.etiquetaNodo;
   estado.tamanoNodo   = obj.tamano   || estado.tamanoNodo;
   estado.ocultos      = new Set(obj.ocultos || []);
