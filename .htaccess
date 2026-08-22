@@ -1,0 +1,16 @@
+# No servir fuentes ni artefactos del módulo por HTTP
+<FilesMatch "\.(zip|csv|xlsx|log)$">
+  Require all denied
+</FilesMatch>
+<Files "error_log">
+  Require all denied
+</Files>
+Options -Indexes
+
+# Mientras el módulo está en desarrollo: nada de caché en código ni datos.
+# Con módulos ES el navegador puede quedarse con una mezcla de versiones
+# viejas y nuevas, y el fallo resultante no se parece a ningún bug real.
+<FilesMatch "\.(js|css|json|html)$">
+  Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
+</FilesMatch>

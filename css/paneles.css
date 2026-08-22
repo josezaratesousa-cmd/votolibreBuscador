@@ -1,0 +1,77 @@
+/* ============================================================
+   Divisores arrastrables, panel lateral plegable y barras de
+   desplazamiento con estilo propio.
+   ============================================================ */
+
+/* ── divisores ── */
+.divisor{flex:none;background:var(--border);position:relative;transition:background .15s}
+.divisor::after{                       /* zona de agarre mayor que la línea */
+  content:'';position:absolute;inset:-3px;
+}
+.divisor:hover,.divisor.activo{background:var(--yellow-d)}
+
+.divisor-v{width:1px;cursor:col-resize}
+.divisor-v::before{                    /* asa central */
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:3px;height:34px;border-radius:2px;background:var(--border);
+}
+.divisor-v:hover::before{background:var(--yellow)}
+
+.divisor-h{height:1px;cursor:row-resize}
+.divisor-h::before{
+  content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:34px;height:3px;border-radius:2px;background:var(--border);
+}
+.divisor-h:hover::before{background:var(--yellow)}
+
+/* mientras se arrastra, nada de selección ni de cursores cambiantes */
+body.arrastrando{user-select:none}
+body.arrastrando *{cursor:inherit!important}
+
+/* ── panel lateral plegable ── */
+body.sin-sidebar .sidebar,
+body.sin-sidebar .divisor-v{display:none}
+
+#btnSidebar{font-size:15px;line-height:1}
+#btnSidebar[aria-expanded="false"]{color:var(--yellow);border-color:var(--yellow-d)}
+
+@media(max-width:960px){
+  .divisor-v{display:none}
+}
+
+/* ── barras de desplazamiento ──────────────────────────────────
+   Se reemplaza el diseño nativo por uno acorde al tema. Firefox
+   solo admite scrollbar-width/color; el resto usa ::-webkit.
+   ──────────────────────────────────────────────────────────── */
+.sidebar,.contenido,#lienzo,.dw-body,.bc-panel{
+  scrollbar-width:thin;
+  scrollbar-color:var(--bg4) transparent;
+}
+.sidebar::-webkit-scrollbar,
+.contenido::-webkit-scrollbar,
+#lienzo::-webkit-scrollbar,
+.dw-body::-webkit-scrollbar,
+.bc-panel::-webkit-scrollbar{width:10px;height:10px}
+
+.sidebar::-webkit-scrollbar-track,
+.contenido::-webkit-scrollbar-track,
+#lienzo::-webkit-scrollbar-track,
+.dw-body::-webkit-scrollbar-track,
+.bc-panel::-webkit-scrollbar-track{background:transparent}
+
+.sidebar::-webkit-scrollbar-thumb,
+.contenido::-webkit-scrollbar-thumb,
+#lienzo::-webkit-scrollbar-thumb,
+.dw-body::-webkit-scrollbar-thumb,
+.bc-panel::-webkit-scrollbar-thumb{
+  background:var(--bg4);border-radius:6px;
+  border:2px solid transparent;background-clip:content-box;
+}
+.sidebar:hover::-webkit-scrollbar-thumb,
+.contenido:hover::-webkit-scrollbar-thumb,
+#lienzo:hover::-webkit-scrollbar-thumb,
+.dw-body:hover::-webkit-scrollbar-thumb{background:var(--text3);background-clip:content-box}
+
+.sidebar::-webkit-scrollbar-corner,
+.contenido::-webkit-scrollbar-corner,
+#lienzo::-webkit-scrollbar-corner{background:transparent}

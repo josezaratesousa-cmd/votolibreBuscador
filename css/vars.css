@@ -1,0 +1,56 @@
+/* ============================================================
+   VotoLibre · Panamá 2024 — tokens de diseño
+   Convención de tema heredada de peru2026/anomalias: body.light
+   y body.dark. Aquí el tema por defecto es CLARO.
+   ============================================================ */
+
+/* Invariantes: no dependen del tema */
+:root{
+  --yellow:#FFB800; --yellow-d:#CC9200; --yellow-l:#FFD04D;
+  --black:#111; --white:#fff;
+  --ok:#3FBF8F; --warn:#fbbf24; --bad:#f87171;
+
+  /* colores de agrupación política (índice c de data/arbol_*.json) */
+  --c0:#F2545B; --c1:#3FBF8F; --c2:#F2A03D; --c3:#5B8DEF;
+  --c4:#A57BE0; --c5:#E566A6; --c6:#59C8D9; --c7:#8A9BA8;
+  --c8:#6E7F8D; --c9:#D98C5F; --c10:#7FB069; --c11:#BF7FD9;
+
+  --font-a:'Barlow',system-ui,-apple-system,sans-serif;
+  --font-b:'DM Mono',ui-monospace,'SF Mono',Menlo,monospace;
+
+  --alto-topbar:64px;
+  --ancho-sidebar:378px;
+  --ancho-drawer:400px;
+  --alto-bloom:400px;
+  --alto-mapa:44vh;        /* alto del mapa, constante */
+  --radio:9px;
+  --transicion:.38s cubic-bezier(.32,.72,0,1);
+}
+
+/* ── Modo claro (por defecto) ── */
+html, html.light{
+  --bg:#f5f6f8; --bg2:#fff; --bg3:#eef0f3; --bg4:#e2e5ea;
+  --border:#dce0e6; --border2:rgba(255,184,0,.35);
+  --text:#141a21; --text2:#4a5560; --text3:#8894a1;
+
+  --lienzo:#e9edf1;          /* fondo del mapa y del bloom */
+  --overlay:rgba(255,255,255,.94);
+  --halo:rgba(255,255,255,.85);  /* contorno de las etiquetas del mapa */
+  --sombra:0 4px 24px rgba(0,0,0,.12);
+  --trazo-mapa:#fff;         /* separación entre provincias */
+  --enlace:rgba(20,26,33,.16);   /* enlaces tenues del bloom */
+}
+
+/* ── Modo oscuro ── */
+html.dark{
+  --bg:#111; --bg2:#1a1a1a; --bg3:#222; --bg4:#2a2a2a;
+  --border:#333; --border2:rgba(255,184,0,.15);
+  --text:#eee; --text2:#aaa; --text3:#777;
+
+  --lienzo:#0d0d0d;
+  --overlay:rgba(26,26,26,.93);
+  --halo:rgba(255,255,255,.3);
+  --sombra:0 4px 24px rgba(0,0,0,.5);
+  --trazo-mapa:#111;
+  --enlace:rgba(255,255,255,.10);
+}

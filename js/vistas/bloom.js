@@ -1,0 +1,747 @@
+/* ============================================================
+   Bloom — grafo radial expandible (d3 v7).
+
+   El grafo arranca en la provincia con sus distritos. Doble clic
+   en un nodo AÑADE sus hijos al mismo grafo sin cerrar lo que ya
+   está abierto; otro doble clic lo repliega. Así se puede llegar
+   de provincia a mesa dentro de una sola vista.
+
+   Los niveles 4 (centro) y 5 (mesa) no están en el JSON estático:
+   se piden a api/nodo.php la primera vez que se despliegan.
+
+   Parámetros de fuerza heredados de peru2026/anomalias/js/app.js.
+   ============================================================ */
+import {
+  estado, nodo, validos, ganador, pct, margen, participacion,
+  pintura, renido, hijosVisibles, seleccionar, alternarGrupo, navegar, cadena,
+  setEtiqueta, setTamano, alternarExpandido, colapsarTodo, agregarHijos
+} from '../nucleo/estado.js';
+import { fmt, f1, color, esc, capaFlotante } from '../nucleo/util.js';
+import { HIJOS, NIVEL, NIVEL_HOJA } from '../nucleo/config.js';
+import { mostrarTip, moverTip, ocultarTip } from './mapa.js';
+import { cargarHijos } from '../nucleo/datos.js';
+import { suscribir } from '../nucleo/estado.js';
+
+let wrap, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
+    btnFiltro, btnFiltroTxt, sim = null;
+const cargando = new Set();
+
+/* ── memoria del lienzo ─────────────────────────────────────────
+   El grafo se comporta como un tablero: lo ya colocado no se mueve.
+   `pos` guarda dónde quedó cada nodo (lo arrastres tú o lo coloque la
+   simulación) y `escala` guarda el nivel de zoom. Al desplegar una rama,
+   los nodos existentes entran fijados (fx/fy) y solo los nuevos se
+   simulan. Se vacía al cambiar de provincia o de cargo.
+   ─────────────────────────────────────────────────────────────── */
+const pos = new Map();
+let escala = 1;              // zoom del grafo, con los botones + y -
+let ancla = null;            // desplazamiento del grafo dentro del SVG
+let escalaBase = 1;          // ajuste automático al contenedor
+let claveLienzo = null;
+
+export function reacomodar() {
+  pos.clear(); escala = 1; ancla = null;
+  pintar();
+}
+
+/** Reencuadra sin mover nada: al cambiar el tamaño del lienzo. */
+export function reencuadrar() { ancla = null; pintar(); }   // re-ajusta al nuevo tamaño
+
+export function montar(cont) {
+  cont.innerHTML = `
+    <div class="bloom-wrap" id="bloomWrap">
+      <nav class="bw-migas" id="bwMigas" aria-label="Ruta del bloom">
+        <span class="mg-ruta" id="bwRuta"></span>
+        <span class="mg-conteo" id="bwSub"></span>
+      </nav>
+      <div class="bw-head">
+        <div class="bc-group">
+          <span class="bc-label">Nodo</span>
+          <select class="bc-select" id="selEtiq">
+            <option value="pct">% del ganador</option>
+            <option value="part">Participación</option>
+            <option value="padron">Padrón</option>
+            <option value="margen">Margen</option>
+            <option value="ninguno">Sin etiqueta</option>
+          </select>
+        </div>
+        <div class="bc-group">
+          <span class="bc-label">Tamaño</span>
+          <select class="bc-select" id="selTam">
+            <option value="votos" selected>Votos</option>
+            <option value="padron">Padrón</option>
+            <option value="igual">Uniforme</option>
+          </select>
+        </div>
+        <button class="bc-colapsar" id="btnColapsar" hidden>Replegar todo</button>
+        <button class="bc-colapsar" id="btnReacomodar" hidden>Reacomodar</button>
+        <div class="bc-filtro">
+          <button class="bc-desplegable" id="btnFiltro" aria-expanded="false" aria-haspopup="true">
+            <span id="btnFiltroTxt">Candidatos</span><i aria-hidden="true">▾</i>
+          </button>
+          <div class="bc-panel" id="chips" hidden></div>
+        </div>
+      </div>
+      <div class="bw-canvas">
+        <div id="lienzo"></div>
+        <div class="zoomer zoomer-bloom">
+          <button class="zbtn" id="bZoomMas" aria-label="Acercar" title="Acercar">+</button>
+          <button class="zbtn" id="bZoomMenos" aria-label="Alejar" title="Alejar">−</button>
+          <button class="zbtn" id="bZoomFit" aria-label="Ajustar al panel" title="Ajustar al panel"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.2" y="3.2" width="11.6" height="9.6" rx="1.6"/><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none"/></svg></button>
+          <button class="zbtn" id="btnMaxBloom" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+        </div>
+        <div class="acciones-bloom">
+          <button class="zbtn" id="bGuardar" aria-label="Guardar vista"
+                  title="Guardar vista en un archivo"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v7M5.2 6.4 8 9.2l2.8-2.8M2.8 11.4v1.3a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-1.3"/></svg></button>
+          <button class="zbtn" id="bAbrir" aria-label="Abrir vista"
+                  title="Abrir una vista guardada"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.2V6.2M5.2 8.8 8 6l2.8 2.8M2.8 3.4V2.1a1 1 0 0 1 1-1h8.4a1 1 0 0 1 1 1v1.3"/></svg></button>
+          <input type="file" id="bArchivo" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>`;
+  wrap = cont.querySelector('#bloomWrap');
+  lienzo = cont.querySelector('#lienzo');
+  chips = cont.querySelector('#chips');
+  sub = cont.querySelector('#bwSub');
+  migas = cont.querySelector('#bwRuta');
+  cont.querySelector('#bwMigas').addEventListener('click', e => {
+    const b = e.target.closest('[data-ir]');
+    if (b) navegar(b.dataset.ir);
+  });
+  btnColapsar = cont.querySelector('#btnColapsar');
+  btnReacomodar = cont.querySelector('#btnReacomodar');
+  cont.querySelector('#selEtiq').onchange = e => setEtiqueta(e.target.value);
+  cont.querySelector('#selTam').onchange = e => setTamano(e.target.value);
+  btnColapsar.onclick = colapsarTodo;
+
+  // guardar / abrir la vista
+  cont.querySelector('#bGuardar').onclick = () => descargar(estadoVista());
+  const archivo = cont.querySelector('#bArchivo');
+  cont.querySelector('#bAbrir').onclick = () => { archivo.value = ''; archivo.click(); };
+  archivo.onchange = () => {
+    const f = archivo.files && archivo.files[0];
+    if (!f) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      try { aplicarVista(JSON.parse(lector.result)); }
+      catch (e) { aviso('No se pudo leer el archivo: ' + e.message); }
+    };
+    lector.readAsText(f);
+  };
+  btnReacomodar.onclick = reacomodar;
+  const zoomear = f => {
+    escala = Math.min(3, Math.max(.35, escala * f));
+    ancla = null;            // al cambiar el zoom se vuelve a anclar
+    pintar();
+  };
+  cont.querySelector('#bZoomMas').onclick = () => zoomear(1.25);
+  cont.querySelector('#bZoomMenos').onclick = () => zoomear(1 / 1.25);
+  // ajustar: vuelve al factor automático que llena el panel
+  cont.querySelector('#bZoomFit').onclick = () => { escala = 1; ancla = null; pintar(); };
+  cont.querySelector('#btnMaxBloom').onclick = () =>
+    document.dispatchEvent(new CustomEvent('vl-max', { detail: 'bloom' }));
+  btnFiltro = cont.querySelector('#btnFiltro');
+  btnFiltroTxt = cont.querySelector('#btnFiltroTxt');
+  btnFiltro.onclick = e => { e.stopPropagation(); abrirFiltro(chips.hidden); };
+  chips.addEventListener('click', e => {
+    e.stopPropagation();                       // marcar no cierra el panel
+    const t = e.target.closest('[data-todos]');
+    if (t) { estado.ocultos.clear(); if (t.dataset.todos === 'no') todosFuera(); pintar(); return; }
+    const c = e.target.closest('[data-c]');
+    if (c) alternarGrupo(+c.dataset.c);
+  });
+}
+
+/* ── color de rama ──────────────────────────────────────────────
+   Cada nodo desplegado recibe un color propio que comparte con los
+   enlaces hacia sus hijos, para seguir de un vistazo de dónde cuelga
+   cada rama cuando hay varias abiertas a la vez.
+
+   No es aleatorio de verdad: se deriva del id con un hash. Si fuera
+   Math.random el color cambiaría en cada repintado (filtrar, cambiar
+   de métrica, redimensionar) y la referencia visual se perdería.
+   Son tonos saturados, distintos de los pasteles de las candidaturas.
+   ────────────────────────────────────────────────────────────────── */
+const PALETA_RAMA = ['#0CA678', '#7048E8', '#E8590C', '#1098AD',
+                     '#D6336C', '#5C940D', '#F08C00', '#4263EB'];
+function colorRama(id) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return PALETA_RAMA[h % PALETA_RAMA.length];
+}
+
+/* ── medidas por profundidad ────────────────────────────────── */
+const valorDe = n => estado.tamanoNodo === 'padron' ? n.el : validos(n);
+const BASE  = [0, 8, 6.5, 5.5, 4.5, 4];
+const RANGO = [0, 14, 10, 8, 6.5, 5];
+const tope = d => Math.min(d, 5);
+
+const etiqueta = n => {
+  switch (estado.etiquetaNodo) {
+    case 'ninguno': return '';
+    case 'pct':     return Math.round(pct(n)) + '%';
+    case 'part':    return Math.round(participacion(n)) + '%';
+    case 'margen':  return Math.round(margen(n));
+    default:        return n.el >= 1000 ? Math.round(n.el / 1000) + 'k' : n.el;
+  }
+};
+
+/**
+ * Ruta del bloom: Panamá › provincia › distrito › …
+ * Es la misma cadena de ancestros que usa el sidebar, pero aquí sirve
+ * para volver atrás sin tener que ir al mapa.
+ */
+function pintarMigas(raiz) {
+  const c = cadena(raiz.id);
+  migas.innerHTML = c.map((n, i) => {
+    const ultimo = i === c.length - 1;
+    const nombre = esc(n.nombre.replace('COM. ', ''));
+    return ultimo
+      ? `<span class="actual">${nombre}</span>`
+      : `<button data-ir="${n.id}">${nombre}</button><span class="sep">›</span>`;
+  }).join('');
+}
+
+/** Oculta todas las agrupaciones presentes salvo ninguna: deja el bloom vacío. */
+function todosFuera() {
+  const n = nodo(estado.actual);
+  n.hijos.forEach(h => estado.ocultos.add(ganador(nodo(h))));
+}
+
+function abrirFiltro(abrir) {
+  chips.hidden = !abrir;
+  btnFiltro.setAttribute('aria-expanded', String(!!abrir));
+}
+export function cerrarFiltro() { if (chips && !chips.hidden) abrirFiltro(false); }
+
+/**
+ * El filtro por agrupación vive en un desplegable: en la barra ocupaba
+ * una fila entera y con seis o siete candidaturas empujaba los controles.
+ */
+function pintarChips() {
+  const n = nodo(estado.actual);
+  const presentes = [...new Set(n.hijos.map(h => ganador(nodo(h))))].sort((a, b) => a - b);
+  const visibles = presentes.filter(i => !estado.ocultos.has(i)).length;
+
+  btnFiltroTxt.textContent = visibles === presentes.length
+    ? 'Candidatos'
+    : `Candidatos ${visibles}/${presentes.length}`;
+  btnFiltro.classList.toggle('activo', visibles !== presentes.length);
+
+  chips.innerHTML = presentes.map(i => {
+    const g = estado.grupos[i], on = !estado.ocultos.has(i);
+    return `<label class="bc-chip ${on ? 'active' : ''}" data-c="${i}">
+      <span class="pt" style="background:${color(g.color)}"></span>
+      <span class="nb">${esc(g.nombre)}</span>
+      <span class="tk">${on ? '✓' : ''}</span>
+    </label>`;
+  }).join('') + `<div class="bc-acciones">
+      <button data-todos="si">Todos</button>
+      <button data-todos="no">Ninguno</button>
+    </div>`;
+}
+
+/** Zoom automático al bbox real de los nodos (equivalente a fitBloom). */
+/**
+ * Dimensiona el LIENZO al contenido, en vez de comprimir el contenido
+ * dentro del lienzo. El SVG toma el tamano del grafo (como minimo el del
+ * contenedor) y el contenedor hace scroll: con treinta nodos desplegados,
+ * encajarlo todo a la fuerza dejaba los circulos ilegibles.
+ */
+const MARGEN = 48;
+function encajar(svg, g, cont) {
+  try {
+    const b = g.node().getBBox();
+    if (!b || b.width < 1) return;
+
+    // Al anclar (primer dibujo, zoom, reacomodar, pantalla completa) se
+    // calcula el factor que hace que el grafo llene el contenedor. Para
+    // eso se maximiza el panel: si no, quedaría un grafo pequeño en medio
+    // de una pantalla vacía.
+    if (!ancla) {
+      const cabe = Math.min((cont.clientWidth  - MARGEN * 2) / b.width,
+                            (cont.clientHeight - MARGEN * 2) / b.height);
+      escalaBase = Math.min(Math.max(cabe, .35), 2.5);
+    }
+    const k = escalaBase * escala;
+
+    // Luego el ancla solo se corrige si el grafo crece hacia arriba o
+    // hacia la izquierda: recentrar en cada repintado movería todo.
+    const minX = MARGEN - b.x * k;
+    const minY = MARGEN - b.y * k;
+    const previo = ancla;
+    ancla = previo
+      ? { x: Math.max(previo.x, minX), y: Math.max(previo.y, minY) }
+      : {   // primer anclaje: centrado en el panel
+          x: Math.max(minX, (cont.clientWidth  - b.width  * k) / 2 - b.x * k),
+          y: Math.max(minY, (cont.clientHeight - b.height * k) / 2 - b.y * k)
+        };
+
+    // si el ancla se movió, se compensa con el scroll para que a la vista
+    // del usuario nada se haya desplazado
+    if (previo) {
+      cont.scrollLeft += ancla.x - previo.x;
+      cont.scrollTop  += ancla.y - previo.y;
+    }
+
+    svg.attr('width',  Math.max(cont.clientWidth,  ancla.x + (b.x + b.width)  * k + MARGEN))
+       .attr('height', Math.max(cont.clientHeight, ancla.y + (b.y + b.height) * k + MARGEN));
+    g.attr('transform', `translate(${ancla.x},${ancla.y}) scale(${k})`);
+  } catch (err) { /* getBBox falla si el svg aun no esta en el layout */ }
+}
+
+/**
+ * Despliega o repliega un nodo. Si sus hijos todavía no están en
+ * memoria (centros y mesas viven en el API) los pide antes.
+ */
+async function alternar(nd) {
+  if (estado.expandidos.has(nd.id)) { alternarExpandido(nd.id); return; }
+  if (!nd.hijos.length) {
+    if (nd.nivel >= NIVEL_HOJA || cargando.has(nd.id)) return;
+    cargando.add(nd.id);
+    sub.textContent = `cargando ${HIJOS[nd.nivel].toLowerCase()} de ${nd.nombre}…`;
+    const filas = await cargarHijos(estado.cargo, nd.id);
+    cargando.delete(nd.id);
+    sub.textContent = '';
+    if (!filas.length) return;
+    agregarHijos(nd.id, filas);   // emite y repinta
+  }
+  alternarExpandido(nd.id);
+}
+
+/* ── menú contextual del nodo ───────────────────────────────── */
+let alCerrarMenu = null;
+
+export function cerrarMenu() {
+  document.querySelectorAll('.nodo-menu').forEach(m => m.remove());
+  if (alCerrarMenu) { alCerrarMenu(); alCerrarMenu = null; }
+}
+
+/**
+ * Un clic sobre el nodo abre este menú en vez de actuar directamente:
+ * con el drawer abriéndose al clic no quedaba gesto libre para desplegar.
+ */
+function abrirMenu(ev, nd, restaurar) {
+  cerrarMenu();
+  ocultarTip();
+  alCerrarMenu = restaurar;
+
+  const puede = nd.nivel < NIVEL_HOJA;
+  const abierto = estado.expandidos.has(nd.id);
+  const cargandoEste = cargando.has(nd.id);
+
+  const m = document.createElement('div');
+  m.className = 'nodo-menu';
+  m.innerHTML = `
+    <div class="nm-cab">
+      <b>${esc(nd.nombre)}</b>
+      <span>${NIVEL[nd.nivel]} · ${fmt(validos(nd))} votos</span>
+    </div>
+    <button data-a="ver">
+      <i aria-hidden="true">▤</i>Ver resultado
+    </button>
+    ${puede ? `<button data-a="exp" ${cargandoEste ? 'disabled' : ''}>
+      <i aria-hidden="true" ${abierto ? `style="color:${colorRama(nd.id)}"` : ''}>${abierto ? '⊖' : '⊕'}</i>${abierto ? 'Contraer' : 'Expandir'}
+      <em>${HIJOS[nd.nivel].toLowerCase()}</em>
+    </button>
+    <button data-a="sel">
+      <i aria-hidden="true">◎</i>Seleccionar
+      <em>entrar</em>
+    </button>` : '<div class="nm-fin">Último nivel de detalle</div>'}`;
+
+  capaFlotante().appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(ev.clientX + 10, innerWidth - r.width - 10) + 'px';
+  m.style.top = Math.max(10, Math.min(ev.clientY - 12, innerHeight - r.height - 10)) + 'px';
+
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b || b.disabled) return;
+    const accion = b.dataset.a;
+    cerrarMenu();
+    if (accion === 'ver') seleccionar(nd.id);
+    else if (accion === 'sel') navegar(nd.id);   // el nodo pasa a ser el centro
+    else alternar(nd);
+  });
+}
+
+addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarMenu(); cerrarFiltro(); } });
+addEventListener('click', e => {
+  if (!e.target.closest('.nodo-menu')) cerrarMenu();
+  if (!e.target.closest('.bc-filtro')) cerrarFiltro();
+});
+
+
+/* ── guardar y abrir la vista ────────────────────────────────────
+   El archivo NO lleva datos electorales: solo punteros. Qué nodo es la
+   raíz, cuáles están desplegados, dónde quedó cada uno y cómo está
+   configurada la vista. Los votos se releen del árbol del día, así que
+   una vista guardada nunca muestra cifras caducadas.
+   ─────────────────────────────────────────────────────────────── */
+const VERSION_VISTA = 1;
+const hondura = id => (id.match(/[-.#]/g) || []).length;
+
+export function estadoVista() {
+  const posiciones = {};
+  pos.forEach((v, k) => { posiciones[k] = [Math.round(v.x), Math.round(v.y)]; });
+  return {
+    v: VERSION_VISTA,
+    generado: new Date().toISOString(),
+    cargo: estado.cargo,
+    raiz: estado.actual,
+    expandidos: [...estado.expandidos],
+    seleccion: estado.seleccion || null,
+    posiciones,
+    escala,
+    ocultos: [...estado.ocultos],
+    etiqueta: estado.etiquetaNodo,
+    tamano: estado.tamanoNodo
+  };
+}
+
+
+function descargar(obj) {
+  const nombre = `votolibre-panama-${obj.cargo}-${obj.raiz}-` +
+                 new Date().toISOString().slice(0, 10) + '.json';
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function aviso(txt) {
+  sub.textContent = txt;
+  setTimeout(() => { if (sub.textContent === txt) pintar(); }, 3500);
+}
+
+/** Espera a que app.js cambie de cargo antes de seguir restaurando. */
+function pedirCargo(cargo) {
+  return new Promise(res => {
+    const off = suscribir(ev => { if (ev === 'cargo') { off(); res(); } });
+    document.dispatchEvent(new CustomEvent('vl-cargo', { detail: cargo }));
+    setTimeout(() => { off(); res(); }, 5000);
+  });
+}
+
+
+export async function aplicarVista(obj) {
+  if (!obj || !obj.raiz) { aviso('El archivo no es una vista válida'); return; }
+  if (obj.v > VERSION_VISTA) { aviso('Vista de una versión más nueva'); return; }
+
+  if (obj.cargo && obj.cargo !== estado.cargo) await pedirCargo(obj.cargo);
+  if (!nodo(obj.raiz)) { aviso(`La unidad ${obj.raiz} ya no existe`); return; }
+
+  navegar(obj.raiz);                 // limpia posiciones y ramas
+  estado.etiquetaNodo = obj.etiqueta || estado.etiquetaNodo;
+  estado.tamanoNodo   = obj.tamano   || estado.tamanoNodo;
+  estado.ocultos      = new Set(obj.ocultos || []);
+  escala = obj.escala || 1;
+  ancla = null;
+
+  // De menos a más profundo: no se puede desplegar un centro si su
+  // corregimiento todavía no está en memoria.
+  let perdidos = 0;
+  const lista = [...(obj.expandidos || [])].sort((a, b) => hondura(a) - hondura(b));
+  for (const id of lista) {
+    const nd = nodo(id);
+    if (!nd) { perdidos++; continue; }
+    if (!nd.hijos.length && nd.nivel < NIVEL_HOJA) {
+      const filas = await cargarHijos(estado.cargo, id);
+      if (filas.length) agregarHijos(id, filas);
+    }
+    if (nodo(id).hijos.length) estado.expandidos.add(id);
+  }
+
+  pos.clear();
+  Object.entries(obj.posiciones || {}).forEach(([k, xy]) => {
+    if (k === '__c' || nodo(k)) pos.set(k, { x: xy[0], y: xy[1] });
+  });
+
+  if (obj.seleccion && nodo(obj.seleccion)) seleccionar(obj.seleccion);
+  else pintar();
+  if (perdidos) aviso(`Vista restaurada · ${perdidos} nodo(s) del archivo ya no existen`);
+}
+
+/* ── render ────────────────────────────────────────────────── */
+export function pintar() {
+  if (sim) { sim.stop(); sim = null; }
+  ocultarTip();
+  cerrarMenu();
+  lienzo.innerHTML = '';
+
+  const raiz = nodo(estado.actual);
+  const abierto = !!raiz && raiz.id !== 'PA';
+  wrap.classList.toggle('abierto', abierto);
+  document.body.classList.toggle('con-bloom', abierto);
+  if (!abierto) return;
+
+  const clave = `${estado.cargo}|${raiz.id}`;
+  if (clave !== claveLienzo) { pos.clear(); escala = 1; ancla = null; claveLienzo = clave; }
+
+  const directos = raiz.hijos.map(h => nodo(h)).filter(h => h && h.el > 0);
+  pintarMigas(raiz);
+  btnColapsar.hidden = estado.expandidos.size === 0;
+  btnReacomodar.hidden = pos.size === 0;
+
+  if (!directos.length) {
+    lienzo.innerHTML = `<div class="vacio">Sin desglose disponible para esta unidad.</div>`;
+    chips.innerHTML = ''; return;
+  }
+  if (typeof d3 === 'undefined') {
+    lienzo.innerHTML = '<div class="vacio">No se pudo cargar D3 v7. El bloom lo necesita.</div>';
+    return;
+  }
+  pintarChips();
+
+  // ── árbol visible: hijos directos + los subárboles desplegados ──
+  const nodes = [{ id: '__c', tipo: 'C', nd: raiz, depth: 0 }];
+  const links = [];
+  (function recorrer(lista, padreId, depth) {
+    lista.forEach(h => {
+      nodes.push({ id: h.id, tipo: 'H', nd: h, depth });
+      links.push({ source: padreId, target: h.id, renido: renido(h) });
+      if (estado.expandidos.has(h.id)) {
+        const sub = h.hijos.map(x => nodo(x)).filter(Boolean);
+        if (sub.length) recorrer(sub, h.id, depth + 1);
+      }
+    });
+  })(hijosVisibles(), '__c', 1);
+
+  const hojas = nodes.filter(d => d.tipo === 'H');
+  const nivel1 = hojas.filter(d => d.depth === 1).length;
+  const etq = HIJOS[raiz.nivel].toLowerCase();
+  // si hay chips desmarcados, decir cuántos se están ocultando: antes la
+  // cabecera decía "9 distritos" mientras se dibujaban 6 y parecía un fallo
+  sub.textContent = nivel1 < directos.length
+    ? `${nivel1} de ${directos.length} ${etq} · filtro activo`
+    : `${directos.length} ${etq}` +
+      (hojas.length > directos.length ? ` · ${hojas.length} nodos desplegados` : '');
+
+  // el radio se escala CONTRA LOS HERMANOS DEL MISMO NIVEL: si no, al
+  // desplegar una mesa dentro de una provincia todo lo profundo colapsa a un punto
+  const maxNivel = {};
+  hojas.forEach(d => {
+    const v = valorDe(d.nd);
+    maxNivel[d.depth] = Math.max(maxNivel[d.depth] || 0, v);
+  });
+  nodes.forEach(d => {
+    if (d.tipo === 'C') { d.r = 24; return; }
+    const k = tope(d.depth);
+    d.r = estado.tamanoNodo === 'igual'
+      ? Math.max(4.5, 12 - (d.depth - 1) * 2)
+      : BASE[k] + Math.sqrt(valorDe(d.nd) / (maxNivel[d.depth] || 1)) * RANGO[k];
+  });
+
+  const W = lienzo.clientWidth || 700, H = lienzo.clientHeight || 400;
+  const css = getComputedStyle(document.documentElement);
+  const oro   = css.getPropertyValue('--yellow').trim();
+  const tinta = css.getPropertyValue('--text').trim();
+  const halo  = css.getPropertyValue('--lienzo').trim();
+  const tenue = css.getPropertyValue('--enlace').trim();
+
+  const svg = d3.select(lienzo).append('svg').attr('width', W).attr('height', H);
+  const gf = svg.append('defs').append('filter').attr('id', 'glow-pa');
+  gf.append('feGaussianBlur').attr('stdDeviation', 5).attr('result', 'b');
+  const fm = gf.append('feMerge');
+  fm.append('feMergeNode').attr('in', 'b');
+  fm.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  const g = svg.append('g');
+  // Sin d3.zoom: la rueda desplaza el contenedor (comportamiento nativo)
+  // y el zoom se controla con los botones + y - de la barra.
+
+  const anillo = Math.min(W, H) * .21;
+  const dist = Math.max(34, Math.min(110, (anillo * 1.3) / Math.sqrt(directos.length + 1)));
+
+  // padre de cada nodo, ANTES de que forceLink sustituya los id por objetos
+  const padreDe = {};
+  links.forEach(l => { padreDe[l.target] = l.source; });
+  const porId = {};
+  nodes.forEach(d => porId[d.id] = d);
+
+  // Los conocidos vuelven a su sitio y entran fijados: no se mueven.
+  // Los nuevos nacen junto a su padre y son los únicos que se simulan.
+  let nuevos = 0;
+  const nuevosIds = new Set();
+  const cuenta = {}, total = {};
+  nodes.forEach(d => { if (d.tipo === 'H') total[d.depth] = (total[d.depth] || 0) + 1; });
+  nodes.forEach(d => {
+    const g = pos.get(d.id);
+    if (g) { d.x = d.fx = g.x; d.y = d.fy = g.y; return; }
+    nuevos++; nuevosIds.add(d.id);
+    if (d.tipo === 'C') { d.x = d.fx = W / 2; d.y = d.fy = H / 2; return; }
+    const padre = porId[padreDe[d.id]];
+    if (padre) {
+      // reparto en abanico alrededor del padre ya colocado
+      cuenta[d.id] = 0;
+      const hermanos = links.filter(l => l.source === padreDe[d.id]).map(l => l.target);
+      const i = Math.max(0, hermanos.indexOf(d.id));
+      const ang = (i / Math.max(1, hermanos.length)) * 2 * Math.PI;
+      d.x = padre.x + Math.cos(ang) * dist * 1.6;
+      d.y = padre.y + Math.sin(ang) * dist * 1.6;
+    } else {
+      cuenta[d.depth] = (cuenta[d.depth] || 0) + 1;
+      const ang = (cuenta[d.depth] / (total[d.depth] || 1)) * 2 * Math.PI;
+      d.x = W / 2 + anillo * d.depth * Math.cos(ang);
+      d.y = W / 2 + anillo * d.depth * Math.sin(ang);
+    }
+  });
+  const primera = nuevos === nodes.length;
+
+  sim = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id)
+      .distance(d => Math.max(28, dist / Math.max(1, d.target.depth)) + (d.renido ? 14 : 0))
+      .strength(.55))
+    .force('charge', d3.forceManyBody().strength(d => d.tipo === 'C' ? -140 : -70))
+    .force('center', primera ? d3.forceCenter(W / 2, H / 2) : null)
+    .force('radial', primera ? d3.forceRadial(d => anillo * d.depth, W / 2, H / 2).strength(.2) : null)
+    // forceCollide mueve x/y a mano y se salta fx/fy: si actúa sobre los
+    // nodos ya colocados los desplaza. Radio 0 para ellos = no los toca.
+    .force('collision', d3.forceCollide(d => pos.has(d.id) && !nuevosIds.has(d.id)
+      ? 0 : d.r + (d.depth <= 1 ? 15 : 10)))
+    .alphaDecay(.02).velocityDecay(.4);
+
+  const ramaDe = d => estado.expandidos.has(d.source.id) ? colorRama(d.source.id) : null;
+  const link = g.append('g').selectAll('line').data(links).join('line')
+    .attr('stroke', d => ramaDe(d) || (d.renido ? oro : tenue))
+    .attr('stroke-opacity', d => ramaDe(d) ? .75 : d.renido ? .55 : 1)
+    .attr('stroke-width', d => ramaDe(d) ? 1.6 : d.renido ? 1.4 : .6);
+
+  const node = g.append('g').selectAll('g').data(nodes).join('g')
+    .style('cursor', d => d.tipo === 'H' ? 'pointer' : 'default')
+    .call(d3.drag()
+      .on('start', (e, d) => { d.fx = d.x; d.fy = d.y; })
+      .on('drag',  (e, d) => {
+        // se mueve solo el nodo arrastrado: la simulación queda parada
+        // para no recolocar de paso todo lo demás
+        d.fx = d.x = e.x; d.fy = d.y = e.y;
+        colocar();
+      })
+      .on('end',   (e, d) => {
+        // no se liberan fx/fy: donde lo sueltas es donde se queda
+        pos.set(d.id, { x: d.x, y: d.y });
+        btnReacomodar.hidden = false;
+      }));
+
+  node.append('circle')
+    .attr('r', d => d.r)
+    .attr('fill', d => d.tipo === 'C' ? pintura(d.nd).bg : pintura(d.nd).bg)
+    .attr('fill-opacity', d => d.tipo === 'C' ? 1 : pintura(d.nd).op)
+    // el nodo desplegado lleva borde marcado: se ve de dónde cuelga cada rama
+    .attr('stroke', d => d.tipo === 'C' ? oro
+      : estado.expandidos.has(d.id) ? colorRama(d.id) : 'rgba(255,255,255,.22)')
+    .attr('stroke-width', d => d.tipo === 'C' ? 2.4 : estado.expandidos.has(d.id) ? 3 : 1)
+    .attr('filter', d => d.tipo === 'C' ? 'url(#glow-pa)' : 'none');
+
+  node.filter(d => d.tipo === 'C').append('text')
+    .text(d => d.nd.nombre.replace('COM. ', '').slice(0, 11))
+    .attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', 6.5)
+    .attr('font-family', 'DM Mono,monospace').attr('fill', '#111').attr('pointer-events', 'none');
+
+  node.filter(d => d.tipo === 'H' && d.r > 8).append('text')
+    .text(d => etiqueta(d.nd))
+    .attr('text-anchor', 'middle').attr('dy', '.35em')
+    .attr('font-size', d => d.r > 13 ? 6.5 : 5)
+    .attr('font-family', 'DM Mono,monospace')
+    .attr('fill', 'rgba(17,17,17,.88)').attr('pointer-events', 'none');
+
+  // nombre bajo cada nodo; en los niveles profundos solo si hay sitio
+  node.filter(d => d.tipo === 'H' && (d.depth <= 2 || d.r >= 7)).append('text')
+    .text(d => {
+      const t = d.nd.nombre, max = d.depth <= 1 ? 16 : 13;
+      return t.length > max ? t.slice(0, max - 1) + '…' : t;
+    })
+    .attr('text-anchor', 'middle')
+    .attr('y', d => d.r + 10)
+    .attr('font-size', d => d.depth <= 1 ? 8.5 : 7.5)
+    .attr('font-family', 'Barlow,system-ui,sans-serif')
+    .attr('font-weight', 600)
+    .attr('fill', tinta)
+    .attr('paint-order', 'stroke')
+    .attr('stroke', halo).attr('stroke-width', 3).attr('stroke-linejoin', 'round')
+    .attr('pointer-events', 'none');
+
+  node.filter(d => d.tipo === 'H')
+    .on('mouseenter', (ev, d) => mostrarTip(ev, d.nd, 'Clic para ver opciones'))
+    .on('mousemove', ev => moverTip(ev))
+    .on('mouseleave', ocultarTip)
+    .on('click', (ev, d) => {
+      ev.stopPropagation();
+      node.selectAll('circle').attr('opacity', x => x.id === d.id || x.tipo === 'C' ? 1 : .22);
+      link.attr('opacity', l => l.target.id === d.id ? 1 : .12);
+      abrirMenu(ev, d.nd, () => {
+        node.selectAll('circle').attr('opacity', 1);
+        link.attr('opacity', 1);
+      });
+    });
+
+  svg.on('click', () => {
+    cerrarMenu();
+    node.selectAll('circle').attr('opacity', 1);
+    link.attr('opacity', 1);
+  });
+
+  // Se guarda en CADA tick, no al final. Antes solo se guardaba al
+  // terminar la simulación o a los 1,2 s; si expandías mientras los
+  // nodos aún se movían, los existentes se fijaban en esa foto vieja y
+  // saltaban de sitio al repintar.
+  const guardarPos = () => nodes.forEach(d => {
+    const g = pos.get(d.id);
+    if (g) { g.x = d.x; g.y = d.y; } else pos.set(d.id, { x: d.x, y: d.y });
+  });
+
+  let fit = false;
+  const hacerFit = () => {
+    guardarPos();
+    if (fit) return;
+    fit = true;
+    encajar(svg, g, lienzo);
+  };
+  // El enlace termina en el BORDE de cada círculo, no en su centro: como
+  // el relleno es semitransparente (la opacidad codifica el margen), una
+  // línea trazada hasta el centro se transparenta dentro del nodo.
+  const colocar = () => {
+    guardarPos();
+    link.each(function (d) {
+      const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y;
+      const largo = Math.hypot(dx, dy) || 1;
+      const ux = dx / largo, uy = dy / largo;
+      const r1 = (d.source.r || 0) + 1, r2 = (d.target.r || 0) + 1;
+      if (largo <= r1 + r2) {            // solapados: nada que dibujar
+        this.setAttribute('x1', d.source.x); this.setAttribute('y1', d.source.y);
+        this.setAttribute('x2', d.source.x); this.setAttribute('y2', d.source.y);
+        return;
+      }
+      this.setAttribute('x1', d.source.x + ux * r1);
+      this.setAttribute('y1', d.source.y + uy * r1);
+      this.setAttribute('x2', d.target.x - ux * r2);
+      this.setAttribute('y2', d.target.y - uy * r2);
+    });
+    node.attr('transform', d => `translate(${d.x},${d.y})`);
+  };
+  sim.on('tick', colocar).on('end', hacerFit);
+  colocar();
+
+  if (!nuevos) {
+    // Repintado sin nodos nuevos (maximizar, filtrar, cambiar de métrica):
+    // todas las posiciones ya están decididas, no hay nada que simular.
+    sim.stop();
+    hacerFit();
+  } else {
+    // DESPLIEGUE. La simulación se resuelve entera aquí, en una sola
+    // pasada síncrona, y se detiene. Antes quedaba corriendo varios
+    // segundos: aunque los nodos ya colocados están fijados, cualquier
+    // reacomodo posterior se veía como que todo seguía moviéndose.
+    // Ahora los hijos nuevos aparecen ya asentados y a partir de ese
+    // instante nada se mueve salvo que lo arrastre el usuario.
+    // La simulación se resuelve entera aquí, en una sola pasada síncrona,
+    // y se detiene. Antes el primer dibujo quedaba animado 1,2 s: el grafo
+    // aparecía centrado y a los dos segundos se reubicaba de golpe.
+    sim.stop();
+    for (let i = 0; i < 320 && sim.alpha() > sim.alphaMin(); i++) sim.tick();
+    colocar();
+    hacerFit();
+  }
+}

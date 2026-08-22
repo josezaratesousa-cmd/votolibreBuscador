@@ -1,0 +1,7 @@
+# fuentes y artefactos pesados: se regeneran con php/build_*.php
+data/csv/
+data/*.xlsx
+data/*.zip
+data/build/
+*.zip
+error_log

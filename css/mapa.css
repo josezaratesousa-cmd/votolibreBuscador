@@ -1,0 +1,65 @@
+/* ============================================================
+   Mapa SVG de provincias
+   ============================================================ */
+.mapa-wrap{position:relative;background:var(--lienzo);border-bottom:1px solid var(--border)}
+/* Maximizado. Vive aquí y no en layout.css porque mapa.css se carga
+   después: si estuviera allí, cualquier regla de altura de este archivo
+   con la misma especificidad la anularía.
+   height:auto + flex:1 no estira un elemento reemplazado; con height:100%
+   y el preserveAspectRatio del SVG, escala al panel y se centra. */
+body.max-mapa #svgmapa{
+  max-height:none;width:100%;height:100%;flex:1;min-height:0;transition:none;
+}
+
+#svgmapa{display:block;width:100%;height:auto;max-height:var(--alto-mapa);
+  transition:max-height .35s cubic-bezier(.4,0,.2,1)}
+
+#svgmapa path{
+  stroke:var(--trazo-mapa);stroke-width:1.2;cursor:pointer;vector-effect:non-scaling-stroke;
+  transition:opacity .3s,fill .35s,filter .2s;
+}
+#svgmapa path:hover{filter:brightness(1.3)}
+/* La provincia navegada se resalta; el resto sigue clicable. */
+#svgmapa path.activa{stroke:var(--text);stroke-width:2.6}
+#svgmapa text{
+  font-family:var(--font-a);font-size:12.5px;font-weight:600;fill:var(--black);
+  text-anchor:middle;pointer-events:none;transition:opacity .3s;
+  paint-order:stroke;stroke:var(--halo);stroke-width:2.4px;
+}
+#svgmapa text.chico{font-size:10px}
+
+.envivo{
+  position:absolute;top:14px;left:16px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:5px 13px;display:flex;align-items:center;gap:8px;
+  font-family:var(--font-b);font-size:11px;color:var(--text2);
+}
+.envivo i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px var(--ok)}
+
+.zoomer{position:absolute;top:14px;right:16px;display:flex;flex-direction:column;gap:7px}
+.zbtn{
+  width:32px;height:32px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;
+  color:var(--text);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.zbtn:hover{border-color:var(--yellow-d)}
+
+.leyenda{
+  position:absolute;bottom:14px;left:16px;background:var(--overlay);
+  border:1px solid var(--border);border-radius:var(--radio);padding:9px 12px;
+}
+.leyenda .lt{font-family:var(--font-b);font-size:8.5px;color:var(--text3);letter-spacing:.11em;margin-bottom:6px}
+.leyenda .lr{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);line-height:1.7}
+.leyenda .lr i{width:10px;height:10px;border-radius:2px;flex:none}
+
+.metricas{
+  position:absolute;bottom:14px;right:16px;display:flex;gap:3px;
+  background:var(--overlay);border:1px solid var(--border);border-radius:8px;padding:3px;
+}
+.metricas button{
+  font-family:var(--font-b);font-size:10px;background:none;border:none;
+  color:var(--text3);padding:5px 9px;cursor:pointer;border-radius:5px;
+}
+.metricas button[aria-pressed="true"]{background:var(--bg4);color:var(--text)}
+@media(max-width:700px){.leyenda{display:none}}
+
+/* el icono svg de "ajustar" debe centrarse igual que los caracteres */
+.zbtn svg{display:block}

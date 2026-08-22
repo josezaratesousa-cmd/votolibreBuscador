@@ -1,0 +1,175 @@
+<?php
+/**
+ * Genera data/unidades_<eleccion>.json: el catálogo de unidades electorales
+ * que consume el indexador semántico de Argos.
+ *
+ *   php php/build_unidades.php
+ *
+ * QUÉ LLEVA: identidad (nombre + ruta jerárquica) y métricas. No lleva el
+ * vector por partido: al buscador le basta quién ganó y con cuánto.
+ *
+ * NIVELES: 1 provincia · 2 distrito · 3 corregimiento · 4 centro.
+ * Las mesas quedan fuera a propósito: se llaman "Mesa 4037", no tienen
+ * nombre propio que buscar, y duplicarían el tamaño del índice.
+ */
+require __DIR__ . '/lib_datos.php';
+
+if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
+set_time_limit(900);
+ini_set('memory_limit', '1024M');
+
+$CARGO    = 'PRESIDENTE';
+$ELECCION = 'PA2024';
+$t0 = microtime(true);
+
+$arbol  = json_decode(file_get_contents(__DIR__ . '/../data/arbol_presidente.json'), true);
+$cols   = array_flip($arbol['columnas']);
+$grupos = $arbol['grupos'];
+
+/** [ganador, pct, margen] a partir del vector de partidos. */
+function ganadorDe(array $vec, array $grupos, array $cols): array {
+    $tot = 0; $por = [];
+    foreach ($grupos as $g) {
+        $s = 0;
+        foreach ($g['p'] as $p) if (isset($cols[$p])) $s += (int)$vec[$cols[$p]];
+        $por[$g['n']] = $s; $tot += $s;
+    }
+    if ($tot === 0) return ['', 0.0, 0.0];
+    arsort($por);
+    $v = array_values($por); $n = array_keys($por);
+    return [$n[0], round(100 * $v[0] / $tot, 2), round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2)];
+}
+
+// ── niveles 1 a 3: salen del árbol ya generado ─────────────────────────
+$unidades = [];
+foreach ($arbol['nodos'] as $n) {
+    [$id, $padre, $nombre, $nivel, $el, $em, $bl, $nl, $cen, $vec] = $n;
+    [$gan, $pct, $mar] = ganadorDe($vec, $grupos, $cols);
+    $unidades[$id] = [
+        'geo_id'  => $id, 'padre_id' => (string)($padre ?? ''), 'nivel' => $nivel,
+        'nombre'  => $nombre,
+        'padron'  => $el, 'votantes' => $em, 'validos' => array_sum($vec),
+        'blancos' => $bl, 'nulos' => $nl,
+        'participacion' => $el ? round(100 * $em / $el, 2) : 0.0,
+        // Ordenar por nulos ABSOLUTOS confunde tamaño con problema: un centro
+        // de 20.000 votantes con 500 nulos pierde menos, proporcionalmente,
+        // que uno de 400 con 30. La métrica útil es relativa.
+        'pct_perdido' => $em ? round(100 * ($bl + $nl) / $em, 2) : 0.0,
+        'ganador' => $gan, 'pct_ganador' => $pct, 'margen' => $mar,
+    ];
+}
+
+// ── nivel 4: centros, agregando sus mesas ──────────────────────────────
+$agrupDe = [];
+foreach ($grupos as $g) foreach ($g['p'] as $p) $agrupDe[$p] = $g['n'];
+$vacio = array_fill_keys(array_column($grupos, 'n'), 0);
+
+$geoDeMesa = [];
+$centros   = [];
+foreach (leer_csv(DIR_CSV . '/mesas.csv') as $m) {
+    if ($m['cargo'] !== $CARGO) continue;
+    $g = $m['geo_id'];
+    if (in_array(explode('-', $g)[0], ['30', '31'], true)) continue;   // RERE / REVA
+    $c = $m['centro_id'];
+    if (!isset($centros[$c]))
+        $centros[$c] = ['geo'=>$g, 'el'=>0, 'em'=>0, 'bl'=>0, 'nl'=>0, 'val'=>0, 'por'=>$vacio];
+    $centros[$c]['el'] += (int)$m['electores'];
+    $centros[$c]['em'] += (int)$m['emitidos'];
+    $centros[$c]['bl'] += (int)$m['blancos'];
+    $centros[$c]['nl'] += (int)$m['nulos'];
+    $geoDeMesa[$c . '|' . $m['mesa_id']] = $c;
+}
+
+foreach (leer_csv(DIR_CSV . '/resultados.csv') as $r) {
+    if ($r['cargo'] !== $CARGO) continue;
+    $k = $r['centro_id'] . '|' . $r['mesa_id'];
+    if (!isset($geoDeMesa[$k], $agrupDe[$r['partido']])) continue;
+    $c = $geoDeMesa[$k];
+    $centros[$c]['por'][$agrupDe[$r['partido']]] += (int)$r['votos'];
+    $centros[$c]['val'] += (int)$r['votos'];
+}
+
+$nombreCentro = [];
+foreach (leer_csv(DIR_CSV . '/centros.csv') as $c) $nombreCentro[$c['centro_id']] = $c['centro'];
+
+foreach ($centros as $cid => $a) {
+    $por = $a['por']; arsort($por);
+    $v = array_values($por); $n = array_keys($por); $tot = $a['val'] ?: 1;
+    $unidades[$a['geo'] . '.' . $cid] = [
+        'geo_id' => $a['geo'] . '.' . $cid, 'padre_id' => $a['geo'], 'nivel' => 4,
+        'nombre' => trim(preg_replace('/\s+/', ' ', $nombreCentro[$cid] ?? "Centro $cid")),
+        'padron' => $a['el'], 'votantes' => $a['em'], 'validos' => $a['val'],
+        'blancos' => $a['bl'], 'nulos' => $a['nl'],
+        'participacion' => $a['el'] ? round(100 * $a['em'] / $a['el'], 2) : 0.0,
+        'pct_perdido'   => $a['em'] ? round(100 * ($a['bl'] + $a['nl']) / $a['em'], 2) : 0.0,
+        'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
+        'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
+    ];
+}
+
+// ── texto a vectorizar ─────────────────────────────────────────────────
+// Primera prueba del indice: "colegio" devolvia las provincias COLÓN y COCLÉ
+// por encima de los colegios reales, y los puntajes se apinaban entre 0.47 y
+// 0.59. Dos causas, dos arreglos:
+//
+//  1. Los nombres cortos y sin contexto ("COLÓN") generan vectores que se
+//     parecen a todo. Se antepone el TIPO de unidad: "Provincia de Colón".
+//  2. El TE abrevia: C.E.B.G., ESC., INST. Nadie busca asi. Las siglas se
+//     expanden SOLO en el texto que se vectoriza; el nombre que se muestra
+//     sigue siendo el oficial.
+$TIPO = [1 => 'Provincia de', 2 => 'Distrito de',
+         3 => 'Corregimiento de', 4 => 'Centro de votación'];
+$SIGLAS = [
+    'C.E.B.G.' => 'Centro de Educación Básica General colegio escuela',
+    'C.E.B.G'  => 'Centro de Educación Básica General colegio escuela',
+    'ESC.'     => 'Escuela colegio',
+    'INST.'    => 'Instituto colegio',
+    'COL.'     => 'Colegio',
+    'C.E.'     => 'Centro Educativo colegio',
+    'U.E.'     => 'Unidad Educativa colegio',
+    'J.D.C.'   => 'Junta de Desarrollo Comunal',
+    'NVO.'     => 'Nuevo', 'STA.' => 'Santa', 'STO.' => 'Santo',
+    'SN.'      => 'San',   'TEC.' => 'Técnica',
+    // "COM." son las comarcas indígenas. Sin expandir, una búsqueda por
+    // "zonas indígenas" no tenía a qué agarrarse: la palabra no aparecía
+    // en ningún texto del índice.
+    'COM.'     => 'Comarca indígena',
+];
+
+function expandir(string $n, array $siglas): string {
+    $t = ' ' . $n . ' ';
+    foreach ($siglas as $sigla => $largo) {
+        $t = str_ireplace(' ' . $sigla . ' ', ' ' . $largo . ' ', $t);
+        $t = str_ireplace(' ' . $sigla,       ' ' . $largo . ' ', $t);
+    }
+    return trim(preg_replace('/\s+/', ' ', $t));
+}
+
+foreach ($unidades as $id => &$u) {
+    $ruta = []; $p = $u['padre_id'];
+    while ($p !== '' && isset($unidades[$p])) {
+        $ruta[] = $unidades[$p]['nombre'];
+        $p = $unidades[$p]['padre_id'];
+    }
+    $u['contexto'] = implode(', ', $ruta);
+
+    $nom = expandir($u['nombre'], $SIGLAS);
+    $enc = $ruta ? ', en ' . implode(', ', $ruta) : '';
+    $u['texto']    = trim(($TIPO[$u['nivel']] ?? '') . ' ' . $nom . $enc);
+    $u['eleccion'] = $ELECCION;
+}
+unset($u);
+
+$ruta = __DIR__ . '/../data/unidades_' . strtolower($ELECCION) . '.json';
+file_put_contents($ruta, json_encode([
+    'eleccion' => $ELECCION, 'cargo' => $CARGO, 'generado' => date('c'),
+    'unidades' => array_values($unidades),
+], JSON_UNESCAPED_UNICODE));
+
+$porNivel = [];
+foreach ($unidades as $u) $porNivel[$u['nivel']] = ($porNivel[$u['nivel']] ?? 0) + 1;
+ksort($porNivel);
+$det = [];
+foreach ($porNivel as $k => $v) $det[] = "n$k:$v";
+printf("%s · %d unidades (%s) · %.0f KB · %.1fs\n", $ELECCION, count($unidades),
+       implode(' ', $det), filesize($ruta) / 1024, microtime(true) - $t0);

@@ -1,0 +1,148 @@
+/* ============================================================
+   Bloom — grafo radial d3 (mismo patrón que anomalias/js/app.js)
+   ============================================================ */
+.bloom-wrap{display:none}
+.bloom-wrap.abierto{display:block;animation:bloom-entra .3s ease-out}
+/* solo opacidad: un transform en la cadena rompe el position:fixed
+   del panel maximizado */
+@keyframes bloom-entra{from{opacity:0}to{opacity:1}}
+
+.bw-head{
+  display:flex;align-items:center;gap:10px;padding:11px 16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);background:var(--bg2);
+}
+.bw-head b{font-size:14px;font-weight:600}
+.bw-head .sub{font-family:var(--font-b);font-size:10px;color:var(--text3)}
+
+.bc-group{
+  display:flex;align-items:center;gap:5px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;padding:3px 8px;
+}
+.bc-label{font-family:var(--font-b);font-size:8.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+.bc-select{background:transparent;border:none;color:var(--text);font-size:12.5px;cursor:pointer;outline:none;font-family:var(--font-a)}
+.bc-select option{background:var(--bg3)}
+
+/* ── filtro por agrupación, en desplegable ── */
+.bc-filtro{position:relative;margin-left:auto}
+.bc-desplegable{
+  display:flex;align-items:center;gap:7px;
+  font-family:var(--font-b);font-size:10.5px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  padding:5px 9px;border-radius:6px;cursor:pointer;
+}
+.bc-desplegable:hover{border-color:var(--yellow-d);color:var(--text)}
+.bc-desplegable.activo{border-color:var(--yellow);color:var(--text)}
+.bc-desplegable i{font-style:normal;font-size:9px;opacity:.7}
+
+.bc-panel{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:50;min-width:186px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  box-shadow:var(--sombra);padding:5px;
+}
+.bc-panel[hidden]{display:none}
+.bc-chip{
+  display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:6px;
+  font-family:var(--font-a);font-size:13px;color:var(--text2);cursor:pointer;user-select:none;
+}
+.bc-chip:hover{background:var(--bg3)}
+.bc-chip .pt{width:10px;height:10px;border-radius:2px;flex:none;opacity:.35}
+.bc-chip .nb{flex:1;white-space:nowrap}
+.bc-chip .tk{font-family:var(--font-b);font-size:11px;color:var(--yellow-d);width:10px}
+.bc-chip.active{color:var(--text)}
+.bc-chip.active .pt{opacity:1}
+
+.bc-acciones{display:flex;gap:4px;margin-top:4px;padding-top:5px;border-top:1px solid var(--border)}
+.bc-acciones button{
+  flex:1;font-family:var(--font-b);font-size:10px;background:none;
+  border:1px solid var(--border);color:var(--text3);
+  padding:4px;border-radius:5px;cursor:pointer;
+}
+.bc-acciones button:hover{color:var(--text);border-color:var(--yellow-d)}
+
+#lienzo{
+  position:relative;width:100%;height:var(--alto-bloom);
+  background:var(--lienzo);overflow:auto;   /* el grafo puede ser mayor que el panel */
+  overscroll-behavior:contain;              /* no arrastra el scroll de la pagina */
+}
+#lienzo svg{display:block}
+
+
+.tt{
+  position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;
+  padding:9px 12px;font-family:var(--font-b);font-size:11px;line-height:1.6;
+  pointer-events:none;z-index:9999;min-width:190px;box-shadow:var(--sombra);
+}
+.tt .tt-t{font-family:var(--font-a);font-size:14px;font-weight:600;margin-bottom:5px;color:var(--text)}
+.tt .tt-r{display:flex;justify-content:space-between;gap:16px;color:var(--text3)}
+.tt .tt-r b{font-weight:500;color:var(--text2)}
+.tt .tt-h{margin-top:6px;font-size:9.5px;color:var(--yellow-d)}
+
+/* botón de replegar todo el árbol */
+.bc-colapsar{
+  font-family:var(--font-b);font-size:10px;background:var(--bg3);
+  border:1px solid var(--border);color:var(--text2);
+  padding:4px 9px;border-radius:6px;cursor:pointer;
+}
+.bc-colapsar:hover{border-color:var(--yellow-d);color:var(--text)}
+.bc-colapsar[hidden]{display:none}
+
+/* ── menú contextual del nodo ── */
+.nodo-menu{
+  position:fixed;z-index:10000;min-width:190px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  box-shadow:var(--sombra);padding:5px;overflow:hidden;
+  animation:nm-entra .13s ease-out;
+}
+@keyframes nm-entra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.nodo-menu .nm-cab{padding:7px 9px 8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.nodo-menu .nm-cab b{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:var(--text)}
+.nodo-menu .nm-cab span{display:block;font-family:var(--font-b);font-size:9.5px;color:var(--text3);margin-top:2px}
+.nodo-menu button{
+  display:flex;align-items:center;gap:9px;width:100%;
+  background:none;border:none;border-radius:6px;cursor:pointer;
+  padding:8px 9px;font-family:var(--font-a);font-size:13.5px;color:var(--text);text-align:left;
+}
+.nodo-menu button:hover:not([disabled]){background:var(--bg3)}
+.nodo-menu button[disabled]{opacity:.45;cursor:progress}
+.nodo-menu button i{
+  font-style:normal;width:20px;height:20px;flex:none;border-radius:5px;
+  background:var(--bg3);color:var(--yellow-d);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+}
+.nodo-menu button em{font-style:normal;font-family:var(--font-b);font-size:9.5px;color:var(--text3);margin-left:auto}
+.nodo-menu .nm-fin{padding:8px 9px;font-family:var(--font-b);font-size:9.5px;color:var(--text3)}
+
+/* Controles de zoom sobre el lienzo, con el mismo aspecto que los del
+   mapa (.zoomer y .zbtn viven en css/mapa.css). Van fuera de #lienzo,
+   para no desplazarse con el scroll del grafo, pero dentro de
+   .bw-canvas: anclados al .bloom-wrap se montaban sobre las barras de
+   cabecera. */
+.bw-canvas{position:relative}
+.zoomer-bloom{z-index:5}
+.zoomer-bloom .zbtn{font-family:var(--font-b)}
+
+/* ── ruta de navegación del bloom ── */
+.bw-migas{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 16px;border-bottom:1px solid var(--border);
+  background:var(--bg2);font-family:var(--font-b);font-size:11px;color:var(--text3);
+}
+.mg-ruta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.mg-ruta button{
+  background:none;border:none;padding:0;border-radius:0;cursor:pointer;
+  font:inherit;color:var(--yellow-d);border-bottom:1px solid transparent;
+}
+.mg-ruta button:hover{border-bottom-color:var(--yellow-d)}
+.mg-ruta button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px;border-radius:3px}
+.mg-ruta .sep{color:var(--text3);opacity:.5}
+.mg-ruta .actual{color:var(--text);font-weight:500}
+/* el conteo se muda aquí para aligerar la segunda fila */
+.mg-conteo{margin-left:auto;white-space:nowrap;color:var(--text3)}
+
+/* Acciones de vista: columna arriba a la izquierda, en espejo de los
+   controles de zoom. Abajo quedaban fuera de pantalla: el lienzo mide
+   400px y en la vista normal su borde inferior cae bajo el pliegue. */
+.acciones-bloom{
+  position:absolute;left:16px;top:14px;z-index:5;
+  display:flex;flex-direction:column;gap:7px;
+}
