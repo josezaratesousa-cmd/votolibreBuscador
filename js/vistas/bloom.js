@@ -261,7 +261,7 @@ function pintarChips() {
  * contenedor) y el contenedor hace scroll: con treinta nodos desplegados,
  * encajarlo todo a la fuerza dejaba los circulos ilegibles.
  */
-const MARGEN = 48;
+const MARGEN = 40;
 function encajar(svg, g, cont) {
   try {
     const b = g.node().getBBox();
@@ -274,7 +274,7 @@ function encajar(svg, g, cont) {
     if (!ancla) {
       const cabe = Math.min((cont.clientWidth  - MARGEN * 2) / b.width,
                             (cont.clientHeight - MARGEN * 2) / b.height);
-      escalaBase = Math.min(Math.max(cabe, .35), 2.5);
+      escalaBase = Math.min(Math.max(cabe, .22), 2.5);
     }
     const k = escalaBase * escala;
 
@@ -587,7 +587,7 @@ export function pintar() {
   // Sin d3.zoom: la rueda desplaza el contenedor (comportamiento nativo)
   // y el zoom se controla con los botones + y - de la barra.
 
-  const anillo = Math.min(W, H) * .21;
+  const anillo = Math.min(W, H) * .28;
   const dist = Math.max(34, Math.min(110, (anillo * 1.3) / Math.sqrt(directos.length + 1)));
 
   // padre de cada nodo, ANTES de que forceLink sustituya los id por objetos
@@ -614,8 +614,8 @@ export function pintar() {
       const hermanos = links.filter(l => l.source === padreDe[d.id]).map(l => l.target);
       const i = Math.max(0, hermanos.indexOf(d.id));
       const ang = (i / Math.max(1, hermanos.length)) * 2 * Math.PI;
-      d.x = padre.x + Math.cos(ang) * dist * 1.6;
-      d.y = padre.y + Math.sin(ang) * dist * 1.6;
+      d.x = padre.x + Math.cos(ang) * dist * 2.1;
+      d.y = padre.y + Math.sin(ang) * dist * 2.1;
     } else {
       cuenta[d.depth] = (cuenta[d.depth] || 0) + 1;
       const ang = (cuenta[d.depth] / (total[d.depth] || 1)) * 2 * Math.PI;
@@ -632,9 +632,9 @@ export function pintar() {
       // hermanos, y si solo hay uno se lleva el maximo) y los circulos
       // acababan montados sobre el nodo central.
       .distance(d => Math.max(
-          28,
+          52,
           dist / Math.max(1, d.target.depth),
-          (d.source.r || 0) + (d.target.r || 0) + 30
+          (d.source.r || 0) + (d.target.r || 0) + 52
         ) + (d.renido ? 14 : 0))
       .strength(.55))
     .force('charge', d3.forceManyBody().strength(d => d.tipo === 'C' ? -140 : -70))
@@ -643,7 +643,7 @@ export function pintar() {
     // forceCollide mueve x/y a mano y se salta fx/fy: si actúa sobre los
     // nodos ya colocados los desplaza. Radio 0 para ellos = no los toca.
     .force('collision', d3.forceCollide(d => pos.has(d.id) && !nuevosIds.has(d.id)
-      ? 0 : d.r + (d.depth <= 1 ? 18 : 12)).strength(.9))
+      ? 0 : d.r + (d.depth <= 1 ? 30 : 22)).strength(.95))
     .alphaDecay(.02).velocityDecay(.4);
 
   const ramaDe = d => estado.expandidos.has(d.source.id) ? colorRama(d.source.id) : null;
