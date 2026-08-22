@@ -17,9 +17,12 @@ export function montar(sidebar) {
   caja = document.createElement('section');
   caja.className = 'cj';
   caja.hidden = true;
-  // se inserta ANTES del pie de fuentes para que no quede al final del todo
-  const pie = sidebar.querySelector('.pie-fuente');
-  sidebar.insertBefore(caja, pie || null);
+  // Va arriba del todo, justo bajo la cabecera. Estaba antes del pie de
+  // fuentes y quedaba por debajo de la lista de candidaturas: se creaba
+  // bien pero no se veía sin hacer scroll en la barra lateral, y parecía
+  // que añadir a la selección no hacía nada.
+  const stats = sidebar.querySelector('.stats');
+  sidebar.insertBefore(caja, stats || null);
 
   caja.addEventListener('click', e => {
     const q = e.target.closest('[data-quitar]');
@@ -43,10 +46,14 @@ export function montar(sidebar) {
   pintar();
 }
 
+let antes = 0;
+
 export function pintar() {
   const n = C.cuantos();
   caja.hidden = n === 0;
-  if (!n) return;
+  if (!n) { antes = 0; return; }
+  const crecio = n > antes;
+  antes = n;
 
   const us = C.lista();
   const tot = us.reduce((s, u) => s + (u.votantes || 0), 0);
@@ -76,4 +83,11 @@ export function pintar() {
           <button class="cj-x" data-quitar="${esc(u.geo_id)}" title="Quitar">✕</button>
         </div>`).join('')}
     </div>`;
+
+  if (crecio) {
+    caja.classList.remove('cj-nuevo');
+    void caja.offsetWidth;              // reinicia la animación
+    caja.classList.add('cj-nuevo');
+    caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 }

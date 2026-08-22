@@ -154,3 +154,6 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   font-family:var(--font-a);font-size:13.5px;font-weight:600;
 }
 .cj-graficar:hover{background:var(--yellow-d);border-color:var(--yellow-d)}
+/* destello al crecer la selección: confirma que el clic tuvo efecto */
+@keyframes cj-destello{from{background:rgba(255,184,0,.22)}to{background:transparent}}
+.cj-nuevo{animation:cj-destello .9s ease-out}
