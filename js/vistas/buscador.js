@@ -15,6 +15,7 @@
 import { estado, nodo, navegar, seleccionar } from '../nucleo/estado.js';
 import { fmt, f1, esc, debounce } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
+import * as G from '../nucleo/grafo_conjunto.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
 let velo, caja, entrada, cuerpo, ultima = '', abierta = false;
@@ -53,13 +54,17 @@ export function montar() {
     const add = e.target.closest('[data-add]');
     if (add) {
       const u = ultimos.find(x => x.geo_id === add.dataset.add);
-      if (u && C.agregar(u, ultima)) { add.classList.add('ya'); add.textContent = '✓'; }
+      if (u && C.agregar(u, ultima)) {
+        add.classList.add('ya'); add.textContent = '✓';
+        mostrarConjunto();          // el mapa y el bloom siguen a la selección
+      }
       return;
     }
     if (e.target.closest('[data-todas]')) {
       const n = C.agregar(ultimos, ultima);
-      if (n) cerrar();
-      else aviso('Ya estaban todas en la selección');
+      if (!n) { aviso('Ya estaban todas en la selección'); return; }
+      cerrar();
+      mostrarConjunto();
       return;
     }
     if (e.target.closest('[data-elegir]')) {
@@ -200,6 +205,20 @@ function pintar(d) {
     (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
        : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
   ultimos = d.resultados || [];
+}
+
+/**
+ * Un solo gesto: la selección pasa a ser lo que se está mirando. Se completa
+ * el reparto de votos, se arma el grafo y se navega a él -- el mapa marca
+ * dónde caen las unidades y el panel izquierdo muestra el agregado.
+ */
+async function mostrarConjunto() {
+  const raiz = G.construir();
+  if (raiz) navegar(raiz);
+  if (await C.completarVectores()) {   // llega el reparto: se rehace con datos
+    G.construir();
+    navegar(raiz);
+  }
 }
 
 async function consultar(q, accion) {

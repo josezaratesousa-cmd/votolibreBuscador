@@ -8,6 +8,7 @@ import {
 } from '../nucleo/estado.js';
 import { fmt, f1, color, esc, easeInOut, capaFlotante } from '../nucleo/util.js';
 import { METRICAS } from '../nucleo/config.js';
+import * as C from '../nucleo/conjunto.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let geo, svg, leyenda, elMetricas;
@@ -155,17 +156,49 @@ function construir() {
   });
 }
 
+/** Cuántas unidades del conjunto caen en cada provincia. */
+function repartoConjunto() {
+  const r = {};
+  C.lista().forEach(u => {
+    const p = String(u.geo_id).split('-')[0];
+    r[p] = (r[p] || 0) + 1;
+  });
+  return r;
+}
+
 export function pintar() {
   if (!svg) return;
   const prov = provinciaActual();
+
+  // Con una selección activa el mapa deja de ser el mapa del país y pasa a
+  // ser el mapa de la selección: marca dónde caen esas unidades. No se
+  // ocultan provincias -- se atenúan: los centros no tienen polígono propio,
+  // así que esconder las demás dejaría un mapa sin referencia geográfica.
+  const reparto = C.cuantos() ? repartoConjunto() : null;
+  svg.classList.toggle('con-seleccion', !!reparto);
   svg.querySelectorAll('path').forEach(p => {
     const n = nodo(p.dataset.id); if (!n) return;
     const c = pintura(n);
     p.setAttribute('fill', c.bg);
     p.style.opacity = c.op;
     p.classList.toggle('activa', !!prov && prov.id === p.dataset.id);
+    p.classList.toggle('fuera', !!reparto && !reparto[p.dataset.id]);
+    p.classList.toggle('dentro', !!reparto && !!reparto[p.dataset.id]);
   });
-  // las etiquetas de todas las provincias se mantienen visibles
+  // Etiquetas: con selección activa, la provincia que tiene unidades muestra
+  // cuántas; el nombre solo, sin el conteo, no diría nada nuevo.
+  svg.querySelectorAll('text').forEach(t => {
+    const base = t.dataset.nombre || t.textContent;
+    t.dataset.nombre = base;
+    if (reparto) {
+      const n = reparto[t.dataset.id];
+      t.textContent = n ? `${base} · ${n}` : base;
+      t.style.opacity = n ? 1 : .35;
+    } else {
+      t.textContent = base;
+      t.style.opacity = 1;
+    }
+  });
   elMetricas.querySelectorAll('[data-m]').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.m === estado.metrica));
 

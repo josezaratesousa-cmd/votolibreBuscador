@@ -31,8 +31,11 @@ function sintetico(u) {
     id: u.geo_id, padre: null, nombre: u.nombre, nivel: u.nivel,
     el: u.padron || 0, em: u.votantes || 0,
     bl: u.blancos || 0, nl: u.nulos || 0, cen: u.nivel === 4 ? 1 : 0,
-    vec: new Array((estado.grupos || []).length).fill(0),
-    metricas: {
+    // Con el reparto real (u.vec) se deja que los selectores lo deriven del
+    // vector, como cualquier nodo del árbol. `metricas` es solo el respaldo
+    // para cuando todavía no ha llegado.
+    vec: u.vec ? u.vec.slice() : new Array((estado.grupos || []).length).fill(0),
+    metricas: u.vec ? null : {
       validos: u.validos || 0, gan: indiceDe(u.ganador),
       pct: u.pct_ganador || 0, margen: u.margen || 0,
     },
@@ -65,6 +68,8 @@ export function construir() {
     metricas: { validos: 0, gan: 0, pct: 0, margen: 0 },
     hijos: [], esBusqueda: true,
   };
+  const conVec = us.some(u => u.vec);
+  if (conVec) raiz.metricas = null;
   estado.nodos[RAIZ] = raiz;
 
   const agrupar = us.length >= AGRUPAR_DESDE;
@@ -74,7 +79,7 @@ export function construir() {
     const n = sintetico(u);
     estado.nodos[n.id] = n;
     raiz.el += n.el; raiz.em += n.em; raiz.bl += n.bl; raiz.nl += n.nl;
-    raiz.metricas.validos += n.metricas.validos;
+    n.vec.forEach((v, k) => raiz.vec[k] += v);
 
     if (!agrupar) { n.padre = RAIZ; raiz.hijos.push(n.id); return; }
 
@@ -87,7 +92,7 @@ export function construir() {
         nombre: real ? real.nombre : 'Provincia ' + prov,
         el: 0, em: 0, bl: 0, nl: 0, cen: 0,
         vec: new Array((estado.grupos || []).length).fill(0),
-        metricas: { validos: 0, gan: 0, pct: 0, margen: 0 },
+        metricas: conVec ? null : { validos: 0, gan: 0, pct: 0, margen: 0 },
         hijos: [], esGrupo: true,
       };
       raiz.hijos.push(gid);
@@ -96,7 +101,7 @@ export function construir() {
     const g = estado.nodos[gid];
     n.padre = gid; g.hijos.push(n.id);
     g.el += n.el; g.em += n.em; g.bl += n.bl; g.nl += n.nl;
-    g.metricas.validos += n.metricas.validos;
+    n.vec.forEach((v, k) => g.vec[k] += v);
     grupos[gid].push(n);
   });
 
@@ -104,15 +109,16 @@ export function construir() {
   // unidades gana dentro del grupo, y el porcentaje su promedio ponderado.
   Object.entries(grupos).forEach(([gid, miembros]) => {
     const g = estado.nodos[gid];
+    estado.expandidos.add(gid);        // los grupos nacen desplegados
+    if (!g.metricas) return;           // con vec real no hace falta aproximar
     const cuenta = {};
-    miembros.forEach(m => { cuenta[m.metricas.gan] = (cuenta[m.metricas.gan] || 0) + 1; });
+    miembros.forEach(m => { if (m.metricas) cuenta[m.metricas.gan] = (cuenta[m.metricas.gan] || 0) + 1; });
     const gan = +Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0][0];
-    const suyos = miembros.filter(m => m.metricas.gan === gan);
+    const suyos = miembros.filter(m => m.metricas && m.metricas.gan === gan);
     const votos = suyos.reduce((s, m) => s + m.metricas.validos, 0) || 1;
     g.metricas.gan = gan;
     g.metricas.pct = suyos.reduce((s, m) => s + m.metricas.pct * m.metricas.validos, 0) / votos;
     g.metricas.margen = suyos.reduce((s, m) => s + m.metricas.margen * m.metricas.validos, 0) / votos;
-    estado.expandidos.add(gid);       // los grupos nacen desplegados
   });
 
   return RAIZ;

@@ -37,6 +37,31 @@ export function agregar(us, desde = '') {
   return nuevos;
 }
 
+/**
+ * Completa el reparto de votos de las unidades del conjunto.
+ * El índice semántico no lo guarda -- con ganador y porcentaje le basta para
+ * buscar y ordenar -- así que se pide al catálogo. Sin esto, el panel lateral
+ * no puede dibujar la distribución de una selección.
+ */
+export async function completarVectores() {
+  const faltan = lista().filter(u => !u.vec).map(u => u.geo_id);
+  if (!faltan.length) return false;
+  try {
+    const r = await fetch('api/vectores.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: faltan }),
+    });
+    const d = await r.json();
+    let n = 0;
+    Object.entries(d.vec || {}).forEach(([id, vec]) => {
+      const u = unidades.get(id);
+      if (u) { u.vec = vec; n++; }
+    });
+    if (n) emitir();
+    return n > 0;
+  } catch { return false; }
+}
+
 export function quitar(id) {
   if (unidades.delete(id)) {
     if (!unidades.size) origen = '';

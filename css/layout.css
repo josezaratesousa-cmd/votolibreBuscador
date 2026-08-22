@@ -157,3 +157,9 @@ body.max-mapa,body.max-bloom{overflow:hidden}
 /* destello al crecer la selección: confirma que el clic tuvo efecto */
 @keyframes cj-destello{from{background:rgba(255,184,0,.22)}to{background:transparent}}
 .cj-nuevo{animation:cj-destello .9s ease-out}
+.cj-salir{
+  width:100%;margin:-6px 0 10px;padding:7px;border-radius:8px;cursor:pointer;
+  background:none;border:1px solid var(--border);color:var(--text3);
+  font-family:var(--font-b);font-size:10.5px;
+}
+.cj-salir:hover{color:var(--text);border-color:var(--yellow-d)}

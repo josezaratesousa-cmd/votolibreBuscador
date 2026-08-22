@@ -14,6 +14,7 @@ import * as tema    from './nucleo/tema.js';
 import * as paneles from './nucleo/paneles.js';
 import * as buscador from './vistas/buscador.js';
 import * as conjunto from './vistas/conjunto.js';
+import * as Conj     from './nucleo/conjunto.js';
 
 const $ = s => document.querySelector(s);
 
@@ -61,6 +62,7 @@ async function iniciar() {
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
+  Conj.suscribir(() => mapa.pintar());   // el mapa sigue a la selección
 
   addEventListener('resize', debounce(() => bloom.reencuadrar(), 250));
 

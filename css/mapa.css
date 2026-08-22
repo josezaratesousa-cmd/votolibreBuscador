@@ -63,3 +63,8 @@ body.max-mapa #svgmapa{
 
 /* el icono svg de "ajustar" debe centrarse igual que los caracteres */
 .zbtn svg{display:block}
+
+/* Selección activa: el mapa marca dónde caen las unidades elegidas. */
+#svgmapa path.fuera{opacity:.13!important}
+#svgmapa path.dentro{stroke:var(--text);stroke-width:2.2}
+#svgmapa.con-seleccion path:not(.dentro){cursor:default}

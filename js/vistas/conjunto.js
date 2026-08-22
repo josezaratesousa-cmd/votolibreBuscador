@@ -33,6 +33,7 @@ export function montar(sidebar) {
       C.vaciar();
       return;
     }
+    if (e.target.closest('[data-salir]')) { navegar('PA'); return; }
     if (e.target.closest('[data-graficar]')) {
       const raiz = G.construir();
       if (raiz) navegar(raiz);
@@ -67,6 +68,7 @@ export function pintar() {
       <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
     </div>
     <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom</button>
+    <button class="cj-salir" data-salir>Volver al mapa completo</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `

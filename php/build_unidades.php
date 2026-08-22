@@ -26,6 +26,17 @@ $arbol  = json_decode(file_get_contents(__DIR__ . '/../data/arbol_presidente.jso
 $cols   = array_flip($arbol['columnas']);
 $grupos = $arbol['grupos'];
 
+/** Vector por AGRUPACIÓN (no por partido): [Mulino, Lombana, ...]. */
+function agrupar(array $vec, array $grupos, array $cols): array {
+    $out = [];
+    foreach ($grupos as $g) {
+        $s = 0;
+        foreach ($g['p'] as $p) if (isset($cols[$p])) $s += (int)$vec[$cols[$p]];
+        $out[] = $s;
+    }
+    return $out;
+}
+
 /** [ganador, pct, margen] a partir del vector de partidos. */
 function ganadorDe(array $vec, array $grupos, array $cols): array {
     $tot = 0; $por = [];
@@ -56,6 +67,9 @@ foreach ($arbol['nodos'] as $n) {
         // que uno de 400 con 30. La métrica útil es relativa.
         'pct_perdido' => $em ? round(100 * ($bl + $nl) / $em, 2) : 0.0,
         'ganador' => $gan, 'pct_ganador' => $pct, 'margen' => $mar,
+        // reparto completo por agrupación: lo necesita el panel lateral
+        // para mostrar la distribución de votos de una selección
+        'vec' => agrupar($vec, $grupos, $cols),
     ];
 }
 
@@ -104,6 +118,7 @@ foreach ($centros as $cid => $a) {
         'pct_perdido'   => $a['em'] ? round(100 * ($a['bl'] + $a['nl']) / $a['em'], 2) : 0.0,
         'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
         'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
+        'vec' => array_values($a['por']),   // ya viene por agrupación
     ];
 }
 
