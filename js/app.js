@@ -12,6 +12,7 @@ import * as bloom   from './vistas/bloom.js';
 import * as drawer  from './vistas/drawer.js';
 import * as tema    from './nucleo/tema.js';
 import * as paneles from './nucleo/paneles.js';
+import * as buscador from './vistas/buscador.js';
 
 const $ = s => document.querySelector(s);
 
@@ -57,6 +58,7 @@ async function iniciar() {
   // divisores y plegado del panel lateral; al cambiar el tamaño de un
   // panel el bloom debe remedir su contenedor
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
+  buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
 
   addEventListener('resize', debounce(() => bloom.reencuadrar(), 250));
 

@@ -1,0 +1,176 @@
+/* ============================================================
+   Buscador semántico.
+
+   Paleta sobre el mapa (Ctrl+K o el botón de la barra). Una sola llamada
+   a api/buscar.php devuelve la intención y los resultados; la respuesta
+   se pinta de tres formas según la confianza:
+
+     ejecutado    → lista o ranking, ya ordenados
+     preguntar    → dos opciones para que elija el usuario
+     no_entendido → qué contienen los datos, con ejemplos
+
+   El ranking NUNCA lo calcula el modelo: la intención elige la métrica y
+   el orden lo hace el servidor sobre el campo real.
+   ============================================================ */
+import { estado, nodo, navegar, seleccionar } from '../nucleo/estado.js';
+import { fmt, f1, esc, debounce } from '../nucleo/util.js';
+
+const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
+let velo, caja, entrada, cuerpo, ultima = '', abierta = false;
+
+export function montar() {
+  velo = document.createElement('div');
+  velo.className = 'bs-velo';
+  velo.innerHTML = `
+    <div class="bs-caja" role="dialog" aria-label="Buscador">
+      <div class="bs-entrada">
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="none"
+             stroke="currentColor" stroke-width="1.6">
+          <circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14" stroke-linecap="round"/></svg>
+        <input id="bsInput" autocomplete="off" spellcheck="false"
+               placeholder="Busca un centro o pregunta algo…">
+        <span class="bs-esc">esc</span>
+      </div>
+      <div class="bs-cuerpo" id="bsCuerpo"></div>
+    </div>`;
+  document.body.appendChild(velo);
+  caja    = velo.querySelector('.bs-caja');
+  entrada = velo.querySelector('#bsInput');
+  cuerpo  = velo.querySelector('#bsCuerpo');
+
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  // 300 ms: la consulta tarda ~450 ms contra la GPU, así que buscar en cada
+  // tecla saturaría sin mejorar nada.
+  entrada.addEventListener('input', debounce(() => consultar(entrada.value), 300));
+  entrada.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+  cuerpo.addEventListener('click', e => {
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { cerrar(); navegar(ir.dataset.ir); return; }
+    const op = e.target.closest('[data-accion]');
+    if (op) consultar(ultima, op.dataset.accion);
+    const ej = e.target.closest('[data-ejemplo]');
+    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); }
+  });
+
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrir(); }
+  });
+  const b = document.getElementById('btnBuscar');
+  if (b) b.onclick = abrir;
+}
+
+export function abrir() {
+  abierta = true;
+  velo.classList.add('on');
+  entrada.focus(); entrada.select();
+  if (!cuerpo.innerHTML) inicio();
+}
+export function cerrar() { abierta = false; velo.classList.remove('on'); }
+
+/* ── pantallas ─────────────────────────────────────────────── */
+const EJEMPLOS = [
+  ['UNIDAD',  'el colegio bilingüe de Arraiján'],
+  ['UNIDAD',  'zonas indígenas'],
+  ['RANKING', 'dónde se pierden votos'],
+  ['RANKING', 'distritos con menor participación'],
+];
+
+function inicio() {
+  cuerpo.innerHTML = `<div class="bs-vacio">
+    <h4>Busca o pregunta</h4>
+    <p>Escribe el nombre de un centro aunque no lo recuerdes exacto, o formula
+       una pregunta sobre los resultados.</p>
+    <div class="bs-ejem">${EJEMPLOS.map(([k, t]) =>
+      `<button data-ejemplo="${esc(t)}"><i>${k}</i>${esc(t)}</button>`).join('')}</div>
+  </div>`;
+}
+
+function medidor(score) {
+  // El rango útil medido en este índice va de 0.35 a 1.0, no de 0 a 1.
+  const p = Math.max(0, Math.min(1, (score - 0.35) / 0.55));
+  const n = Math.round(p * 10);
+  const clase = score >= 0.62 ? '' : score >= 0.5 ? 'media' : 'baja';
+  return `<span class="bs-medidor ${clase}">${
+    Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')
+  }<span>${Math.round(score * 100)}%</span></span>`;
+}
+
+function filaUnidad(r, metrica) {
+  const val = metrica && r[metrica] !== undefined
+    ? `<div class="a">${typeof r[metrica] === 'number' && metrica.startsWith('pct') || metrica === 'participacion' || metrica === 'margen'
+        ? f1(r[metrica]) + '%' : fmt(r[metrica])}</div>
+       <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
+    : `<div class="a">${fmt(r.votantes)}</div><div class="b">votantes</div>`;
+  return `<div class="bs-fila" data-ir="${esc(r.geo_id)}">
+    <span class="bs-niv">${NIVEL[r.nivel] || ''}</span>
+    <div class="med">
+      <div class="nom">${esc(r.nombre)}</div>
+      <div class="rut">${esc(r.contexto || '')}${r.ganador
+        ? ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%` : ''}</div>
+    </div>
+    <div class="der">${val}</div>
+  </div>`;
+}
+
+function pintar(d) {
+  const i = d.intencion || {};
+
+  if (d.modo === 'no_entendido') {
+    cuerpo.innerHTML = `
+      <div class="bs-tira baja"><span class="eti">No encontré</span>
+        <span class="lee">Esto no está en los datos</span>${medidor(i.score || 0)}</div>
+      <div class="bs-vacio">
+        <p>La fuente son los resultados oficiales del Tribunal Electoral:
+           votos, padrón y participación por unidad.</p>
+        <div class="bs-ejem">${EJEMPLOS.map(([k, t]) =>
+          `<button data-ejemplo="${esc(t)}"><i>${k}</i>${esc(t)}</button>`).join('')}</div>
+      </div>`;
+    return;
+  }
+
+  const cab = `<div class="bs-tira"><span class="eti">Voy a</span>
+      <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>`;
+
+  if (d.modo === 'preguntar') {
+    cuerpo.innerHTML = cab + `<div class="bs-dos">${d.opciones.map(o =>
+      `<button class="bs-opc" data-accion="${esc(o.accion)}">
+         <div class="k">Interpretar como</div>
+         <div class="t">${esc(o.titulo)}</div>
+         <div class="p">confianza ${Math.round(o.score * 100)}%</div>
+       </button>`).join('')}</div>` +
+      `<div class="bs-grupo">Mientras tanto, lo más parecido</div>` +
+      (d.resultados || []).slice(0, 3).map(r => filaUnidad(r, i.metrica)).join('');
+    return;
+  }
+
+  const n = (d.resultados || []).length;
+  cuerpo.innerHTML = cab +
+    `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${
+      i.metrica ? ` · <span class="ord">ordenados por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</div>` +
+    (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
+       : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
+}
+
+async function consultar(q, accion) {
+  q = (q || '').trim();
+  ultima = q;
+  if (q.length < 2) { inicio(); return; }
+  cuerpo.innerHTML = `<div class="bs-cargando">Buscando…</div>`;
+  try {
+    const r = await fetch('api/buscar.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q, limite: 12, accion: accion || undefined }),
+    });
+    const d = await r.json();
+    if (!r.ok || d.ok === false) {
+      cuerpo.innerHTML = `<div class="bs-vacio"><h4>El buscador no responde</h4>
+        <p>${esc(d.error || 'Error ' + r.status)}</p></div>`;
+      return;
+    }
+    if (ultima === q) pintar(d);
+  } catch (e) {
+    cuerpo.innerHTML = `<div class="bs-vacio"><h4>Sin conexión con el buscador</h4>
+      <p>${esc(e.message)}</p></div>`;
+  }
+}

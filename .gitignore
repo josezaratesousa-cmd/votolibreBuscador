@@ -5,3 +5,4 @@ data/*.zip
 data/build/
 *.zip
 error_log
+config/

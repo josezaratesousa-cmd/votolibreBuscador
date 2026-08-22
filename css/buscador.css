@@ -1,0 +1,78 @@
+/* ============================================================
+   Buscador semántico — paleta sobre el mapa
+   ============================================================ */
+.bs-velo{
+  position:fixed;inset:0;z-index:80;background:rgba(20,26,33,.45);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.bs-velo.on{opacity:1;pointer-events:auto}
+
+.bs-caja{
+  position:absolute;left:50%;top:10vh;transform:translateX(-50%) translateY(-8px);
+  width:min(760px,94vw);max-height:78vh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 18px 60px rgba(0,0,0,.35);overflow:hidden;
+  transition:transform .18s;
+}
+.bs-velo.on .bs-caja{transform:translateX(-50%) translateY(0)}
+
+.bs-entrada{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);flex:none}
+.bs-entrada svg{flex:none;color:var(--text3)}
+.bs-entrada input{
+  flex:1;border:none;outline:none;background:none;color:var(--text);
+  font-family:var(--font-a);font-size:19px;letter-spacing:-.01em;
+}
+.bs-entrada input::placeholder{color:var(--text3)}
+.bs-esc{font-family:var(--font-b);font-size:10px;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
+
+.bs-cuerpo{overflow-y:auto;flex:1}
+
+/* tira de interpretación: lo que el sistema entendió, antes del resultado */
+.bs-tira{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--bg3);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.bs-tira .eti{font-family:var(--font-b);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text3)}
+.bs-tira .lee{font-size:14.5px;font-weight:600}
+.bs-tira.baja .lee{color:var(--text2)}
+.bs-medidor{display:flex;gap:2px;align-items:center;margin-left:auto}
+.bs-medidor i{width:12px;height:6px;border-radius:1px;background:var(--bg4)}
+.bs-medidor i.on{background:var(--ok)}
+.bs-medidor.media i.on{background:var(--warn)}
+.bs-medidor.baja i.on{background:var(--bad)}
+.bs-medidor span{font-family:var(--font-b);font-size:10.5px;color:var(--text3);margin-left:7px}
+
+.bs-grupo{font-family:var(--font-b);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);padding:13px 20px 6px}
+.bs-grupo .ord{color:var(--yellow-d)}
+
+.bs-fila{display:flex;align-items:center;gap:13px;padding:10px 20px;cursor:pointer;border-left:3px solid transparent}
+.bs-fila:hover{background:var(--bg3);border-left-color:var(--yellow)}
+.bs-niv{font-family:var(--font-b);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);border:1px solid var(--border);border-radius:4px;padding:2px 6px;flex:none;min-width:80px;text-align:center}
+.bs-fila .med{flex:1;min-width:0}
+.bs-fila .nom{font-size:14.5px;font-weight:600;line-height:1.25}
+.bs-fila .rut{font-family:var(--font-b);font-size:10.5px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-fila .der{text-align:right;flex:none;font-family:var(--font-b)}
+.bs-fila .der .a{font-size:13px}
+.bs-fila .der .b{font-size:9.5px;color:var(--text3);margin-top:2px}
+
+/* desambiguación */
+.bs-dos{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:15px 20px}
+@media(max-width:620px){.bs-dos{grid-template-columns:1fr}}
+.bs-opc{
+  text-align:left;background:var(--bg2);border:1px solid var(--border);
+  border-radius:11px;padding:14px;cursor:pointer;transition:border-color .15s,transform .15s;
+}
+.bs-opc:hover{border-color:var(--yellow);transform:translateY(-1px)}
+.bs-opc .k{font-family:var(--font-b);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.bs-opc .t{font-size:15.5px;font-weight:600;margin:6px 0 4px;color:var(--text)}
+.bs-opc .p{font-family:var(--font-b);font-size:10px;color:var(--text3)}
+
+.bs-vacio{padding:24px 20px 28px}
+.bs-vacio h4{margin:0 0 5px;font-size:16px;font-weight:600}
+.bs-vacio p{margin:0 0 15px;font-size:13.5px;color:var(--text2);line-height:1.55}
+.bs-ejem{display:flex;flex-direction:column;gap:7px}
+.bs-ejem button{
+  text-align:left;background:var(--bg3);border:1px solid transparent;border-radius:8px;
+  padding:9px 12px;font-size:14px;color:var(--text2);cursor:pointer;
+  display:flex;gap:10px;align-items:center;font-family:var(--font-a);
+}
+.bs-ejem button:hover{border-color:var(--border);color:var(--text)}
+.bs-ejem button i{font-style:normal;font-family:var(--font-b);font-size:9px;color:var(--text3);border:1px solid var(--border);border-radius:4px;padding:2px 6px;flex:none}
+.bs-cargando{padding:26px 20px;font-family:var(--font-b);font-size:12px;color:var(--text3)}
