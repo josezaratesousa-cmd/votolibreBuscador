@@ -7,21 +7,31 @@
 }
 .bs-velo.on{opacity:1;pointer-events:auto}
 
+/* En reposo el cajón está centrado y grande; al escribir sube y se compacta,
+   como un buscador. Antes arrancaba arriba con una lista de ejemplos que
+   parecía un menú de opciones. */
 .bs-caja{
-  position:absolute;left:50%;top:10vh;transform:translateX(-50%) translateY(-8px);
-  width:min(760px,94vw);max-height:78vh;display:flex;flex-direction:column;
-  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  position:absolute;left:50%;top:30vh;transform:translateX(-50%) translateY(-6px);
+  width:min(720px,94vw);max-height:78vh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--border);border-radius:16px;
   box-shadow:0 18px 60px rgba(0,0,0,.35);overflow:hidden;
-  transition:transform .18s;
+  transition:top .3s cubic-bezier(.4,0,.2,1), transform .18s, width .3s;
 }
 .bs-velo.on .bs-caja{transform:translateX(-50%) translateY(0)}
+.bs-caja.escrito{top:7vh;width:min(780px,94vw)}
 
-.bs-entrada{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);flex:none}
+.bs-entrada{
+  display:flex;align-items:center;gap:14px;padding:22px 24px;flex:none;
+  border-bottom:1px solid transparent;transition:padding .3s,border-color .3s;
+}
+.bs-caja.escrito .bs-entrada{padding:15px 20px;border-bottom-color:var(--border)}
 .bs-entrada svg{flex:none;color:var(--text3)}
 .bs-entrada input{
   flex:1;border:none;outline:none;background:none;color:var(--text);
-  font-family:var(--font-a);font-size:19px;letter-spacing:-.01em;
+  font-family:var(--font-a);font-size:23px;letter-spacing:-.015em;
+  transition:font-size .3s;
 }
+.bs-caja.escrito .bs-entrada input{font-size:18px}
 .bs-entrada input::placeholder{color:var(--text3)}
 .bs-esc{font-family:var(--font-b);font-size:10px;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
 
@@ -117,3 +127,12 @@
   background:var(--bg2);border:1px solid var(--border);
   border-radius:20px;padding:3px 10px;white-space:nowrap;
 }
+
+/* sugerencias en reposo: pastillas, no una lista de opciones */
+.bs-sug{display:flex;flex-wrap:wrap;gap:7px;padding:4px 24px 22px}
+.bs-sug button{
+  font-family:var(--font-a);font-size:13px;color:var(--text3);
+  background:var(--bg3);border:1px solid transparent;border-radius:20px;
+  padding:7px 14px;cursor:pointer;
+}
+.bs-sug button:hover{border-color:var(--border);color:var(--text)}

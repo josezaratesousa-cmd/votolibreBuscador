@@ -91,7 +91,14 @@ export function abrir() {
   abierta = true;
   velo.classList.add('on');
   entrada.focus(); entrada.select();
-  if (!cuerpo.innerHTML) inicio();
+  if (!entrada.value.trim()) reposo();
+}
+
+/** Estado inicial: el cajón centrado, sin resultados. */
+function reposo() {
+  caja.classList.remove('escrito');
+  cuerpo.innerHTML = '';
+  inicio();
 }
 export function cerrar() { abierta = false; velo.classList.remove('on'); }
 
@@ -112,12 +119,11 @@ const EJEMPLOS = [
 ];
 
 function inicio() {
-  cuerpo.innerHTML = `<div class="bs-vacio">
-    <h4>Busca o pregunta</h4>
-    <p>Escribe el nombre de un centro aunque no lo recuerdes exacto, o formula
-       una pregunta sobre los resultados.</p>
-    <div class="bs-ejem">${EJEMPLOS.map(([k, t]) =>
-      `<button data-ejemplo="${esc(t)}"><i>${k}</i>${esc(t)}</button>`).join('')}</div>
+  // En reposo no se listan "opciones de búsqueda": son sugerencias sueltas,
+  // como las de un buscador, para dar una idea de lo que se puede preguntar.
+  cuerpo.innerHTML = `<div class="bs-sug">
+    ${EJEMPLOS.map(([, t]) =>
+      `<button data-ejemplo="${esc(t)}">${esc(t)}</button>`).join('')}
   </div>`;
 }
 
@@ -240,7 +246,8 @@ async function mostrarConjunto() {
 async function consultar(q, accion) {
   q = (q || '').trim();
   ultima = q;
-  if (q.length < 2) { inicio(); return; }
+  if (q.length < 2) { reposo(); return; }
+  caja.classList.add('escrito');
   cuerpo.innerHTML = `<div class="bs-cargando">Buscando…</div>`;
   try {
     const r = await fetch('api/buscar.php', {

@@ -37,6 +37,28 @@ function agrupar(array $vec, array $grupos, array $cols): array {
     return $out;
 }
 
+/** Puesto (1 = primero) de cada agrupación dentro de la unidad.
+ *  "donde Mulino queda segundo" es una pregunta natural que no se puede
+ *  responder solo con el ganador: hace falta el orden completo. */
+function puestos(array $vecAgr): array {
+    $idx = array_keys($vecAgr);
+    usort($idx, fn($a, $b) => $vecAgr[$b] <=> $vecAgr[$a]);
+    $out = array_fill(0, count($vecAgr), 0);
+    foreach ($idx as $puesto => $i) {
+        // sin votos no hay puesto: 0 significa "no compitió aquí"
+        $out[$i] = $vecAgr[$i] > 0 ? $puesto + 1 : 0;
+    }
+    return $out;
+}
+
+/** 1 para quien queda ULTIMO entre los que sí obtuvieron votos.
+ *  No basta con el puesto: "último" no es un número fijo, depende de
+ *  cuántas candidaturas compitieron en esa unidad concreta. */
+function ultimos(array $puestos): array {
+    $max = max($puestos);
+    return array_map(fn($p) => ($p > 0 && $p === $max) ? 1 : 0, $puestos);
+}
+
 /** [ganador, pct, margen] a partir del vector de partidos. */
 function ganadorDe(array $vec, array $grupos, array $cols): array {
     $tot = 0; $por = [];
@@ -73,6 +95,8 @@ foreach ($arbol['nodos'] as $n) {
         // reparto completo por agrupación: lo necesita el panel lateral
         // para mostrar la distribución de votos de una selección
         'vec' => agrupar($vec, $grupos, $cols),
+        'puestos' => puestos(agrupar($vec, $grupos, $cols)),
+        'ultimos' => ultimos(puestos(agrupar($vec, $grupos, $cols))),
     ];
 }
 
@@ -123,6 +147,8 @@ foreach ($centros as $cid => $a) {
         'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
         'votos_ganador' => (int)$v[0],
         'vec' => array_values($a['por']),   // ya viene por agrupación
+        'puestos' => puestos(array_values($a['por'])),
+        'ultimos' => ultimos(puestos(array_values($a['por']))),
     ];
 }
 
