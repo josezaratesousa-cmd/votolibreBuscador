@@ -47,29 +47,32 @@ export function montar() {
   entrada.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
 
   cuerpo.addEventListener('click', e => {
-    const ir = e.target.closest('[data-ir]');
-    if (ir) { cerrar(); navegar(ir.dataset.ir); return; }
-    const op = e.target.closest('[data-accion]');
-    if (op) consultar(ultima, op.dataset.accion);
-    const ej = e.target.closest('[data-ejemplo]');
-    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
-
+    // ORDEN IMPORTANTE: el botón + vive DENTRO de la fila, y la fila lleva
+    // data-ir. Si se comprobara data-ir primero, añadir se interpretaría
+    // como "abrir esta unidad" y la paleta se cerraría sin añadir nada.
     const add = e.target.closest('[data-add]');
     if (add) {
-      e.stopPropagation();
       const u = ultimos.find(x => x.geo_id === add.dataset.add);
-      if (u) { C.agregar(u, ultima); add.classList.add('ya'); add.textContent = '✓'; }
+      if (u && C.agregar(u, ultima)) { add.classList.add('ya'); add.textContent = '✓'; }
       return;
     }
     if (e.target.closest('[data-todas]')) {
-      C.agregar(ultimos, ultima);
-      cerrar();
+      const n = C.agregar(ultimos, ultima);
+      if (n) cerrar();
+      else aviso('Ya estaban todas en la selección');
       return;
     }
     if (e.target.closest('[data-elegir]')) {
-      e.target.closest('.bs-acciones').remove();
+      const barra = e.target.closest('.bs-acciones');
+      if (barra) barra.remove();
       return;
     }
+    const ej = e.target.closest('[data-ejemplo]');
+    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
+    const op = e.target.closest('[data-accion]');
+    if (op) { consultar(ultima, op.dataset.accion); return; }
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { cerrar(); navegar(ir.dataset.ir); return; }
   });
 
   addEventListener('keydown', e => {
@@ -86,6 +89,14 @@ export function abrir() {
   if (!cuerpo.innerHTML) inicio();
 }
 export function cerrar() { abierta = false; velo.classList.remove('on'); }
+
+function aviso(txt) {
+  const a = document.createElement('div');
+  a.className = 'bs-aviso';
+  a.textContent = txt;
+  caja.appendChild(a);
+  setTimeout(() => a.remove(), 2200);
+}
 
 /* ── pantallas ─────────────────────────────────────────────── */
 const EJEMPLOS = [

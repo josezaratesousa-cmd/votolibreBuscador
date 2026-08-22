@@ -99,3 +99,9 @@
 .bs-todas{background:var(--yellow);border:1px solid var(--yellow);color:var(--black);font-weight:600}
 .bs-elegir{background:var(--bg2);border:1px solid var(--border);color:var(--text2)}
 .bs-elegir:hover{border-color:var(--yellow-d);color:var(--text)}
+
+.bs-aviso{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  background:var(--text);color:var(--bg2);border-radius:20px;
+  padding:7px 15px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.3);
+}
