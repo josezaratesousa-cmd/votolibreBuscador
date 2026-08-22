@@ -163,3 +163,8 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   font-family:var(--font-b);font-size:10.5px;
 }
 .cj-salir:hover{color:var(--text);border-color:var(--yellow-d)}
+.cj-fila.activa{
+  border-color:var(--yellow);
+  box-shadow:inset 3px 0 0 var(--yellow);
+  background:var(--bg3);
+}

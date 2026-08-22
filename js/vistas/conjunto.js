@@ -6,7 +6,7 @@
    que ya funcionaba.
    ============================================================ */
 import * as C from '../nucleo/conjunto.js';
-import { navegar, estado } from '../nucleo/estado.js';
+import { navegar, seleccionar, estado, suscribir } from '../nucleo/estado.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 
@@ -40,10 +40,17 @@ export function montar(sidebar) {
       return;
     }
     const ir = e.target.closest('[data-ir]');
-    if (ir) navegar(ir.dataset.ir);
+    if (ir) {
+      // Antes navegaba a esa unidad, y eso deshacía el conjunto: cambiaba la
+      // raíz del bloom y el mapa volvía al país. Ahora solo la marca y abre
+      // su detalle -- la selección sigue siendo lo que se está mirando.
+      seleccionar(ir.dataset.ir);
+      pintar();
+    }
   });
 
   C.suscribir(pintar);
+  suscribir(ev => { if (ev === 'seleccion') pintar(); });
   pintar();
 }
 
@@ -72,7 +79,8 @@ export function pintar() {
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `
-        <div class="cj-fila" data-ir="${esc(u.geo_id)}">
+        <div class="cj-fila ${estado.seleccion === u.geo_id ? 'activa' : ''}"
+             data-ir="${esc(u.geo_id)}">
           <span class="cj-niv">${NIVEL[u.nivel] || ''}</span>
           <div class="cj-med">
             <div class="nom">${esc(u.nombre)}</div>

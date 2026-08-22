@@ -627,7 +627,15 @@ export function pintar() {
 
   sim = d3.forceSimulation(nodes)
     .force('link', d3.forceLink(links).id(d => d.id)
-      .distance(d => Math.max(28, dist / Math.max(1, d.target.depth)) + (d.renido ? 14 : 0))
+      // La distancia nunca puede ser menor que la suma de los dos radios:
+      // con pocos nodos el radio crece (cada uno se escala contra sus
+      // hermanos, y si solo hay uno se lleva el maximo) y los circulos
+      // acababan montados sobre el nodo central.
+      .distance(d => Math.max(
+          28,
+          dist / Math.max(1, d.target.depth),
+          (d.source.r || 0) + (d.target.r || 0) + 30
+        ) + (d.renido ? 14 : 0))
       .strength(.55))
     .force('charge', d3.forceManyBody().strength(d => d.tipo === 'C' ? -140 : -70))
     .force('center', primera ? d3.forceCenter(W / 2, H / 2) : null)
@@ -635,7 +643,7 @@ export function pintar() {
     // forceCollide mueve x/y a mano y se salta fx/fy: si actúa sobre los
     // nodos ya colocados los desplaza. Radio 0 para ellos = no los toca.
     .force('collision', d3.forceCollide(d => pos.has(d.id) && !nuevosIds.has(d.id)
-      ? 0 : d.r + (d.depth <= 1 ? 15 : 10)))
+      ? 0 : d.r + (d.depth <= 1 ? 18 : 12)).strength(.9))
     .alphaDecay(.02).velocityDecay(.4);
 
   const ramaDe = d => estado.expandidos.has(d.source.id) ? colorRama(d.source.id) : null;
