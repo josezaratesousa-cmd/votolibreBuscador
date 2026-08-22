@@ -105,3 +105,15 @@
   background:var(--text);color:var(--bg2);border-radius:20px;
   padding:7px 15px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.3);
 }
+
+/* condiciones extraídas: lo que de verdad se está filtrando */
+.bs-cond{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:8px 20px;background:var(--bg3);border-bottom:1px solid var(--border);
+}
+.bs-cond .eti{font-family:var(--font-b);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text3)}
+.bs-chip{
+  font-family:var(--font-b);font-size:11px;color:var(--text2);
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:3px 10px;white-space:nowrap;
+}

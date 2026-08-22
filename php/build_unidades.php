@@ -67,6 +67,9 @@ foreach ($arbol['nodos'] as $n) {
         // que uno de 400 con 30. La métrica útil es relativa.
         'pct_perdido' => $em ? round(100 * ($bl + $nl) / $em, 2) : 0.0,
         'ganador' => $gan, 'pct_ganador' => $pct, 'margen' => $mar,
+        // votos absolutos del ganador: "obtuvo más de 5000 votos" es una
+        // pregunta natural y el porcentaje no la responde
+        'votos_ganador' => (int)round(array_sum($vec) * $pct / 100),
         // reparto completo por agrupación: lo necesita el panel lateral
         // para mostrar la distribución de votos de una selección
         'vec' => agrupar($vec, $grupos, $cols),
@@ -118,6 +121,7 @@ foreach ($centros as $cid => $a) {
         'pct_perdido'   => $a['em'] ? round(100 * ($a['bl'] + $a['nl']) / $a['em'], 2) : 0.0,
         'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
         'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
+        'votos_ganador' => (int)$v[0],
         'vec' => array_values($a['por']),   // ya viene por agrupación
     ];
 }
@@ -178,6 +182,9 @@ unset($u);
 $ruta = __DIR__ . '/../data/unidades_' . strtolower($ELECCION) . '.json';
 file_put_contents($ruta, json_encode([
     'eleccion' => $ELECCION, 'cargo' => $CARGO, 'generado' => date('c'),
+    // orden de 'vec': el indexador necesita saber que posicion ocupa
+    // cada candidatura para poder filtrar por sus votos
+    'grupos' => array_map(fn($g) => $g['n'], $grupos),
     'unidades' => array_values($unidades),
 ], JSON_UNESCAPED_UNICODE));
 

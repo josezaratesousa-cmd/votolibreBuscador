@@ -168,18 +168,28 @@ function pintar(d) {
     return;
   }
 
+  // Las condiciones extraídas se muestran junto a la intención: con dos o
+  // tres restricciones a la vez, si el usuario no las ve no sabe cuáles se
+  // aplicaron ni por qué faltan resultados.
+  const p = d.pistas || {};
+  const cond = (p.condiciones || []).map(c => esc(c.texto));
+  if (p.ambito) cond.unshift('en ' + esc(p.ambito.nombre));
   const cab = `<div class="bs-tira"><span class="eti">Voy a</span>
-      <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>`;
+      <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>
+      ${cond.length ? `<div class="bs-cond"><span class="eti">Filtrando</span>${
+        cond.map(c => `<span class="bs-chip">${c}</span>`).join('')}</div>` : ''}`;
 
   if (d.modo === 'preguntar') {
+    // Sin resultados debajo: enseñarlos antes de que el usuario elija da por
+    // buena una interpretación que todavía se le está preguntando, y encima
+    // son los de la lectura que el sistema prefiere. Primero decide.
     cuerpo.innerHTML = cab + `<div class="bs-dos">${d.opciones.map(o =>
       `<button class="bs-opc" data-accion="${esc(o.accion)}">
          <div class="k">Interpretar como</div>
          <div class="t">${esc(o.titulo)}</div>
          <div class="p">confianza ${Math.round(o.score * 100)}%</div>
-       </button>`).join('')}</div>` +
-      `<div class="bs-grupo">Mientras tanto, lo más parecido</div>` +
-      (d.resultados || []).slice(0, 3).map(r => filaUnidad(r, i.metrica)).join('');
+       </button>`).join('')}</div>
+      <div class="bs-vacio"><p>Elige cómo interpretar la pregunta para ver los resultados.</p></div>`;
     return;
   }
 
@@ -187,17 +197,23 @@ function pintar(d) {
   // "Todas o elijo": con pocos resultados no se pregunta nada -- preguntar
   // por tres cosas es más fricción que utilidad. Con muchos, no se ofrece
   // añadirlas todas: eso no es una selección, es una búsqueda mal acotada.
-  const acciones = n > C.CHICO && n <= C.GRANDE
-    ? `<div class="bs-acciones">
-         <span>Son ${n}. ¿Qué prefieres?</span>
-         <button class="bs-todas" data-todas>Añadir todas</button>
-         <button class="bs-elegir" data-elegir>Elegir con el +</button>
-       </div>`
-    : n > C.GRANDE
-      ? `<div class="bs-acciones larga">
-           <span>${n} resultados: demasiados para una selección. Acota la búsqueda
-                 o añade los que te interesen con el +.</span></div>`
-      : '';
+  // Con pocos resultados no hay nada que preguntar, pero añadirlos de golpe
+  // sigue siendo útil: antes desaparecía el botón y había que ir uno a uno.
+  const acciones = n > C.GRANDE
+    ? `<div class="bs-acciones larga">
+         <span>${n} resultados: demasiados para una selección. Acota la búsqueda
+               o añade los que te interesen con el +.</span></div>`
+    : n > C.CHICO
+      ? `<div class="bs-acciones">
+           <span>Son ${n}. ¿Qué prefieres?</span>
+           <button class="bs-todas" data-todas>Añadir todas</button>
+           <button class="bs-elegir" data-elegir>Elegir con el +</button>
+         </div>`
+      : n > 1
+        ? `<div class="bs-acciones">
+             <button class="bs-todas" data-todas>Añadir ${n} a la selección</button>
+           </div>`
+        : '';
 
   cuerpo.innerHTML = cab + acciones +
     `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${
