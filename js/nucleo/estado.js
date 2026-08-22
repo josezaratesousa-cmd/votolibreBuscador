@@ -92,12 +92,23 @@ export function agregarHijos(idPadre, filas) {
   emitir('hijos');
 }
 
-/* ── selectores ────────────────────────────────────────────── */
+/* ── selectores ────────────────────────────────────────────────
+   Los nodos del árbol traen `vec` (votos por agrupación) y de ahí se deriva
+   todo. Los nodos que llegan del buscador NO: el índice guarda ya calculados
+   el ganador, su porcentaje y el margen, pero no el reparto completo. Por eso
+   los selectores aceptan `metricas` como fuente alternativa — inventar un
+   `vec` a partir del ganador y el margen sería fabricar datos.
+   ─────────────────────────────────────────────────────────────── */
 export const nodo    = id => estado.nodos[id];
-export const validos = n => n.vec.reduce((a, b) => a + b, 0);
-export const ganador = n => n.vec.reduce((mx, v, i, a) => v > a[mx] ? i : mx, 0);
-export const pct     = n => { const v = validos(n); return v ? 100 * n.vec[ganador(n)] / v : 0; };
+export const validos = n => n.metricas ? n.metricas.validos : n.vec.reduce((a, b) => a + b, 0);
+export const ganador = n => n.metricas ? n.metricas.gan
+                                       : n.vec.reduce((mx, v, i, a) => v > a[mx] ? i : mx, 0);
+export const pct     = n => {
+  if (n.metricas) return n.metricas.pct;
+  const v = validos(n); return v ? 100 * n.vec[ganador(n)] / v : 0;
+};
 export const margen  = n => {
+  if (n.metricas) return n.metricas.margen;
   const v = validos(n); if (!v) return 0;
   const o = [...n.vec].sort((a, b) => b - a);
   return 100 * (o[0] - (o[1] || 0)) / v;

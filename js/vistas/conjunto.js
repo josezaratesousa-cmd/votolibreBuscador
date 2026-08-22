@@ -6,7 +6,8 @@
    que ya funcionaba.
    ============================================================ */
 import * as C from '../nucleo/conjunto.js';
-import { navegar } from '../nucleo/estado.js';
+import { navegar, estado } from '../nucleo/estado.js';
+import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
@@ -23,7 +24,17 @@ export function montar(sidebar) {
   caja.addEventListener('click', e => {
     const q = e.target.closest('[data-quitar]');
     if (q) { e.stopPropagation(); C.quitar(q.dataset.quitar); return; }
-    if (e.target.closest('[data-vaciar]')) { C.vaciar(); return; }
+    if (e.target.closest('[data-vaciar]')) {
+      G.limpiar();
+      if (estado.actual === G.RAIZ) navegar('PA');
+      C.vaciar();
+      return;
+    }
+    if (e.target.closest('[data-graficar]')) {
+      const raiz = G.construir();
+      if (raiz) navegar(raiz);
+      return;
+    }
     const ir = e.target.closest('[data-ir]');
     if (ir) navegar(ir.dataset.ir);
   });
@@ -48,6 +59,7 @@ export function pintar() {
       </div>
       <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
     </div>
+    <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `

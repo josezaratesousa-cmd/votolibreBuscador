@@ -193,6 +193,17 @@ const etiqueta = n => {
  */
 function pintarMigas(raiz) {
   const c = cadena(raiz.id);
+  if (c[0] && c[0].esBusqueda) {
+    // el conjunto no pertenece a la jerarquia territorial: se muestra la
+    // consulta que lo genero y una salida explicita al mapa
+    migas.innerHTML =
+      `<button data-ir="PA">Panamá</button><span class="sep">›</span>` +
+      c.map((n, i) => i === c.length - 1
+        ? `<span class="actual">🔍 ${esc(n.nombre)}</span>`
+        : `<button data-ir="${n.id}">🔍 ${esc(n.nombre)}</button><span class="sep">›</span>`
+      ).join('');
+    return;
+  }
   migas.innerHTML = c.map((n, i) => {
     const ultimo = i === c.length - 1;
     const nombre = esc(n.nombre.replace('COM. ', ''));
@@ -480,6 +491,8 @@ export function pintar() {
   const clave = `${estado.cargo}|${raiz.id}`;
   if (clave !== claveLienzo) { pos.clear(); escala = 1; ancla = null; claveLienzo = clave; }
 
+  // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
+  // el conjunto seleccionado, no los hijos territoriales
   const directos = raiz.hijos.map(h => nodo(h)).filter(h => h && h.el > 0);
   pintarMigas(raiz);
   btnColapsar.hidden = estado.expandidos.size === 0;
