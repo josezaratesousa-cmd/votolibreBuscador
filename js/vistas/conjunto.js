@@ -1,0 +1,67 @@
+/* ============================================================
+   Panel del conjunto de trabajo, en la barra lateral.
+
+   Aparece solo cuando hay algo dentro: mientras no seleccionas nada, el
+   sidebar sigue mostrando los resultados de la unidad navegada, que es lo
+   que ya funcionaba.
+   ============================================================ */
+import * as C from '../nucleo/conjunto.js';
+import { navegar } from '../nucleo/estado.js';
+import { fmt, f1, esc } from '../nucleo/util.js';
+
+const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
+let caja;
+
+export function montar(sidebar) {
+  caja = document.createElement('section');
+  caja.className = 'cj';
+  caja.hidden = true;
+  // se inserta ANTES del pie de fuentes para que no quede al final del todo
+  const pie = sidebar.querySelector('.pie-fuente');
+  sidebar.insertBefore(caja, pie || null);
+
+  caja.addEventListener('click', e => {
+    const q = e.target.closest('[data-quitar]');
+    if (q) { e.stopPropagation(); C.quitar(q.dataset.quitar); return; }
+    if (e.target.closest('[data-vaciar]')) { C.vaciar(); return; }
+    const ir = e.target.closest('[data-ir]');
+    if (ir) navegar(ir.dataset.ir);
+  });
+
+  C.suscribir(pintar);
+  pintar();
+}
+
+export function pintar() {
+  const n = C.cuantos();
+  caja.hidden = n === 0;
+  if (!n) return;
+
+  const us = C.lista();
+  const tot = us.reduce((s, u) => s + (u.votantes || 0), 0);
+
+  caja.innerHTML = `
+    <div class="cj-cab">
+      <div>
+        <b>Selección</b>
+        <span class="cj-n">${n} unidad${n === 1 ? '' : 'es'} · ${fmt(tot)} votantes</span>
+      </div>
+      <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
+    </div>
+    ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
+    <div class="cj-lista">
+      ${us.map(u => `
+        <div class="cj-fila" data-ir="${esc(u.geo_id)}">
+          <span class="cj-niv">${NIVEL[u.nivel] || ''}</span>
+          <div class="cj-med">
+            <div class="nom">${esc(u.nombre)}</div>
+            <div class="rut">${esc(u.contexto || '')}</div>
+          </div>
+          <div class="cj-der">
+            <div class="a">${fmt(u.votantes)}</div>
+            <div class="b">${u.ganador ? esc(u.ganador) + ' ' + f1(u.pct_ganador) + '%' : ''}</div>
+          </div>
+          <button class="cj-x" data-quitar="${esc(u.geo_id)}" title="Quitar">✕</button>
+        </div>`).join('')}
+    </div>`;
+}

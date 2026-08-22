@@ -14,9 +14,11 @@
    ============================================================ */
 import { estado, nodo, navegar, seleccionar } from '../nucleo/estado.js';
 import { fmt, f1, esc, debounce } from '../nucleo/util.js';
+import * as C from '../nucleo/conjunto.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
 let velo, caja, entrada, cuerpo, ultima = '', abierta = false;
+let ultimos = [];
 
 export function montar() {
   velo = document.createElement('div');
@@ -50,7 +52,24 @@ export function montar() {
     const op = e.target.closest('[data-accion]');
     if (op) consultar(ultima, op.dataset.accion);
     const ej = e.target.closest('[data-ejemplo]');
-    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); }
+    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
+
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      e.stopPropagation();
+      const u = ultimos.find(x => x.geo_id === add.dataset.add);
+      if (u) { C.agregar(u, ultima); add.classList.add('ya'); add.textContent = '✓'; }
+      return;
+    }
+    if (e.target.closest('[data-todas]')) {
+      C.agregar(ultimos, ultima);
+      cerrar();
+      return;
+    }
+    if (e.target.closest('[data-elegir]')) {
+      e.target.closest('.bs-acciones').remove();
+      return;
+    }
   });
 
   addEventListener('keydown', e => {
@@ -110,6 +129,10 @@ function filaUnidad(r, metrica) {
         ? ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%` : ''}</div>
     </div>
     <div class="der">${val}</div>
+    <button class="bs-mas ${C.tiene(r.geo_id) ? 'ya' : ''}"
+            data-add="${esc(r.geo_id)}"
+            title="${C.tiene(r.geo_id) ? 'Ya está en la selección' : 'Añadir a la selección'}"
+      >${C.tiene(r.geo_id) ? '✓' : '+'}</button>
   </div>`;
 }
 
@@ -145,11 +168,27 @@ function pintar(d) {
   }
 
   const n = (d.resultados || []).length;
-  cuerpo.innerHTML = cab +
+  // "Todas o elijo": con pocos resultados no se pregunta nada -- preguntar
+  // por tres cosas es más fricción que utilidad. Con muchos, no se ofrece
+  // añadirlas todas: eso no es una selección, es una búsqueda mal acotada.
+  const acciones = n > C.CHICO && n <= C.GRANDE
+    ? `<div class="bs-acciones">
+         <span>Son ${n}. ¿Qué prefieres?</span>
+         <button class="bs-todas" data-todas>Añadir todas</button>
+         <button class="bs-elegir" data-elegir>Elegir con el +</button>
+       </div>`
+    : n > C.GRANDE
+      ? `<div class="bs-acciones larga">
+           <span>${n} resultados: demasiados para una selección. Acota la búsqueda
+                 o añade los que te interesen con el +.</span></div>`
+      : '';
+
+  cuerpo.innerHTML = cab + acciones +
     `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${
       i.metrica ? ` · <span class="ord">ordenados por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</div>` +
     (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
        : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
+  ultimos = d.resultados || [];
 }
 
 async function consultar(q, accion) {

@@ -13,6 +13,7 @@ import * as drawer  from './vistas/drawer.js';
 import * as tema    from './nucleo/tema.js';
 import * as paneles from './nucleo/paneles.js';
 import * as buscador from './vistas/buscador.js';
+import * as conjunto from './vistas/conjunto.js';
 
 const $ = s => document.querySelector(s);
 
@@ -59,6 +60,7 @@ async function iniciar() {
   // panel el bloom debe remedir su contenedor
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
+  conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
 
   addEventListener('resize', debounce(() => bloom.reencuadrar(), 250));
 
