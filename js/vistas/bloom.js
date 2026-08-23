@@ -28,6 +28,12 @@ let wrap, nada, cargador, cargadorTxt, lienzo, chips, sub, migas, btnColapsar, b
     btnFiltro, btnFiltroTxt, sim = null;
 const cargando = new Set();   // ids con una peticion de hijos en vuelo
 
+/* Cuando se ve una unidad "en contexto" solo interesa SU linea de padres:
+   con los hermanos de cada nivel el grafo se llenaba de tios y primos y la
+   ruta dejaba de leerse. Aqui van los ids que pueden dibujarse; vacio =
+   sin restriccion. */
+let caminoUnico = null;
+
 /* ── memoria del lienzo ─────────────────────────────────────────
    El grafo se comporta como un tablero: lo ya colocado no se mueve.
    `pos` guarda dónde quedó cada nodo (lo arrastres tú o lo coloque la
@@ -359,6 +365,9 @@ function encajar(svg, g, cont) {
  * memoria (centros y mesas viven en el API) los pide antes.
  */
 async function alternar(nd) {
+  // Desplegar a mano sale del modo "solo la línea": a partir de aquí el
+  // usuario está explorando, no siguiendo una ruta.
+  caminoUnico = null;
   if (estado.expandidos.has(nd.id)) { alternarExpandido(nd.id); return; }
   if (!nd.hijos.length) {
     if (nd.nivel >= NIVEL_HOJA || cargando.has(nd.id)) return;
@@ -632,6 +641,14 @@ export async function verEnContexto(id) {
     if (nodo(id).hijos.length) estado.expandidos.add(id);
   }
 
+  // Solo la línea: los eslabones de la cadena y los hijos de la unidad. Sin
+  // esto se dibujaban también los hermanos de cada nivel -- tíos y primos --
+  // y la ruta se perdía entre veinte nodos que no venían al caso.
+  const permitidos = new Set(c.map(n => n.id));
+  const meta2 = nodo(id);
+  if (meta2) meta2.hijos.forEach(h => permitidos.add(h));
+  caminoUnico = permitidos;
+
   ancla = null;
   marcar(id);                     // resaltada, sin abrir su ficha
   pintar();
@@ -669,7 +686,10 @@ export function pintar() {
   if (!abierto) return;
 
   const clave = `${estado.cargo}|${raiz.id}`;
-  if (clave !== claveLienzo) { pos.clear(); escala = 1; ancla = null; claveLienzo = clave; }
+  if (clave !== claveLienzo) {
+    pos.clear(); escala = 1; ancla = null; claveLienzo = clave;
+    caminoUnico = null;          // otra vista, se vuelve al grafo completo
+  }
 
   // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
   // el conjunto seleccionado, no los hijos territoriales
@@ -694,8 +714,9 @@ export function pintar() {
   // ── árbol visible: hijos directos + los subárboles desplegados ──
   const nodes = [{ id: '__c', tipo: 'C', nd: raiz, depth: 0 }];
   const links = [];
+  const permitido = h => !caminoUnico || caminoUnico.has(h.id);
   (function recorrer(lista, padreId, depth) {
-    lista.forEach(h => {
+    lista.filter(permitido).forEach(h => {
       nodes.push({ id: h.id, tipo: 'H', nd: h, depth });
       links.push({ source: padreId, target: h.id, renido: renido(h) });
       if (estado.expandidos.has(h.id)) {
@@ -703,16 +724,17 @@ export function pintar() {
         if (sub.length) recorrer(sub, h.id, depth + 1);
       }
     });
-  })(hijosVisibles(), '__c', 1);
+  })(hijosVisibles().filter(permitido), '__c', 1);
 
   const hojas = nodes.filter(d => d.tipo === 'H');
   const nivel1 = hojas.filter(d => d.depth === 1).length;
   const etq = HIJOS[raiz.nivel].toLowerCase();
   // si hay chips desmarcados, decir cuántos se están ocultando: antes la
   // cabecera decía "9 distritos" mientras se dibujaban 6 y parecía un fallo
-  sub.textContent = nivel1 < directos.length
+  const visiblesDirectos = caminoUnico ? nivel1 : directos.length;
+  sub.textContent = !caminoUnico && nivel1 < directos.length
     ? `${nivel1} de ${directos.length} ${etq} · filtro activo`
-    : `${directos.length} ${etq}` +
+    : `${visiblesDirectos} ${etq}` +
       (hojas.length > directos.length ? ` · ${hojas.length} nodos desplegados` : '');
 
   // el radio se escala CONTRA LOS HERMANOS DEL MISMO NIVEL: si no, al
