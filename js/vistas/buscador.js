@@ -570,7 +570,25 @@ function pintar(d) {
        </span>`
     : '';
 
-  cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
+  /* Agrupación pedida ("actas agrupadas por distrito"). Se calcula sobre
+     TODO lo que cumple, no sobre las doce filas visibles: la pregunta es
+     dónde se concentran, y con una muestra no se responde. */
+  const NOMBRE_NIVEL = {1: 'provincia', 2: 'distrito', 3: 'corregimiento',
+                        4: 'centro', circuito: 'circuito', tipo: 'tipo'};
+  const gr = d.grupos || [];
+  const bloqueGrupos = gr.length ? `
+    <div class="bs-grupos">
+      <div class="bs-grupos-cab">Repartidos por ${
+        esc(NOMBRE_NIVEL[d.agrupado_por] || 'grupo')} · ${gr.length} con
+        resultados</div>
+      ${gr.map(g => `<div class="bs-grupo-f">
+          <span class="n">${esc(g.nombre)}</span>
+          <span class="c">${fmt(g.n)}</span>
+          <span class="m">peor ${f1(g.mejor)}% · media ${f1(g.media)}%</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  cuerpo.innerHTML = cab + acciones + barraAcotar(d) + bloqueGrupos +
     `<div class="bs-grupo">
        <span><b>${n}</b>${hayMas ? ` de <b>${total}</b>` : ''} resultado${
          total === 1 ? '' : 's'}${
