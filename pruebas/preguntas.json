@@ -1,114 +1,701 @@
 {
-"nota": "Banco de preguntas de observabilidad ciudadana. `esp` es lo que la consulta DEBERIA extraer: nivel, ganador, campo del umbral y ambito. null = no aplica. `fam` agrupa por familia para leer los resultados.",
-"preguntas": [
-
-{"q":"el colegio bilingue de Arraijan","fam":"unidad","esp":{"nivel":4}},
-{"q":"escuela Ricardo J. Alfaro","fam":"unidad","esp":{}},
-{"q":"centro de votacion en Tocumen","fam":"unidad","esp":{"nivel":4,"ambito":"tocumen"}},
-{"q":"donde vota la gente de San Miguelito","fam":"unidad","esp":{"ambito":"san miguelito"}},
-{"q":"zonas indigenas","fam":"unidad","esp":{}},
-{"q":"universidades usadas como centro de votacion","fam":"unidad","esp":{"nivel":4}},
-{"q":"hospitales donde se voto","fam":"unidad","esp":{"nivel":4}},
-{"q":"la escuela que lleva nombre de expresidente","fam":"unidad","esp":{}},
-{"q":"casas comunales como local de votacion","fam":"unidad","esp":{"nivel":4}},
-{"q":"colegios bilingues del pais","fam":"unidad","esp":{"nivel":4}},
-
-{"q":"quien gano en Herrera","fam":"ambito","esp":{"ambito":"herrera"}},
-{"q":"resultados de Chitre","fam":"ambito","esp":{"ambito":"chitre"}},
-{"q":"como voto Ngabe Bugle","fam":"ambito","esp":{"ambito":"ngabe bugle"}},
-{"q":"distritos de Panama Oeste","fam":"ambito","esp":{"nivel":2,"ambito":"panama oeste"}},
-{"q":"corregimientos de La Chorrera","fam":"ambito","esp":{"nivel":3,"ambito":"la chorrera"}},
-{"q":"centros de Bocas del Toro","fam":"ambito","esp":{"nivel":4,"ambito":"bocas del toro"}},
-{"q":"que paso en Kuna Yala","fam":"ambito","esp":{"ambito":"kuna yala"}},
-{"q":"participacion en Colon","fam":"ambito","esp":{"ambito":"colon"}},
-{"q":"nulos en Darien","fam":"ambito","esp":{"ambito":"darien"}},
-{"q":"resultados en el distrito de David","fam":"ambito","esp":{"nivel":2,"ambito":"david"}},
-
-{"q":"provincias donde gana Mulino","fam":"ganador","esp":{"nivel":1,"ganador":"Mulino"}},
-{"q":"distritos donde gano Zulay","fam":"ganador","esp":{"nivel":2,"ganador":"Zulay"}},
-{"q":"donde salio primero Lombana","fam":"ganador","esp":{"ganador":"Lombana"}},
-{"q":"corregimientos ganados por Roux","fam":"ganador","esp":{"nivel":3,"ganador":"Roux"}},
-{"q":"en que lugares se impuso Torrijos","fam":"ganador","esp":{"ganador":"Torrijos"}},
-{"q":"donde Carrizo quedo primero","fam":"ganador","esp":{"ganador":"Carrizo"}},
-{"q":"centros donde gano Zulay","fam":"ganador","esp":{"nivel":4,"ganador":"Zulay"}},
-{"q":"provincias donde Mulino gano con mas de 40%","fam":"ganador","esp":{"nivel":1,"ganador":"Mulino","campo":"pct_ganador"}},
-{"q":"corregimientos donde alguien gano con mas del 70%","fam":"ganador","esp":{"nivel":3,"campo":"pct_ganador"}},
-{"q":"centros donde el ganador supero el 80%","fam":"ganador","esp":{"nivel":4,"campo":"pct_ganador"}},
-
-{"q":"distritos con menor participacion","fam":"participacion","esp":{"nivel":2}},
-{"q":"donde hubo mas ausentismo","fam":"participacion","esp":{}},
-{"q":"corregimientos con participacion menor al 60%","fam":"participacion","esp":{"nivel":3,"campo":"participacion"}},
-{"q":"centros con participacion sobre el 95%","fam":"participacion","esp":{"nivel":4,"campo":"participacion"}},
-{"q":"donde la gente no fue a votar","fam":"participacion","esp":{}},
-{"q":"mejor asistencia a las urnas por provincia","fam":"participacion","esp":{"nivel":1}},
-{"q":"distritos con participacion sospechosamente alta","fam":"participacion","esp":{"nivel":2}},
-{"q":"lugares con participacion mayor al 100%","fam":"participacion","esp":{"campo":"participacion"}},
-{"q":"corregimientos donde voto menos del 50% del padron","fam":"participacion","esp":{"nivel":3,"campo":"participacion"}},
-{"q":"provincias con peor concurrencia","fam":"participacion","esp":{"nivel":1}},
-
-{"q":"donde se pierden votos","fam":"perdidos","esp":{}},
-{"q":"corregimientos con mas del 10% de nulos","fam":"perdidos","esp":{"nivel":3,"campo":"pct_perdido"}},
-{"q":"centros con muchos votos en blanco","fam":"perdidos","esp":{"nivel":4}},
-{"q":"donde se anularon mas papeletas","fam":"perdidos","esp":{}},
-{"q":"distritos con nulos por encima del 5%","fam":"perdidos","esp":{"nivel":2,"campo":"pct_perdido"}},
-{"q":"donde la gente voto mal","fam":"perdidos","esp":{}},
-{"q":"centros con nulos anormalmente altos","fam":"perdidos","esp":{"nivel":4}},
-{"q":"corregimientos indigenas con mas nulos","fam":"perdidos","esp":{"nivel":3}},
-{"q":"provincias con mas votos desperdiciados","fam":"perdidos","esp":{"nivel":1}},
-{"q":"donde hubo mas blancos que nulos","fam":"perdidos","esp":{}},
-
-{"q":"donde estuvo mas renido","fam":"margen","esp":{}},
-{"q":"corregimientos con margen menor a 2 puntos","fam":"margen","esp":{"nivel":3,"campo":"margen"}},
-{"q":"distritos que se decidieron por poco","fam":"margen","esp":{"nivel":2}},
-{"q":"donde casi empatan","fam":"margen","esp":{}},
-{"q":"centros con diferencia menor al 1%","fam":"margen","esp":{"nivel":4,"campo":"margen"}},
-{"q":"provincias mas disputadas","fam":"margen","esp":{"nivel":1}},
-{"q":"donde el segundo quedo muy cerca","fam":"margen","esp":{}},
-{"q":"corregimientos con margen mayor a 50 puntos","fam":"margen","esp":{"nivel":3,"campo":"margen"}},
-{"q":"lugares sin competencia real","fam":"margen","esp":{}},
-{"q":"distritos donde el resultado fue apretado","fam":"margen","esp":{"nivel":2}},
-
-{"q":"actas donde Mulino haya obtenido 0 votos","fam":"votos","esp":{"nivel":4,"campo":"votos_g0"}},
-{"q":"corregimientos donde Zulay saco mas de 1000 votos","fam":"votos","esp":{"nivel":3,"campo":"votos_g5"}},
-{"q":"centros con mas de 5000 votantes","fam":"votos","esp":{"nivel":4,"campo":"votantes"}},
-{"q":"mesas mas grandes del pais","fam":"votos","esp":{}},
-{"q":"centros con menos de 100 votantes","fam":"votos","esp":{"nivel":4,"campo":"votantes"}},
-{"q":"donde Lombana no saco ningun voto","fam":"votos","esp":{"campo":"votos_g1"}},
-{"q":"provincias donde Mulino paso de 100000 votos","fam":"votos","esp":{"nivel":1,"campo":"votos_g0"}},
-{"q":"centros con padron mayor a 10000","fam":"votos","esp":{"nivel":4,"campo":"padron"}},
-{"q":"corregimientos con menos de 500 electores","fam":"votos","esp":{"nivel":3,"campo":"votantes"}},
-{"q":"donde Roux supero los 2000 votos","fam":"votos","esp":{"campo":"votos_g3"}},
-
-{"q":"colegios de Arraijan con mas de 3000 votantes","fam":"combinada","esp":{"nivel":4,"ambito":"arraijan","campo":"votantes"}},
-{"q":"corregimientos de Panama donde gano Lombana","fam":"combinada","esp":{"nivel":3,"ambito":"panama","ganador":"Lombana"}},
-{"q":"centros de Colon con mas del 8% de nulos","fam":"combinada","esp":{"nivel":4,"ambito":"colon","campo":"pct_perdido"}},
-{"q":"distritos de Chiriqui con participacion baja","fam":"combinada","esp":{"nivel":2,"ambito":"chiriqui"}},
-{"q":"corregimientos de Ngabe Bugle donde gano Zulay","fam":"combinada","esp":{"nivel":3,"ambito":"ngabe bugle","ganador":"Zulay"}},
-{"q":"centros de San Miguelito con margen menor a 5","fam":"combinada","esp":{"nivel":4,"ambito":"san miguelito","campo":"margen"}},
-{"q":"escuelas de Veraguas donde Mulino gano con mas de 50%","fam":"combinada","esp":{"nivel":4,"ambito":"veraguas","ganador":"Mulino","campo":"pct_ganador"}},
-{"q":"corregimientos de Bocas del Toro con nulos altos","fam":"combinada","esp":{"nivel":3,"ambito":"bocas del toro"}},
-{"q":"distritos de Los Santos ganados por Roux","fam":"combinada","esp":{"nivel":2,"ambito":"los santos","ganador":"Roux"}},
-{"q":"centros de Darien con menos de 200 votantes","fam":"combinada","esp":{"nivel":4,"ambito":"darien","campo":"votantes"}},
-
-{"q":"mesas que se salen del patron de su corregimiento","fam":"anomalia","esp":{}},
-{"q":"donde hubo mas votos que votantes","fam":"anomalia","esp":{}},
-{"q":"centros donde el ganador nacional quedo ultimo","fam":"anomalia","esp":{}},
-{"q":"mesas del mismo centro con resultados muy distintos","fam":"anomalia","esp":{}},
-{"q":"resultados demasiado redondos","fam":"anomalia","esp":{}},
-{"q":"centros donde un candidato saco el 100%","fam":"anomalia","esp":{"nivel":4,"campo":"pct_ganador"}},
-{"q":"lugares con participacion imposible","fam":"anomalia","esp":{}},
-{"q":"corregimientos donde nadie voto por el ganador nacional","fam":"anomalia","esp":{}},
-{"q":"mesas con numeros repetidos","fam":"anomalia","esp":{}},
-{"q":"centros con datos inconsistentes","fam":"anomalia","esp":{}},
-
-{"q":"en que provicias Mulino obtuvo mas de 5000 votos","fam":"robustez","esp":{"nivel":1,"campo":"votos_g0"}},
-{"q":"distrtios con menor participacion","fam":"robustez","esp":{"nivel":2}},
-{"q":"coregimientos con mas del 10% de nulos","fam":"robustez","esp":{"nivel":3,"campo":"pct_perdido"}},
-{"q":"DONDE GANO ZULAY","fam":"robustez","esp":{"ganador":"Zulay"}},
-{"q":"donde gano mulino","fam":"robustez","esp":{"ganador":"Mulino"}},
-{"q":"esceula de tocuemn","fam":"robustez","esp":{}},
-{"q":"cuanto costo la campana de Mulino","fam":"fuera","esp":{}},
-{"q":"quien es el presidente de Panama","fam":"fuera","esp":{}},
-{"q":"cuando son las proximas elecciones","fam":"fuera","esp":{}},
-{"q":"xkcd zzz qwerty","fam":"fuera","esp":{}}
-]}
+ "nota": "Banco de preguntas de observabilidad ciudadana. `esp` es lo que la consulta DEBERIA extraer: nivel, ganador, campo del umbral y ambito. null = no aplica. `fam` agrupa por familia para leer los resultados.",
+ "preguntas": [
+  {
+   "q": "el colegio bilingue de Arraijan",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "escuela Ricardo J. Alfaro",
+   "fam": "unidad",
+   "esp": {}
+  },
+  {
+   "q": "centro de votacion en Tocumen",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4,
+    "ambito": "tocumen"
+   }
+  },
+  {
+   "q": "donde vota la gente de San Miguelito",
+   "fam": "unidad",
+   "esp": {
+    "ambito": "san miguelito"
+   }
+  },
+  {
+   "q": "zonas indigenas",
+   "fam": "unidad",
+   "esp": {}
+  },
+  {
+   "q": "universidades usadas como centro de votacion",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "hospitales donde se voto",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "la escuela que lleva nombre de expresidente",
+   "fam": "unidad",
+   "esp": {}
+  },
+  {
+   "q": "casas comunales como local de votacion",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "colegios bilingues del pais",
+   "fam": "unidad",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "quien gano en Herrera",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "herrera"
+   }
+  },
+  {
+   "q": "resultados de Chitre",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "chitre"
+   }
+  },
+  {
+   "q": "como voto Ngabe Bugle",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "ngabe bugle"
+   }
+  },
+  {
+   "q": "distritos de Panama Oeste",
+   "fam": "ambito",
+   "esp": {
+    "nivel": 2,
+    "ambito": "panama oeste"
+   }
+  },
+  {
+   "q": "corregimientos de La Chorrera",
+   "fam": "ambito",
+   "esp": {
+    "nivel": 3,
+    "ambito": "la chorrera"
+   }
+  },
+  {
+   "q": "centros de Bocas del Toro",
+   "fam": "ambito",
+   "esp": {
+    "nivel": 4,
+    "ambito": "bocas del toro"
+   }
+  },
+  {
+   "q": "que paso en Kuna Yala",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "kuna yala"
+   }
+  },
+  {
+   "q": "participacion en Colon",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "colon"
+   }
+  },
+  {
+   "q": "nulos en Darien",
+   "fam": "ambito",
+   "esp": {
+    "ambito": "darien"
+   }
+  },
+  {
+   "q": "resultados en el distrito de David",
+   "fam": "ambito",
+   "esp": {
+    "nivel": 3,
+    "ambito": "david"
+   }
+  },
+  {
+   "q": "provincias donde gana Mulino",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 1,
+    "ganador": "Mulino"
+   }
+  },
+  {
+   "q": "distritos donde gano Zulay",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 2,
+    "ganador": "Zulay"
+   }
+  },
+  {
+   "q": "donde salio primero Lombana",
+   "fam": "ganador",
+   "esp": {
+    "ganador": "Lombana"
+   }
+  },
+  {
+   "q": "corregimientos ganados por Roux",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 3,
+    "ganador": "Roux"
+   }
+  },
+  {
+   "q": "en que lugares se impuso Torrijos",
+   "fam": "ganador",
+   "esp": {
+    "ganador": "Torrijos"
+   }
+  },
+  {
+   "q": "donde Carrizo quedo primero",
+   "fam": "ganador",
+   "esp": {
+    "ganador": "Carrizo"
+   }
+  },
+  {
+   "q": "centros donde gano Zulay",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 4,
+    "ganador": "Zulay"
+   }
+  },
+  {
+   "q": "provincias donde Mulino gano con mas de 40%",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 1,
+    "ganador": "Mulino",
+    "campo": "pct_ganador"
+   }
+  },
+  {
+   "q": "corregimientos donde alguien gano con mas del 70%",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 3,
+    "campo": "pct_ganador",
+    "vacio_ok": true
+   }
+  },
+  {
+   "q": "centros donde el ganador supero el 80%",
+   "fam": "ganador",
+   "esp": {
+    "nivel": 4,
+    "campo": "pct_ganador"
+   }
+  },
+  {
+   "q": "distritos con menor participacion",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "donde hubo mas ausentismo",
+   "fam": "participacion",
+   "esp": {}
+  },
+  {
+   "q": "corregimientos con participacion menor al 60%",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 3,
+    "campo": "participacion"
+   }
+  },
+  {
+   "q": "centros con participacion sobre el 95%",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 4,
+    "campo": "participacion"
+   }
+  },
+  {
+   "q": "donde la gente no fue a votar",
+   "fam": "participacion",
+   "esp": {}
+  },
+  {
+   "q": "mejor asistencia a las urnas por provincia",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "distritos con participacion sospechosamente alta",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "lugares con participacion mayor al 100%",
+   "fam": "participacion",
+   "esp": {
+    "campo": "participacion"
+   }
+  },
+  {
+   "q": "corregimientos donde voto menos del 50% del padron",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 3,
+    "campo": "participacion",
+    "vacio_ok": true
+   }
+  },
+  {
+   "q": "provincias con peor concurrencia",
+   "fam": "participacion",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "donde se pierden votos",
+   "fam": "perdidos",
+   "esp": {}
+  },
+  {
+   "q": "corregimientos con mas del 10% de nulos",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 3,
+    "campo": "pct_perdido"
+   }
+  },
+  {
+   "q": "centros con muchos votos en blanco",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "donde se anularon mas papeletas",
+   "fam": "perdidos",
+   "esp": {}
+  },
+  {
+   "q": "distritos con nulos por encima del 5%",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 2,
+    "campo": "pct_perdido"
+   }
+  },
+  {
+   "q": "donde la gente voto mal",
+   "fam": "perdidos",
+   "esp": {}
+  },
+  {
+   "q": "centros con nulos anormalmente altos",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "corregimientos indigenas con mas nulos",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 3
+   }
+  },
+  {
+   "q": "provincias con mas votos desperdiciados",
+   "fam": "perdidos",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "donde hubo mas blancos que nulos",
+   "fam": "perdidos",
+   "esp": {}
+  },
+  {
+   "q": "donde estuvo mas renido",
+   "fam": "margen",
+   "esp": {}
+  },
+  {
+   "q": "corregimientos con margen menor a 2 puntos",
+   "fam": "margen",
+   "esp": {
+    "nivel": 3,
+    "campo": "margen"
+   }
+  },
+  {
+   "q": "distritos que se decidieron por poco",
+   "fam": "margen",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "donde casi empatan",
+   "fam": "margen",
+   "esp": {}
+  },
+  {
+   "q": "centros con diferencia menor al 1%",
+   "fam": "margen",
+   "esp": {
+    "nivel": 4,
+    "campo": "margen"
+   }
+  },
+  {
+   "q": "provincias mas disputadas",
+   "fam": "margen",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "donde el segundo quedo muy cerca",
+   "fam": "margen",
+   "esp": {}
+  },
+  {
+   "q": "corregimientos con margen mayor a 50 puntos",
+   "fam": "margen",
+   "esp": {
+    "nivel": 3,
+    "campo": "margen"
+   }
+  },
+  {
+   "q": "lugares sin competencia real",
+   "fam": "margen",
+   "esp": {}
+  },
+  {
+   "q": "distritos donde el resultado fue apretado",
+   "fam": "margen",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "actas donde Mulino haya obtenido 0 votos",
+   "fam": "votos",
+   "esp": {
+    "nivel": 5,
+    "campo": "votos_g0"
+   }
+  },
+  {
+   "q": "corregimientos donde Zulay saco mas de 1000 votos",
+   "fam": "votos",
+   "esp": {
+    "nivel": 3,
+    "campo": "votos_g5"
+   }
+  },
+  {
+   "q": "centros con mas de 5000 votantes",
+   "fam": "votos",
+   "esp": {
+    "nivel": 4,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "mesas mas grandes del pais",
+   "fam": "votos",
+   "esp": {}
+  },
+  {
+   "q": "centros con menos de 100 votantes",
+   "fam": "votos",
+   "esp": {
+    "nivel": 4,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "donde Lombana no saco ningun voto",
+   "fam": "votos",
+   "esp": {
+    "campo": "votos_g1"
+   }
+  },
+  {
+   "q": "provincias donde Mulino paso de 100000 votos",
+   "fam": "votos",
+   "esp": {
+    "nivel": 1,
+    "campo": "votos_g0"
+   }
+  },
+  {
+   "q": "centros con padron mayor a 10000",
+   "fam": "votos",
+   "esp": {
+    "nivel": 4,
+    "campo": "padron"
+   }
+  },
+  {
+   "q": "corregimientos con menos de 500 electores",
+   "fam": "votos",
+   "esp": {
+    "nivel": 3,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "donde Roux supero los 2000 votos",
+   "fam": "votos",
+   "esp": {
+    "campo": "votos_g3"
+   }
+  },
+  {
+   "q": "colegios de Arraijan con mas de 3000 votantes",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 4,
+    "ambito": "arraijan",
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "corregimientos de Panama donde gano Lombana",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 3,
+    "ambito": "panama",
+    "ganador": "Lombana"
+   }
+  },
+  {
+   "q": "centros de Colon con mas del 8% de nulos",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 4,
+    "ambito": "colon",
+    "campo": "pct_perdido"
+   }
+  },
+  {
+   "q": "distritos de Chiriqui con participacion baja",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 2,
+    "ambito": "chiriqui"
+   }
+  },
+  {
+   "q": "corregimientos de Ngabe Bugle donde gano Zulay",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 3,
+    "ambito": "ngabe bugle",
+    "ganador": "Zulay"
+   }
+  },
+  {
+   "q": "centros de San Miguelito con margen menor a 5",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 4,
+    "ambito": "san miguelito",
+    "campo": "margen"
+   }
+  },
+  {
+   "q": "escuelas de Veraguas donde Mulino gano con mas de 50%",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 4,
+    "ambito": "veraguas",
+    "ganador": "Mulino",
+    "campo": "pct_ganador"
+   }
+  },
+  {
+   "q": "corregimientos de Bocas del Toro con nulos altos",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 3,
+    "ambito": "bocas del toro"
+   }
+  },
+  {
+   "q": "distritos de Los Santos ganados por Roux",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 2,
+    "ambito": "los santos",
+    "ganador": "Roux"
+   }
+  },
+  {
+   "q": "centros de Darien con menos de 200 votantes",
+   "fam": "combinada",
+   "esp": {
+    "nivel": 4,
+    "ambito": "darien",
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "mesas que se salen del patron de su corregimiento",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "donde hubo mas votos que votantes",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "centros donde el ganador nacional quedo ultimo",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "mesas del mismo centro con resultados muy distintos",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "resultados demasiado redondos",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "centros donde un candidato saco el 100%",
+   "fam": "anomalia",
+   "esp": {
+    "nivel": 4,
+    "campo": "pct_ganador"
+   }
+  },
+  {
+   "q": "lugares con participacion imposible",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "corregimientos donde nadie voto por el ganador nacional",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "mesas con numeros repetidos",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "centros con datos inconsistentes",
+   "fam": "anomalia",
+   "esp": {}
+  },
+  {
+   "q": "en que provicias Mulino obtuvo mas de 5000 votos",
+   "fam": "robustez",
+   "esp": {
+    "nivel": 1,
+    "campo": "votos_g0"
+   }
+  },
+  {
+   "q": "distrtios con menor participacion",
+   "fam": "robustez",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "coregimientos con mas del 10% de nulos",
+   "fam": "robustez",
+   "esp": {
+    "nivel": 3,
+    "campo": "pct_perdido"
+   }
+  },
+  {
+   "q": "DONDE GANO ZULAY",
+   "fam": "robustez",
+   "esp": {
+    "ganador": "Zulay"
+   }
+  },
+  {
+   "q": "donde gano mulino",
+   "fam": "robustez",
+   "esp": {
+    "ganador": "Mulino"
+   }
+  },
+  {
+   "q": "esceula de tocuemn",
+   "fam": "robustez",
+   "esp": {}
+  },
+  {
+   "q": "cuanto costo la campana de Mulino",
+   "fam": "fuera",
+   "esp": {}
+  },
+  {
+   "q": "quien es el presidente de Panama",
+   "fam": "fuera",
+   "esp": {}
+  },
+  {
+   "q": "cuando son las proximas elecciones",
+   "fam": "fuera",
+   "esp": {}
+  },
+  {
+   "q": "xkcd zzz qwerty",
+   "fam": "fuera",
+   "esp": {}
+  }
+ ]
+}

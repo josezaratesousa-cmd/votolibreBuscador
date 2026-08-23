@@ -1,0 +1,238 @@
+{
+ "nota": "Preguntas sobre lo añadido después del primer banco: mesas, tipo de local, circuito electoral, conceptos sin cifra, conectores y/o, posiciones y votos por candidatura.",
+ "preguntas": [
+  {
+   "q": "mesas donde estuvo mas renido",
+   "fam": "mesas",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "mesas con participacion mayor al 100%",
+   "fam": "mesas",
+   "esp": {
+    "nivel": 5,
+    "campo": "participacion"
+   }
+  },
+  {
+   "q": "actas con mas del 15% de nulos",
+   "fam": "mesas",
+   "esp": {
+    "nivel": 5,
+    "campo": "pct_perdido"
+   }
+  },
+  {
+   "q": "mesas con menos de 50 votantes",
+   "fam": "mesas",
+   "esp": {
+    "nivel": 5,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "centros de votacion en penales",
+   "fam": "tipo",
+   "esp": {}
+  },
+  {
+   "q": "mesas en hospitales",
+   "fam": "tipo",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "centros en universidades",
+   "fam": "tipo",
+   "esp": {}
+  },
+  {
+   "q": "votacion en casa comunal",
+   "fam": "tipo",
+   "esp": {}
+  },
+  {
+   "q": "escuelas de Veraguas",
+   "fam": "tipo",
+   "esp": {
+    "ambito": "veraguas"
+   }
+  },
+  {
+   "q": "resultados del circuito 8-6",
+   "fam": "circuito",
+   "esp": {}
+  },
+  {
+   "q": "mesas del circuito 6-1 con mas nulos",
+   "fam": "circuito",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "corregimientos del circuito 4-1 donde gano Mulino",
+   "fam": "circuito",
+   "esp": {
+    "nivel": 3,
+    "ganador": "Mulino"
+   }
+  },
+  {
+   "q": "provincias donde se da casi un empate",
+   "fam": "concepto",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "distritos donde arraso alguien",
+   "fam": "concepto",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "corregimientos con mucho ausentismo",
+   "fam": "concepto",
+   "esp": {
+    "nivel": 3
+   }
+  },
+  {
+   "q": "actas con menor ausentismo",
+   "fam": "concepto",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "donde se anularon mas papeletas",
+   "fam": "concepto",
+   "esp": {}
+  },
+  {
+   "q": "lugares con datos sospechosos",
+   "fam": "concepto",
+   "esp": {}
+  },
+  {
+   "q": "centros donde Mulino saco 0 votos y Zulay no gano",
+   "fam": "conector",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "corregimientos donde gano Zulay y la participacion fue menor al 70%",
+   "fam": "conector",
+   "esp": {
+    "nivel": 3,
+    "ganador": "Zulay",
+    "campo": "participacion"
+   }
+  },
+  {
+   "q": "distritos donde gano Mulino o gano Lombana",
+   "fam": "conector",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "centros donde Mulino saco mas de 500 votos y Lombana menos de 100",
+   "fam": "conector",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "actas donde hay menor ausentismo y que haya perdido Mulino",
+   "fam": "conector",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "centros donde Mulino queda segundo",
+   "fam": "posicion",
+   "esp": {
+    "nivel": 4
+   }
+  },
+  {
+   "q": "corregimientos donde Zulay queda tercera",
+   "fam": "posicion",
+   "esp": {
+    "nivel": 3
+   }
+  },
+  {
+   "q": "mesas donde Mulino queda ultimo",
+   "fam": "posicion",
+   "esp": {
+    "nivel": 5
+   }
+  },
+  {
+   "q": "distritos donde Lombana quedo segundo",
+   "fam": "posicion",
+   "esp": {
+    "nivel": 2
+   }
+  },
+  {
+   "q": "provincias donde Mulino paso de 100000 votos",
+   "fam": "votos",
+   "esp": {
+    "nivel": 1
+   }
+  },
+  {
+   "q": "corregimientos donde Zulay saco mas de 1000 votos",
+   "fam": "votos",
+   "esp": {
+    "nivel": 3
+   }
+  },
+  {
+   "q": "donde Lombana no saco ningun voto",
+   "fam": "votos",
+   "esp": {}
+  },
+  {
+   "q": "centros con mas de 5,000 votantes",
+   "fam": "votos",
+   "esp": {
+    "nivel": 4,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "distritos donde se votaron menos de 6,000 votantes",
+   "fam": "votos",
+   "esp": {
+    "nivel": 2,
+    "campo": "votantes"
+   }
+  },
+  {
+   "q": "cuanto costo la campana",
+   "fam": "fuera",
+   "esp": {}
+  },
+  {
+   "q": "cuantos personeros hubo por mesa",
+   "fam": "fuera",
+   "esp": {}
+  },
+  {
+   "q": "a que hora se instalaron las mesas",
+   "fam": "fuera",
+   "esp": {}
+  }
+ ]
+}

@@ -110,6 +110,22 @@ function ganadorDe(array $vec, array $grupos, array $cols): array {
     return [$n[0], round(100 * $v[0] / $tot, 2), round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2)];
 }
 
+// ── circuito electoral ────────────────────────────────────────────────
+// No es un nivel de la jerarquía: agrupa distritos para repartir escaños y
+// no encaja en provincia→distrito→corregimiento. Va como atributo de cada
+// unidad, no como padre.
+$circDe = [];   // geo_id de corregimiento => "cod · nombre"
+foreach (leer_csv(DIR_CSV . '/geo.csv') as $g) {
+    if ($g['cod_circ'] === '') continue;
+    $circDe[$g['geo_id']] = ['cod' => $g['cod_circ'], 'nom' => trim($g['circuito'])];
+}
+/** Sube por el id hasta encontrar el circuito del corregimiento. */
+function circuitoDe(string $id, array $circDe): array {
+    $terr = explode('#', $id)[0];
+    $corr = explode('.', $terr)[0];
+    return $circDe[$corr] ?? ['cod' => '', 'nom' => ''];
+}
+
 // ── niveles 1 a 3: salen del árbol ya generado ─────────────────────────
 $unidades = [];
 foreach ($arbol['nodos'] as $n) {
@@ -279,6 +295,10 @@ function expandir(string $n, array $siglas): string {
 }
 
 foreach ($unidades as $id => &$u) {
+    $c = circuitoDe($id, $circDe);
+    $u['circuito'] = $c['nom'];
+    $u['cod_circuito'] = $c['cod'];
+
     $ruta = []; $p = $u['padre_id'];
     while ($p !== '' && isset($unidades[$p])) {
         $ruta[] = $unidades[$p]['nombre'];
