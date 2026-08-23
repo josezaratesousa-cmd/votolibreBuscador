@@ -4,7 +4,7 @@
    ============================================================ */
 import { CARGOS } from './nucleo/config.js';
 import { cargarGeo, cargarArbol, cargarHijos } from './nucleo/datos.js';
-import { estado, suscribir, cargarArbolEnEstado, agregarHijos, nodo } from './nucleo/estado.js';
+import { estado, suscribir, cargarArbolEnEstado, agregarHijos, nodo, navegar } from './nucleo/estado.js';
 import { debounce } from './nucleo/util.js';
 import * as sidebar from './vistas/sidebar.js';
 import * as mapa    from './vistas/mapa.js';
@@ -14,7 +14,8 @@ import * as tema    from './nucleo/tema.js';
 import * as paneles from './nucleo/paneles.js';
 import * as buscador from './vistas/buscador.js';
 import * as conjunto from './vistas/conjunto.js';
-import * as Conj     from './nucleo/conjunto.js';
+import * as Conj      from './nucleo/conjunto.js';
+import * as grafoConj from './nucleo/grafo_conjunto.js';
 
 const $ = s => document.querySelector(s);
 
@@ -66,7 +67,17 @@ async function iniciar() {
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
-  Conj.suscribir(() => mapa.pintar());   // el mapa sigue a la selección
+  Conj.suscribir(() => {
+    mapa.pintar();
+    // Si hay selección y la vista sigue siendo la nacional, se lleva al
+    // conjunto. Esto lo hace ya quien añade, pero si esa llamada falla las
+    // cifras de arriba se quedan siendo las del país mientras el panel
+    // muestra la selección: dos verdades distintas en la misma pantalla.
+    if (Conj.cuantos() && estado.actual === 'PA') {
+      const raiz = grafoConj.construir();
+      if (raiz) navegar(raiz);
+    }
+  });
 
   addEventListener('resize', debounce(() => bloom.reencuadrar(), 250));
 
