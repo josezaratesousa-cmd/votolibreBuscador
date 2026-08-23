@@ -168,3 +168,15 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   box-shadow:inset 3px 0 0 var(--yellow);
   background:var(--bg3);
 }
+
+/* El titulo puede ser la consulta entera ("actas donde Mulino tenga menos
+   de 500 votos y gana Zulay"): sin tope ocupaba media barra lateral. */
+.sb-title h1{
+  font-size:22px;line-height:1.2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;overflow-wrap:anywhere;
+}
+.cj-origen{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;overflow-wrap:anywhere;
+}

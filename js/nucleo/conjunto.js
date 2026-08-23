@@ -32,7 +32,14 @@ export function agregar(us, desde = '') {
     unidades.set(u.geo_id, u);
     nuevos++;
   });
-  if (desde) origen = origen && origen !== desde ? `${origen} + ${desde}` : desde;
+  // Sin normalizar, la misma consulta con otra caja o espacios se sumaba
+  // otra vez y el titulo crecia hasta ocupar media pantalla. Ademas se
+  // limita a dos: de tres en adelante no aporta nada leerlas.
+  if (desde) {
+    const yaEsta = origen.toLowerCase().includes(desde.toLowerCase().trim());
+    if (!origen) origen = desde;
+    else if (!yaEsta) origen = `${origen.split(' + ').slice(0, 1).join(' + ')} + ${desde}`;
+  }
   if (nuevos) emitir();
   return nuevos;
 }

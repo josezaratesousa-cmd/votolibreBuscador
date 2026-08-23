@@ -27,7 +27,11 @@ export function pintar() {
   const n = nodo(estado.actual);
   if (!n) return;
   raiz.querySelector('#sbIso').textContent = n.id === 'PA' ? 'PA' : n.id;
-  raiz.querySelector('#sbNombre').textContent = n.nombre;
+  // el nombre puede ser una consulta larga: el CSS la recorta a dos lineas,
+  // pero el title deja ver el texto completo al pasar el raton
+  const t = raiz.querySelector('#sbNombre');
+  t.textContent = n.nombre;
+  t.title = n.nombre;
 
   const c = cadena();
   raiz.querySelector('#migas').innerHTML = c.length < 2
