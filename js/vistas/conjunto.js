@@ -74,6 +74,10 @@ function cerrarMenu() {
 }
 
 function abrirMenu(ev, id) {
+  // El listener global que cierra el menu vive en window, asi que el MISMO
+  // clic que lo abre burbujeaba hasta alli y lo cerraba en el acto: el menu
+  // aparecia y desaparecia en el mismo fotograma.
+  ev.stopPropagation();
   cerrarMenu();
   const u = C.lista().find(x => x.geo_id === id);
   const abierta = B.ramaAbierta(id);
@@ -88,10 +92,12 @@ function abrirMenu(ev, id) {
         <em>hasta mesa</em></button>
       <button data-acc="con" data-id="${esc(id)}" ${abierta ? '' : 'disabled'}>
         <i>⊖</i>Contraer</button>`}`;
+  m.style.visibility = 'hidden';
   document.body.appendChild(m);
   const r = m.getBoundingClientRect();
   m.style.left = Math.min(ev.clientX + 8, innerWidth - r.width - 10) + 'px';
   m.style.top = Math.max(8, Math.min(ev.clientY - 8, innerHeight - r.height - 10)) + 'px';
+  m.style.visibility = '';
   m.addEventListener('click', e => e.stopPropagation());
 }
 
