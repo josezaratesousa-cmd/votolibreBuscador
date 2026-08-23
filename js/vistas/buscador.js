@@ -18,7 +18,7 @@ import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
-let velo, caja, entrada, cuerpo, botonIr, ultima = '', abierta = false;
+let velo, caja, entrada, cuerpo, botonIr, botonLimpiar, ultima = '', abierta = false;
 let ultimos = [], ultimaRespuesta = null;
 
 export function montar() {
@@ -32,6 +32,13 @@ export function montar() {
           <circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14" stroke-linecap="round"/></svg>
         <input id="bsInput" autocomplete="off" spellcheck="false"
                placeholder="Busca un centro o pregunta algo…">
+        <button class="bs-limpiar" id="bsLimpiar" hidden
+                aria-label="Borrar lo escrito" title="Borrar lo escrito">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2.6 13.4h10.8M9.4 2.9l3.7 3.7-5 5H5.3l-2-2z"/>
+          </svg>
+        </button>
         <button class="bs-ir" id="bsIr" title="Buscar (Enter)">Buscar</button>
         <button class="bs-info" id="bsInfo" aria-label="Qué se puede preguntar"
                 title="Qué se puede preguntar">i</button>
@@ -45,6 +52,8 @@ export function montar() {
   cuerpo  = velo.querySelector('#bsCuerpo');
   botonIr = velo.querySelector('#bsIr');
   velo.querySelector('#bsCerrar').onclick = cerrar;
+  botonLimpiar = velo.querySelector('#bsLimpiar');
+  botonLimpiar.onclick = () => { entrada.value = ''; entrada.focus(); reposo(); };
   velo.querySelector('#bsInfo').onclick = () => {
     caja.classList.add('escrito');
     cuerpo.innerHTML = AYUDA;
@@ -62,6 +71,7 @@ export function montar() {
   // mientras se escribe solo se limpia lo anterior: dejar en pantalla el
   // resultado de la consulta previa mientras se teclea otra confunde
   entrada.addEventListener('input', () => {
+    if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
     if (!entrada.value.trim()) { reposo(); return; }
     if (caja.classList.contains('escrito')) esperando();
   });
@@ -127,6 +137,7 @@ export function abrir() {
   abierta = true;
   velo.classList.add('on');
   entrada.focus(); entrada.select();
+  if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
   if (!entrada.value.trim()) { reposo(); return; }
   // Al reabrir, la lista seguía pintada tal cual se dejó: los botones
   // mostraban "+" en unidades que ya se habían añadido después. Se repinta
@@ -142,6 +153,7 @@ function esperando() {
 /** Estado inicial: el cajón centrado, sin resultados. */
 function reposo() {
   caja.classList.remove('escrito');
+  if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
   cuerpo.innerHTML = '';
   inicio();
 }
