@@ -53,7 +53,7 @@ export function montar(sidebar) {
       const { acc: accion, id } = acc.dataset;
       cerrarMenu();
       if (accion === 'ver') seleccionar(id);
-      else if (accion === 'exp') B.expandirRama(id);
+      else if (accion === 'exp') expandirCon(acc, id);
       else B.contraerRama(id);
       return;
     }
@@ -88,18 +88,20 @@ function abrirMenu(ev, id) {
   ev.stopPropagation();
   cerrarMenu();
   const u = C.lista().find(x => x.geo_id === id);
-  const abierta = B.ramaAbierta(id);
   const hoja = u && u.nivel >= 5;
 
   const m = document.createElement('div');
   m.className = 'cj-menu';
+  // Contraer primero: es el modo por defecto, al que se vuelve. Y nunca
+  // deshabilitado -- estaba atado a que la unidad figurase en `expandidos`,
+  // pero una rama puede tener nietos abiertos sin estarlo ella misma.
   m.innerHTML = `
-    <button data-acc="ver" data-id="${esc(id)}"><i>▤</i>Ver resultado</button>
     ${hoja ? '' : `
+      <button data-acc="con" data-id="${esc(id)}"><i>⊖</i>Contraer</button>
       <button data-acc="exp" data-id="${esc(id)}"><i>⊕</i>Expandir
         <em>hasta mesa</em></button>
-      <button data-acc="con" data-id="${esc(id)}" ${abierta ? '' : 'disabled'}>
-        <i>⊖</i>Contraer</button>`}`;
+      <div class="cj-sep"></div>`}
+    <button data-acc="ver" data-id="${esc(id)}"><i>▤</i>Ver resultado</button>`;
   m.style.visibility = 'hidden';
   document.body.appendChild(m);
   const r = m.getBoundingClientRect();
@@ -111,6 +113,14 @@ function abrirMenu(ev, id) {
 
 addEventListener('click', e => { if (!e.target.closest('.cj-menu')) cerrarMenu(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
+
+/** Expandir puede tardar: cada nivel que falta se pide al API. */
+async function expandirCon(boton, id) {
+  const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
+  if (fila) fila.classList.add('cargando');
+  try { await B.expandirRama(id); }
+  finally { if (fila) fila.classList.remove('cargando'); }
+}
 
 export function pintar() {
   const n = C.cuantos();

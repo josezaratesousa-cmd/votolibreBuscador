@@ -213,3 +213,6 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   background:var(--bg3);border-radius:7px;padding:7px 9px;margin:0 0 8px;
 }
 .cj-aviso b{color:var(--text2);font-weight:500}
+.cj-menu .cj-sep{height:1px;background:var(--border);margin:4px 6px}
+.cj-fila.cargando{opacity:.55;pointer-events:none}
+.cj-fila.cargando .nom::after{content:" · desplegando…";font-family:var(--font-b);font-size:9px;color:var(--yellow-d)}

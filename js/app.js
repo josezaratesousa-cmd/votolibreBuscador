@@ -47,7 +47,11 @@ async function iniciar() {
   drawer.montar($('#drawer'), $('#scrim'));
 
   suscribir(evento => {
-    if (evento === 'seleccion') { drawer.pintar(); return; }
+    if (evento === 'seleccion') {
+      drawer.pintar();
+      sidebar.pintar();   // con una selección activa, las cifras siguen al nodo elegido
+      return;
+    }
     sidebar.pintar();
     mapa.pintar();
     bloom.pintar();

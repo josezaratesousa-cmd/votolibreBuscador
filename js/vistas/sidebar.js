@@ -1,4 +1,5 @@
 /* Panel izquierdo: cifras y distribución de votos del nodo actual. */
+import * as C from '../nucleo/conjunto.js';
 import { estado, nodo, validos, participacion, cadena, navegar } from '../nucleo/estado.js';
 import { fmt, f1, f2, color, esc } from '../nucleo/util.js';
 import { FUENTE } from '../nucleo/config.js';
@@ -24,7 +25,12 @@ export function montar(el) {
 }
 
 export function pintar() {
-  const n = nodo(estado.actual);
+  // Con una seleccion activa, "Ver resultado" en el panel debe cambiar estas
+  // cifras: el usuario pide el total de ESA unidad -- provincia, distrito o
+  // mesa -- sin perder el conjunto que tiene montado.
+  const n = (C.cuantos() && estado.seleccion && nodo(estado.seleccion))
+    ? nodo(estado.seleccion)
+    : nodo(estado.actual);
   if (!n) return;
   raiz.querySelector('#sbIso').textContent = n.id === 'PA' ? 'PA' : n.id;
   // el nombre puede ser una consulta larga: el CSS la recorta a dos lineas,
@@ -33,7 +39,7 @@ export function pintar() {
   t.textContent = n.nombre;
   t.title = n.nombre;
 
-  const c = cadena();
+  const c = cadena(n.id);
   raiz.querySelector('#migas').innerHTML = c.length < 2
     ? '<span>Vista nacional · clic en una provincia</span>'
     : c.map((x, i) => i === c.length - 1

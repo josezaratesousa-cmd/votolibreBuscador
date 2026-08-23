@@ -524,26 +524,40 @@ const TOPE_EXPANSION = 350;
 export async function expandirRama(id) {
   const raizRama = nodo(id);
   if (!raizRama) return;
-  let cola = [raizRama], vistos = 0, cortado = false;
 
-  while (cola.length) {
-    const nd = cola.shift();
-    if (nd.nivel >= NIVEL_HOJA) continue;
-    if (vistos >= TOPE_EXPANSION) { cortado = true; break; }
+  // Por NIVELES, no nodo a nodo: los hijos de un mismo nivel se piden a la
+  // vez. Un distrito puede tener 20 corregimientos y 200 centros; en serie
+  // eran cientos de peticiones encadenadas y parecia que no hacia nada.
+  let nivel = [raizRama], total = 0, cortado = false;
 
-    if (!nd.hijos.length) {
-      sub.textContent = `desplegando ${nd.nombre}...`;
-      const filas = await cargarHijos(estado.cargo, nd.id);
-      if (filas.length) agregarHijos(nd.id, filas);
+  while (nivel.length && !cortado) {
+    const pendientes = nivel.filter(n => n.nivel < NIVEL_HOJA && !n.hijos.length);
+    if (pendientes.length) {
+      sub.textContent = `desplegando ${pendientes.length} unidad(es)...`;
+      const tandas = await Promise.all(
+        pendientes.map(n => cargarHijos(estado.cargo, n.id).catch(() => [])));
+      pendientes.forEach((n, i) => { if (tandas[i].length) agregarHijos(n.id, tandas[i]); });
     }
-    if (nd.hijos.length) {
-      estado.expandidos.add(nd.id);
-      vistos += nd.hijos.length;
-      nd.hijos.forEach(h => { const c = nodo(h); if (c) cola.push(c); });
+
+    const siguiente = [];
+    for (const n of nivel) {
+      if (n.nivel >= NIVEL_HOJA || !n.hijos.length) continue;
+      if (total + n.hijos.length > TOPE_EXPANSION) { cortado = true; break; }
+      estado.expandidos.add(n.id);
+      total += n.hijos.length;
+      n.hijos.forEach(h => { const c = nodo(h); if (c) siguiente.push(c); });
     }
+    nivel = siguiente;
   }
+
+  // La rama cuelga de su padre: sin abrirlo, lo desplegado no se ve.
+  let p = raizRama.padre;
+  while (p) { estado.expandidos.add(p); p = (nodo(p) || {}).padre; }
+
+  ancla = null;            // el grafo crecio: se reencuadra
   pintar();
-  if (cortado) aviso(`Rama muy grande: se paro en ${vistos} nodos`);
+  aviso(cortado ? `Rama muy grande: se paro en ${total} nodos`
+                : `${total} nodos desplegados`);
 }
 
 /** Repliega la rama entera, no solo su primer nivel. */
