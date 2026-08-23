@@ -404,25 +404,35 @@ function abrirMenu(ev, nd, restaurar) {
   const puede = nd.nivel < NIVEL_HOJA;
   const abierto = estado.expandidos.has(nd.id);
   const cargandoEste = cargando.has(nd.id);
+  // Un eslabón de ruta agrega solo lo que cuelga de él DENTRO de la
+  // selección: no es la unidad completa, así que no se puede "entrar" en él
+  // ni pedirle más hijos de los que la selección le dio.
+  const esRuta = !!nd.esCadena;
 
   const m = document.createElement('div');
   m.className = 'nodo-menu';
   m.innerHTML = `
     <div class="nm-cab">
       <b>${esc(nd.nombre)}</b>
-      <span>${NIVEL[nd.nivel]} · ${fmt(validos(nd))} votos</span>
+      <span>${esRuta ? 'Ruta · lo seleccionado aquí' : NIVEL[nd.nivel]} · ${
+        fmt(validos(nd))} votos</span>
     </div>
     <button data-a="ver">
       <i aria-hidden="true">▤</i>Ver resultado
     </button>
-    ${puede ? `<button data-a="exp" ${cargandoEste ? 'disabled' : ''}>
+    ${esRuta ? `<button data-a="exp">
+      <i aria-hidden="true">${abierto ? '⊖' : '⊕'}</i>${abierto ? 'Contraer' : 'Expandir'}
+      <em>${nd.hijos.length} en la selección</em>
+    </button>` : ''}
+    ${puede && !esRuta ? `<button data-a="exp" ${cargandoEste ? 'disabled' : ''}>
       <i aria-hidden="true" ${abierto ? `style="color:${colorRama(nd.id)}"` : ''}>${abierto ? '⊖' : '⊕'}</i>${abierto ? 'Contraer' : 'Expandir'}
       <em>${HIJOS[nd.nivel].toLowerCase()}</em>
     </button>
     <button data-a="sel">
       <i aria-hidden="true">◎</i>Seleccionar
       <em>entrar</em>
-    </button>` : '<div class="nm-fin">Último nivel de detalle</div>'}`;
+    </button>` : ''}
+    ${!puede && !esRuta ? '<div class="nm-fin">Último nivel de detalle</div>' : ''}`;
 
   capaFlotante().appendChild(m);
   const r = m.getBoundingClientRect();
@@ -645,19 +655,31 @@ export async function expandirRama(id, silencioso = false) {
 export async function verEnContexto(id, hastaLaHoja = false) {
   const c = cadena(id).filter(n => n.id !== 'PA');
   if (!c.length) return;
-  const raizVista = c[0];
 
-  navegar(raizVista.id);          // navegar limpia expandidos: se reponen luego
+  // Con una selección activa la raíz es LA CONSULTA, no la provincia. Así la
+  // ruta se lee entera -- consulta › provincia › distrito › unidad -- y la
+  // provincia deja de ser el nodo central, que es el único sin menú: no se
+  // podía ni ver su resultado ni desplegarla.
+  const enSeleccion = C.cuantos() > 0;
+  if (enSeleccion) {
+    G.construir();
+    navegar(G.RAIZ);
+    G.abrirCadena();
+  } else {
+    navegar(c[0].id);             // navegar limpia expandidos: se reponen luego
+  }
 
   // Cada eslabón se despliega para que aparezca el siguiente. Los niveles
   // que no están en el árbol estático (centros, mesas) se piden al API.
-  for (const nd of c) {
-    if (nd.id === id) break;
-    if (!nd.hijos.length && nd.nivel < NIVEL_HOJA) {
-      const filas = await cargarHijos(estado.cargo, nd.id);
-      if (filas.length) agregarHijos(nd.id, filas);
+  if (!enSeleccion) {
+    for (const nd of c) {
+      if (nd.id === id) break;
+      if (!nd.hijos.length && nd.nivel < NIVEL_HOJA) {
+        const filas = await cargarHijos(estado.cargo, nd.id);
+        if (filas.length) agregarHijos(nd.id, filas);
+      }
+      if (nodo(nd.id).hijos.length) estado.expandidos.add(nd.id);
     }
-    if (nodo(nd.id).hijos.length) estado.expandidos.add(nd.id);
   }
 
   // y la propia unidad: un nivel en resumido, todo hasta mesa en extendido
@@ -678,6 +700,12 @@ export async function verEnContexto(id, hastaLaHoja = false) {
   // esto se dibujaban también los hermanos de cada nivel -- tíos y primos --
   // y la ruta se perdía entre veinte nodos que no venían al caso.
   const permitidos = new Set(c.map(n => n.id));
+  if (enSeleccion) {
+    // en el grafo del conjunto la cadena son nodos sintéticos: solo la de
+    // esta unidad, no la de las demás seleccionadas
+    permitidos.add(G.RAIZ);
+    c.forEach(n => permitidos.add('__c:' + n.id));
+  }
   (function bajar(x) {                  // toda la descendencia de la elegida
     const nd = nodo(x);
     if (!nd) return;
@@ -685,6 +713,7 @@ export async function verEnContexto(id, hastaLaHoja = false) {
   })(id);
   caminoUnico = permitidos;
   cadenaVista = new Set(c.map(n => n.id));
+  if (enSeleccion) c.forEach(n => cadenaVista.add('__c:' + n.id));
   abiertoManual.clear();       // vista nueva: se parte solo de la ruta
 
   ancla = null;
