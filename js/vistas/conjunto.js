@@ -7,6 +7,7 @@
    ============================================================ */
 import * as C from '../nucleo/conjunto.js';
 import { navegar, seleccionar, estado, suscribir } from '../nucleo/estado.js';
+import * as B from './bloom.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 
@@ -39,13 +40,21 @@ export function montar(sidebar) {
       if (raiz) navegar(raiz);
       return;
     }
+    const acc = e.target.closest('[data-acc]');
+    if (acc) {
+      const { acc: accion, id } = acc.dataset;
+      cerrarMenu();
+      if (accion === 'ver') seleccionar(id);
+      else if (accion === 'exp') B.expandirRama(id);
+      else B.contraerRama(id);
+      return;
+    }
     const ir = e.target.closest('[data-ir]');
     if (ir) {
       // Antes navegaba a esa unidad, y eso deshacía el conjunto: cambiaba la
       // raíz del bloom y el mapa volvía al país. Ahora solo la marca y abre
       // su detalle -- la selección sigue siendo lo que se está mirando.
-      seleccionar(ir.dataset.ir);
-      pintar();
+      abrirMenu(e, ir.dataset.ir);
     }
   });
 
@@ -55,6 +64,39 @@ export function montar(sidebar) {
 }
 
 let antes = 0;
+
+/* ── menú de la fila ─────────────────────────────────────────────
+   Un clic ya no abre el detalle directamente: la unidad puede llevarse a
+   tres sitios distintos y elegir es mejor que adivinar.
+   ─────────────────────────────────────────────────────────────── */
+function cerrarMenu() {
+  document.querySelectorAll('.cj-menu').forEach(m => m.remove());
+}
+
+function abrirMenu(ev, id) {
+  cerrarMenu();
+  const u = C.lista().find(x => x.geo_id === id);
+  const abierta = B.ramaAbierta(id);
+  const hoja = u && u.nivel >= 5;
+
+  const m = document.createElement('div');
+  m.className = 'cj-menu';
+  m.innerHTML = `
+    <button data-acc="ver" data-id="${esc(id)}"><i>▤</i>Ver resultado</button>
+    ${hoja ? '' : `
+      <button data-acc="exp" data-id="${esc(id)}"><i>⊕</i>Expandir
+        <em>hasta mesa</em></button>
+      <button data-acc="con" data-id="${esc(id)}" ${abierta ? '' : 'disabled'}>
+        <i>⊖</i>Contraer</button>`}`;
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(ev.clientX + 8, innerWidth - r.width - 10) + 'px';
+  m.style.top = Math.max(8, Math.min(ev.clientY - 8, innerHeight - r.height - 10)) + 'px';
+  m.addEventListener('click', e => e.stopPropagation());
+}
+
+addEventListener('click', e => { if (!e.target.closest('.cj-menu')) cerrarMenu(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
 
 export function pintar() {
   const n = C.cuantos();

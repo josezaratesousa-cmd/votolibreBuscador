@@ -497,6 +497,53 @@ export async function aplicarVista(obj) {
   if (perdidos) aviso(`Vista restaurada · ${perdidos} nodo(s) del archivo ya no existen`);
 }
 
+/* ── despliegue completo de una rama ─────────────────────────────
+   "Expandir" desde el panel de la seleccion: baja hasta mesa cargando por
+   el camino los niveles que no estan en el arbol estatico. Con tope: un
+   distrito puede tener cientos de mesas y el grafo dejaria de leerse.
+   ─────────────────────────────────────────────────────────────── */
+const TOPE_EXPANSION = 350;
+
+export async function expandirRama(id) {
+  const raizRama = nodo(id);
+  if (!raizRama) return;
+  let cola = [raizRama], vistos = 0, cortado = false;
+
+  while (cola.length) {
+    const nd = cola.shift();
+    if (nd.nivel >= NIVEL_HOJA) continue;
+    if (vistos >= TOPE_EXPANSION) { cortado = true; break; }
+
+    if (!nd.hijos.length) {
+      sub.textContent = `desplegando ${nd.nombre}...`;
+      const filas = await cargarHijos(estado.cargo, nd.id);
+      if (filas.length) agregarHijos(nd.id, filas);
+    }
+    if (nd.hijos.length) {
+      estado.expandidos.add(nd.id);
+      vistos += nd.hijos.length;
+      nd.hijos.forEach(h => { const c = nodo(h); if (c) cola.push(c); });
+    }
+  }
+  pintar();
+  if (cortado) aviso(`Rama muy grande: se paro en ${vistos} nodos`);
+}
+
+/** Repliega la rama entera, no solo su primer nivel. */
+export function contraerRama(id) {
+  const fuera = [];
+  (function bajar(x) {
+    const nd = nodo(x);
+    if (!nd) return;
+    fuera.push(x);
+    nd.hijos.forEach(bajar);
+  })(id);
+  fuera.forEach(x => estado.expandidos.delete(x));
+  pintar();
+}
+
+export const ramaAbierta = id => estado.expandidos.has(id);
+
 /* ── render ────────────────────────────────────────────────── */
 export function pintar() {
   if (sim) { sim.stop(); sim = null; }
