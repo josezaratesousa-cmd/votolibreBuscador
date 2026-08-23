@@ -208,3 +208,8 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   font-style:normal;font-family:var(--font-b);font-size:9.5px;
   color:var(--text3);margin-left:auto;
 }
+.cj-aviso{
+  font-family:var(--font-b);font-size:10px;line-height:1.5;color:var(--text3);
+  background:var(--bg3);border-radius:7px;padding:7px 9px;margin:0 0 8px;
+}
+.cj-aviso b{color:var(--text2);font-weight:500}

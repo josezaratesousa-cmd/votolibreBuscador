@@ -68,15 +68,18 @@ export function montar() {
     const add = e.target.closest('[data-add]');
     if (add) {
       const u = ultimos.find(x => x.geo_id === add.dataset.add);
-      if (u && C.agregar(u, ultima)) {
+      if (u) {
+        C.agregar(u, ultima);
         add.classList.add('ya'); add.textContent = '✓';
-        mostrarConjunto();          // el mapa y el bloom siguen a la selección
+        // Se lleva la vista a la selección aunque `agregar` no sume nada: si
+        // la unidad ya estaba, el usuario igual espera verla, y antes el
+        // mapa y los KPIs se quedaban en la vista nacional.
+        mostrarConjunto();
       }
       return;
     }
     if (e.target.closest('[data-todas]')) {
-      const n = C.agregar(ultimos, ultima);
-      if (!n) { aviso('Ya estaban todas en la selección'); return; }
+      C.agregar(ultimos, ultima);
       cerrar();
       mostrarConjunto();
       return;
@@ -280,6 +283,7 @@ function pintar(d) {
  * dónde caen las unidades y el panel izquierdo muestra el agregado.
  */
 async function mostrarConjunto() {
+  if (!C.cuantos()) return;
   const raiz = G.construir();
   if (raiz) navegar(raiz);
   if (await C.completarVectores()) {   // llega el reparto: se rehace con datos

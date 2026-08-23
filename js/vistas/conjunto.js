@@ -6,7 +6,7 @@
    que ya funcionaba.
    ============================================================ */
 import * as C from '../nucleo/conjunto.js';
-import { navegar, seleccionar, estado, suscribir } from '../nucleo/estado.js';
+import { navegar, seleccionar, estado, suscribir, nodo } from '../nucleo/estado.js';
 import * as B from './bloom.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
@@ -59,7 +59,7 @@ export function montar(sidebar) {
   });
 
   C.suscribir(pintar);
-  suscribir(ev => { if (ev === 'seleccion') pintar(); });
+  suscribir(ev => { if (ev === 'seleccion' || ev === 'navegar') pintar(); });
   pintar();
 }
 
@@ -116,6 +116,10 @@ export function pintar() {
       </div>
       <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
     </div>
+    ${estado.actual === G.RAIZ ? '' :
+      `<div class="cj-aviso">Los datos de arriba son de
+        <b>${esc(nodo(estado.actual) ? nodo(estado.actual).nombre : 'otra unidad')}</b>,
+        no de la selección.</div>`}
     <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom</button>
     <button class="cj-salir" data-salir>Volver al mapa completo</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
