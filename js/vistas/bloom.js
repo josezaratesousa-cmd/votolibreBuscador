@@ -46,6 +46,10 @@ let anclaVista = null;
    reinicio por cambio de raíz no debe llevárselo por delante. */
 let filtroFresco = false;
 const R_ACTA = 13;        // las actas no escalan: son documentos, no magnitudes
+/* El techo del encuadre automatico es bajo a proposito -- un grafo de pocos
+   nodos ampliado al maximo se ve disperso. Pero cuando el usuario PIDE
+   ajustar, quiere llenar el panel: ahi el techo sube. */
+let ajustePedido = false;
 
 /* ── memoria del lienzo ─────────────────────────────────────────
    El grafo se comporta como un tablero: lo ya colocado no se mueve.
@@ -212,7 +216,19 @@ export function montar(cont) {
   cont.querySelector('#bZoomMas').onclick = () => zoomear(1.25);
   cont.querySelector('#bZoomMenos').onclick = () => zoomear(1 / 1.25);
   // ajustar: vuelve al factor automático que llena el panel
-  cont.querySelector('#bZoomFit').onclick = () => { escala = 1; ancla = null; pintar(); };
+  cont.querySelector('#bZoomFit').onclick = () => {
+    // pedir ajustar es pedir que LLENE: se sube el techo solo para este
+    // dibujado y se centra la vista, que si no queda donde estuviera
+    ajustePedido = true;
+    escala = 1; ancla = null;
+    pintar();
+    ajustePedido = false;
+    lienzo.scrollTo({
+      left: (lienzo.scrollWidth - lienzo.clientWidth) / 2,
+      top: (lienzo.scrollHeight - lienzo.clientHeight) / 2,
+      behavior: 'smooth',
+    });
+  };
   cont.querySelector('#btnMaxBloom').onclick = () =>
     document.dispatchEvent(new CustomEvent('vl-max', { detail: 'bloom' }));
   btnFiltro = cont.querySelector('#btnFiltro');
@@ -355,7 +371,7 @@ function encajar(svg, g, cont) {
       // de 118px se veia con 300 de hueco -- el grafo parecia disperso por
       // estar ampliado, no por estar mal colocado. Quien quiera acercarse
       // tiene el botón +.
-      escalaBase = Math.min(Math.max(cabe, .5), 1.35);
+      escalaBase = Math.min(Math.max(cabe, .5), ajustePedido ? 2.6 : 1.35);
     }
     const k = escalaBase * escala;
 
