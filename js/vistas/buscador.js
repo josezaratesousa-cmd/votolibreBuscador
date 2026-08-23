@@ -114,6 +114,7 @@ export function montar() {
       mostrarConjunto();
       return;
     }
+    if (e.target.closest('[data-vermas]')) { panelHistorial(); return; }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
     const fl = e.target.closest('[data-filtro]');
@@ -165,6 +166,65 @@ function aviso(txt) {
   a.textContent = txt;
   caja.appendChild(a);
   setTimeout(() => a.remove(), 2200);
+}
+
+/* ── panel lateral con el historial completo ─────────────────────
+   En reposo las pastillas se recortan; aquí cabe la pregunta entera, con
+   qué cargo se hizo y cuándo. Sirve para volver sobre lo que uno ya buscó
+   sin tener que reescribirlo de memoria.
+   ─────────────────────────────────────────────────────────────── */
+const CARGO_ETIQUETA = {
+  PRESIDENTE: 'Presidencial', ALCALDE: 'Alcaldía', REPRESENTANTE: 'Representante',
+  DIPUTADO_UNI: 'Dip. uninominal', DIPUTADO_PLURI: 'Dip. plurinominal',
+  CONSEJAL: 'Concejal',
+};
+let panelHist;
+
+function panelHistorial() {
+  if (!panelHist) {
+    panelHist = document.createElement('aside');
+    panelHist.className = 'hp';
+    document.body.appendChild(panelHist);
+    panelHist.addEventListener('click', e => {
+      if (e.target.closest('[data-cerrar-hp]')) { panelHist.classList.remove('on'); return; }
+      const olv = e.target.closest('[data-olvidar]');
+      if (olv) { olvidar(olv.dataset.olvidar); pintarPanelHistorial(); inicio(); return; }
+      const ir = e.target.closest('[data-ejemplo]');
+      if (ir) {
+        panelHist.classList.remove('on');
+        entrada.value = ir.dataset.ejemplo;
+        abrir();
+        consultar(entrada.value);
+      }
+    });
+  }
+  pintarPanelHistorial();
+  panelHist.classList.add('on');
+}
+
+function pintarPanelHistorial() {
+  const h = historial();
+  panelHist.innerHTML = `
+    <div class="hp-cab">
+      <div>
+        <span class="eti">Historial</span>
+        <b>${h.length} búsqueda${h.length === 1 ? '' : 's'}</b>
+      </div>
+      <button class="hp-x" data-cerrar-hp aria-label="Cerrar">✕</button>
+    </div>
+    <div class="hp-lista">
+      ${h.length ? h.map(x => `
+        <div class="hp-item">
+          <button class="hp-q" data-ejemplo="${esc(x.q)}">${esc(x.q)}</button>
+          <div class="hp-pie">
+            <span class="hp-badge">${esc(CARGO_ETIQUETA[x.cargo] || x.cargo || 'Presidencial')}</span>
+            ${x.n ? `<span>${x.n} resultado${x.n === 1 ? '' : 's'}</span>` : ''}
+            <span class="hp-fecha">${esc(cuando(x.ts))}</span>
+            <button class="hp-quitar" data-olvidar="${esc(x.q)}" title="Quitar">✕</button>
+          </div>
+        </div>`).join('')
+        : '<div class="hp-vacio">Todavía no has buscado nada.</div>'}
+    </div>`;
 }
 
 /* ── pantallas ─────────────────────────────────────────────── */
@@ -270,19 +330,23 @@ function olvidar(q) {
 }
 
 function inicio() {
-  // En reposo no se listan "opciones de búsqueda": son sugerencias sueltas,
-  // como las de un buscador, para dar una idea de lo que se puede preguntar.
   const h = historial();
   if (!h.length) { cuerpo.innerHTML = ''; return; }
-  cuerpo.innerHTML = `<div class="bs-hist">
-    <span class="eti">Recientes</span>
-    ${h.map(t => `<span class="bs-pill">
-        <button data-ejemplo="${esc(t)}" title="${esc(t)}">${
-          esc(t.length > CORTE ? t.slice(0, CORTE - 1) + '…' : t)}</button>
-        <button class="x" data-olvidar="${esc(t)}" title="Quitar">✕</button>
-      </span>`).join('')}
-  </div>`;
+  // En reposo caben unas tres filas; el resto se ve en el panel lateral,
+  // donde ademas cabe la pregunta entera con su cargo y su fecha.
+  cuerpo.innerHTML = `
+    <div class="bs-hist-cab">
+      <span class="eti">Recientes</span>
+      <button class="bs-vermas" data-vermas>Ver todas (${h.length})</button>
+    </div>
+    <div class="bs-hist">
+      ${h.map(x => `<span class="bs-pill">
+          <button data-ejemplo="${esc(x.q)}" title="${esc(x.q)}">${esc(cortar(x.q))}</button>
+          <button class="x" data-olvidar="${esc(x.q)}" title="Quitar">✕</button>
+        </span>`).join('')}
+    </div>`;
 }
+
 
 /* ── acotar después de ver ───────────────────────────────────────
    "Casi un empate" no dice cuánto. En vez de preguntar antes -- obligando a
@@ -475,7 +539,7 @@ async function consultar(q, accion, filtro) {
       pintar(d);
       // solo se recuerda lo que llevo a algo: guardar los tanteos a medio
       // escribir llenaria el historial de basura
-      if ((d.resultados || []).length) recordar(q);
+      if ((d.resultados || []).length) recordar(q, (d.resultados || []).length);
     }
   } catch (e) {
     cuerpo.innerHTML = `<div class="bs-vacio"><h4>Sin conexión con el buscador</h4>
