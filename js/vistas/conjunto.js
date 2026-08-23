@@ -43,11 +43,8 @@ export function montar(sidebar) {
       navegar('PA');
       return;
     }
-    if (e.target.closest('[data-graficar]')) {
-      const raiz = G.construir();
-      if (raiz) navegar(raiz);
-      return;
-    }
+    const graf = e.target.closest('[data-graficar]');
+    if (graf) { abrirMenuConjunto(e); return; }
     const ir = e.target.closest('[data-ir]');
     if (ir) {
       // Antes navegaba a esa unidad, y eso deshacía el conjunto: cambiaba la
@@ -72,6 +69,35 @@ function cerrarMenu() {
   document.querySelectorAll('.cj-menu').forEach(m => m.remove());
 }
 
+/** Menú del botón amarillo: cómo dibujar la selección entera. */
+function abrirMenuConjunto(ev) {
+  ev.stopPropagation();
+  cerrarMenu();
+  const m = document.createElement('div');
+  m.className = 'cj-menu';
+  m.innerHTML = `
+    <button data-acc="con"><i>⊖</i>Grafo resumido<em>${C.cuantos()} nodos</em></button>
+    <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>`;
+  m.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = e.target.closest('[data-acc]');
+    if (!b) return;
+    cerrarMenu();
+    verConjunto(b.dataset.acc === 'exp');
+  });
+  colocar(m, ev);
+}
+
+/** Coloca el menú junto al cursor sin salirse de la ventana. */
+function colocar(m, ev) {
+  m.style.visibility = 'hidden';
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(ev.clientX + 8, innerWidth - r.width - 10) + 'px';
+  m.style.top = Math.max(8, Math.min(ev.clientY - 8, innerHeight - r.height - 10)) + 'px';
+  m.style.visibility = '';
+}
+
 function abrirMenu(ev, id) {
   // El listener global que cierra el menu vive en window, asi que el MISMO
   // clic que lo abre burbujeaba hasta alli y lo cerraba en el acto: el menu
@@ -92,12 +118,7 @@ function abrirMenu(ev, id) {
       <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>
       <div class="cj-sep"></div>`}
     <button data-acc="ver"><i>▤</i>Ver resultados</button>`;
-  m.style.visibility = 'hidden';
-  document.body.appendChild(m);
-  const r = m.getBoundingClientRect();
-  m.style.left = Math.min(ev.clientX + 8, innerWidth - r.width - 10) + 'px';
-  m.style.top = Math.max(8, Math.min(ev.clientY - 8, innerHeight - r.height - 10)) + 'px';
-  m.style.visibility = '';
+  colocar(m, ev);
   // El menu vive en <body>, no dentro del panel: la delegacion de eventos
   // del panel no lo alcanzaba nunca y ninguna opcion hacia nada. Escucha
   // sus propios clics.
@@ -108,20 +129,32 @@ function abrirMenu(ev, id) {
     const accion = b.dataset.acc;
     cerrarMenu();
     if (accion === 'ver') seleccionar(id);
-    else if (accion === 'exp') expandirCon(b, id);
-    else B.contraerRama(id);
+    else verUnidad(id, accion === 'exp');
   });
 }
 
 addEventListener('click', e => { if (!e.target.closest('.cj-menu')) cerrarMenu(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
 
-/** Expandir puede tardar: cada nivel que falta se pide al API. */
-async function expandirCon(boton, id) {
+/**
+ * El menú de una fila cambia el ÁMBITO del bloom: se pasa a ver esa unidad
+ * sola. Antes actuaba sobre su rama dentro del conjunto, así que extender
+ * una dejaba las otras dos al lado y el grafo nunca era de una unidad.
+ */
+async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
-  if (fila) fila.classList.add('cargando');
-  try { await B.expandirRama(id); }
+  if (fila && extendido) fila.classList.add('cargando');
+  navegar(id);
+  try { if (extendido) await B.expandirRama(id); }
   finally { if (fila) fila.classList.remove('cargando'); }
+}
+
+/** El botón amarillo: el ámbito es la selección entera. */
+async function verConjunto(extendido) {
+  const raiz = G.construir();
+  if (!raiz) return;
+  navegar(raiz);
+  if (extendido) await B.expandirRama(raiz);
 }
 
 export function pintar() {
@@ -142,11 +175,11 @@ export function pintar() {
       </div>
       <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
     </div>
-    ${estado.actual === G.RAIZ ? '' :
+    ${(estado.actual === G.RAIZ || C.tiene(estado.actual)) ? '' :
       `<div class="cj-aviso">Los datos de arriba son de
         <b>${esc(nodo(estado.actual) ? nodo(estado.actual).nombre : 'otra unidad')}</b>,
         no de la selección.</div>`}
-    <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom</button>
+    <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom ▾</button>
     <button class="cj-salir" data-salir>Limpiar y volver al mapa</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
