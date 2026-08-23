@@ -91,6 +91,8 @@ export function montar() {
     }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
+    const fl = e.target.closest('[data-filtro]');
+    if (fl) { consultar(ultima, null, fl.dataset.filtro || null); return; }
     const ej = e.target.closest('[data-ejemplo]');
     if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
     const op = e.target.closest('[data-accion]');
@@ -177,6 +179,62 @@ function inicio() {
   </div>`;
 }
 
+/* ── acotar después de ver ───────────────────────────────────────
+   "Casi un empate" no dice cuánto. En vez de preguntar antes -- obligando a
+   elegir un número sin saber qué rango existe -- se responde y se ofrece
+   afinar sobre lo que ya está en pantalla. Los cortes salen de los propios
+   resultados, así que siempre dejan algo dentro.
+   ─────────────────────────────────────────────────────────────── */
+const UNIDAD_CAMPO = {
+  margen: '%', participacion: '%', pct_ganador: '%', pct_perdido: '%',
+};
+const NOMBRE_CAMPO = {
+  margen: 'margen', participacion: 'participación', pct_ganador: '% del ganador',
+  pct_perdido: '% perdido', votantes: 'votantes', padron: 'padrón',
+  validos: 'votos válidos', votos_ganador: 'votos del ganador',
+};
+
+/** Redondea a un número "de los que diría una persona". */
+function bonito(v) {
+  if (v >= 1000) return Math.round(v / 500) * 500;
+  if (v >= 100)  return Math.round(v / 50) * 50;
+  if (v >= 10)   return Math.round(v);
+  if (v >= 1)    return Math.round(v * 2) / 2;
+  return Math.round(v * 10) / 10;
+}
+
+function cortes(valores, asc) {
+  const v = valores.filter(x => typeof x === 'number').sort((a, b) => a - b);
+  if (v.length < 3) return [];
+  // tres posiciones del recorrido; con `asc` interesan los bajos
+  const pos = asc ? [.25, .5, .75] : [.75, .5, .25];
+  const brutos = pos.map(p => v[Math.min(v.length - 1, Math.floor(p * v.length))]);
+  return [...new Set(brutos.map(bonito))].filter(x => x > 0);
+}
+
+function barraAcotar(d) {
+  const orden = d.orden;
+  if (!orden || !ultimos.length) return '';
+  const [campo, sentido] = orden;
+  if (!NOMBRE_CAMPO[campo]) return '';
+  // si el usuario ya puso un umbral sobre ese campo, no hay nada que sugerir
+  const yaHay = (d.pistas && d.pistas.condiciones || [])
+    .some(c => c.tipo === 'umbral' && c.campo === campo);
+  if (yaHay) return '';
+
+  const asc = sentido === 'asc';
+  const cs = cortes(ultimos.map(r => r[campo]), asc);
+  if (!cs.length) return '';
+  const op = asc ? '<' : '>';
+  const u = UNIDAD_CAMPO[campo] || '';
+  return `<div class="bs-acotar">
+    <span>Ordenados por ${esc(NOMBRE_CAMPO[campo])}. ¿Solo los de
+      ${asc ? 'menos' : 'más'} de</span>
+    ${cs.map(v => `<button data-filtro="${esc(campo)} ${op} ${v}">${v}${u}</button>`).join('')}
+    <button class="quitar" data-filtro="">todos</button>
+  </div>`;
+}
+
 function medidor(score) {
   // El rango útil medido en este índice va de 0.35 a 1.0, no de 0 a 1.
   const p = Math.max(0, Math.min(1, (score - 0.35) / 0.55));
@@ -248,6 +306,7 @@ function pintar(d) {
   }
 
   const n = (d.resultados || []).length;
+  ultimos = d.resultados || [];
   // "Todas o elijo": con pocos resultados no se pregunta nada -- preguntar
   // por tres cosas es más fricción que utilidad. Con muchos, no se ofrece
   // añadirlas todas: eso no es una selección, es una búsqueda mal acotada.
@@ -269,12 +328,11 @@ function pintar(d) {
            </div>`
         : '';
 
-  cuerpo.innerHTML = cab + acciones +
+  cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
     `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${
       i.metrica ? ` · <span class="ord">ordenados por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</div>` +
     (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
        : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
-  ultimos = d.resultados || [];
 }
 
 /**
@@ -292,7 +350,7 @@ async function mostrarConjunto() {
   }
 }
 
-async function consultar(q, accion) {
+async function consultar(q, accion, filtro) {
   q = (q || '').trim();
   ultima = q;
   if (q.length < 2) { reposo(); return; }
@@ -301,7 +359,8 @@ async function consultar(q, accion) {
   try {
     const r = await fetch('api/buscar.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q, limite: 12, accion: accion || undefined }),
+      body: JSON.stringify({ q, limite: 12, accion: accion || undefined,
+                             filtro: filtro || undefined }),
     });
     const d = await r.json();
     if (!r.ok || d.ok === false) {
