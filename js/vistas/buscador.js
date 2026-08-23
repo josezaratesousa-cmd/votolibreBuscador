@@ -330,10 +330,9 @@ function pintar(d) {
                o añade los que te interesen con el +.</span></div>`
     : `<div class="bs-acciones">
          <button class="bs-todas" data-todas>Agregar todos</button>
-         ${hay ? `<button class="bs-elegir" data-reemplazar
-                    title="Vacía la selección actual y deja solo estos">
-                    Reemplazar todos</button>` : ''}
-         ${hay ? `<span class="bs-nota">Ya hay ${hay} en la selección</span>` : ''}
+         <button class="bs-elegir" data-reemplazar
+                 title="Vacía la selección actual y deja solo estos">Reemplazar todos</button>
+         <span class="bs-nota">${hay ? `Ya hay ${hay} en la selección` : 'Selección vacía'}</span>
        </div>`;
 
   cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
