@@ -219,7 +219,9 @@ function panelHistorial() {
         panelHist.classList.remove('on');
         entrada.value = ir.dataset.ejemplo;
         abrir();
-        consultar(entrada.value);
+        // igual que en las pastillas de reposo: la consulta pertenece al
+        // proceso en que se hizo, asi que el selector cambia antes
+        irACargo(ir.dataset.cargo).then(() => consultar(entrada.value));
       }
     });
   }
@@ -240,7 +242,8 @@ function pintarPanelHistorial() {
     <div class="hp-lista">
       ${h.length ? h.map(x => `
         <div class="hp-item">
-          <button class="hp-q" data-ejemplo="${esc(x.q)}">${esc(x.q)}</button>
+          <button class="hp-q" data-ejemplo="${esc(x.q)}"
+                  data-cargo="${esc(x.cargo || '')}">${esc(x.q)}</button>
           <div class="hp-pie">
             <span class="hp-badge">${esc(CARGO_ETIQUETA[x.cargo] || x.cargo || 'Presidencial')}</span>
             ${x.n ? `<span>${x.n} resultado${x.n === 1 ? '' : 's'}</span>` : ''}
