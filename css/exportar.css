@@ -1,0 +1,91 @@
+/* ============================================================
+   Exportar la selección
+   ============================================================ */
+.ex-velo{
+  position:fixed;inset:0;z-index:95;display:none;
+  align-items:center;justify-content:center;padding:20px;
+  background:rgba(20,26,33,.5);
+}
+.ex-velo.on{display:flex}
+
+.ex-caja{
+  width:min(620px,96vw);max-height:86vh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;
+}
+.ex-cab{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:16px 20px 13px;border-bottom:1px solid var(--border);flex:none;
+}
+.ex-cab .eti{
+  display:block;font-family:var(--font-b);font-size:9px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text3);
+}
+.ex-cab b{font-size:16px;font-weight:600}
+.ex-x{
+  flex:none;width:30px;height:30px;border-radius:8px;cursor:pointer;
+  background:none;border:1px solid var(--border);color:var(--text3);font-size:13px;
+}
+.ex-x:hover{border-color:var(--bad);color:var(--bad)}
+
+.ex-lista{flex:1;overflow-y:auto;padding:6px 10px}
+.ex-fila{
+  display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;
+  cursor:pointer;font-size:13.5px;
+}
+.ex-fila:hover{background:var(--bg3)}
+.ex-fila input{accent-color:var(--yellow-d);width:15px;height:15px;cursor:pointer}
+.ex-todas{
+  border-bottom:1px solid var(--border);border-radius:0;margin-bottom:4px;
+  font-weight:600;
+}
+.ex-niv{
+  font-family:var(--font-b);font-size:8px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text3);border:1px solid var(--border);border-radius:4px;
+  padding:2px 6px;flex:none;min-width:74px;text-align:center;
+}
+.ex-nom{flex:1;min-width:0;line-height:1.3}
+.ex-nom em{
+  display:block;font-style:normal;font-family:var(--font-b);font-size:9.5px;
+  color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ex-num{font-family:var(--font-b);font-size:11.5px;color:var(--text3);flex:none}
+
+.ex-pie{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 20px;border-top:1px solid var(--border);flex:none;
+}
+.ex-formatos{display:flex;gap:6px}
+.ex-formatos button{
+  font-family:var(--font-b);font-size:11px;cursor:pointer;padding:6px 15px;
+  background:var(--bg2);border:1px solid var(--border);color:var(--text3);border-radius:7px;
+}
+.ex-formatos button.on{
+  background:var(--bg3);border-color:var(--yellow-d);color:var(--text);
+}
+.ex-generar{
+  font-family:var(--font-a);font-size:13.5px;font-weight:600;cursor:pointer;
+  background:var(--yellow);border:1px solid var(--yellow);color:var(--black);
+  border-radius:8px;padding:8px 20px;
+}
+.ex-generar:hover:not([disabled]){background:var(--yellow-d);border-color:var(--yellow-d)}
+.ex-generar[disabled]{opacity:.45;cursor:default}
+
+.ex-progreso{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 20px 16px;border-top:1px solid var(--border);
+  font-family:var(--font-b);font-size:10.5px;color:var(--text3);
+}
+.ex-progreso[hidden]{display:none}
+.ex-barra{
+  flex:1 1 100%;height:5px;border-radius:3px;background:var(--bg4);overflow:hidden;
+}
+.ex-barra i{
+  display:block;height:100%;width:0;border-radius:3px;background:var(--yellow);
+  transition:width .25s ease;
+}
+.ex-pct{color:var(--text2)}
+.ex-descargar{
+  color:var(--yellow-d);font-weight:600;border-bottom:1px solid var(--yellow-d);
+  text-decoration:none;
+}

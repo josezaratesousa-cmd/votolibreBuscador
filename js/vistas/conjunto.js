@@ -8,6 +8,7 @@
 import * as C from '../nucleo/conjunto.js';
 import { navegar, seleccionar, marcar, estado, suscribir, nodo } from '../nucleo/estado.js';
 import * as B from './bloom.js';
+import * as EX from './exportar.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 
@@ -72,12 +73,15 @@ function abrirMenuConjunto(ev) {
   m.className = 'cj-menu';
   m.innerHTML = `
     <button data-acc="con"><i>⊖</i>Grafo resumido<em>${C.cuantos()} nodos</em></button>
-    <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>`;
+    <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>
+    <div class="cj-sep"></div>
+    <button data-acc="exportar"><i>↧</i>Exportar datos<em>JSON o CSV</em></button>`;
   m.addEventListener('click', e => {
     e.stopPropagation();
     const b = e.target.closest('[data-acc]');
     if (!b) return;
     cerrarMenu();
+    if (b.dataset.acc === 'exportar') { EX.abrir(); return; }
     verConjunto(b.dataset.acc === 'exp');
   });
   colocar(m, ev);
