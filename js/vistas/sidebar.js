@@ -1,5 +1,6 @@
 /* Panel izquierdo: cifras y distribución de votos del nodo actual. */
 import * as C from '../nucleo/conjunto.js';
+import * as G from '../nucleo/grafo_conjunto.js';
 import { estado, nodo, validos, participacion, cadena, navegar } from '../nucleo/estado.js';
 import { fmt, f1, f2, color, esc } from '../nucleo/util.js';
 import { FUENTE } from '../nucleo/config.js';
@@ -28,12 +29,13 @@ export function montar(el) {
 }
 
 export function pintar() {
-  // Con una seleccion activa, "Ver resultado" en el panel debe cambiar estas
-  // cifras: el usuario pide el total de ESA unidad -- provincia, distrito o
-  // mesa -- sin perder el conjunto que tiene montado.
-  const n = (C.cuantos() && estado.seleccion && nodo(estado.seleccion))
-    ? nodo(estado.seleccion)
-    : nodo(estado.actual);
+  // Con una selección activa estas cifras son SIEMPRE su total, se esté
+  // viendo lo que se esté viendo en el grafo. Antes seguían al nodo abierto
+  // y bastaba entrar a una unidad para que el panel dejara de hablar del
+  // conjunto sin avisar; el detalle de una unidad suelta ya lo da el panel
+  // lateral derecho.
+  const raizSel = C.cuantos() ? nodo(G.RAIZ) : null;
+  const n = raizSel || nodo(estado.actual);
   if (!n) return;
   raiz.querySelector('#sbIso').textContent = n.id === 'PA' ? 'PA' : n.id;
   // el nombre puede ser una consulta larga: el CSS la recorta a dos lineas,

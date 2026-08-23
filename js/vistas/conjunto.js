@@ -220,10 +220,11 @@ export function pintar() {
       </div>
       <button class="cj-vaciar" data-vaciar title="Vaciar la selección">Vaciar</button>
     </div>
-    ${(estado.actual === G.RAIZ || C.tiene(estado.actual)) ? '' :
-      `<div class="cj-aviso">Los datos de arriba son de
-        <b>${esc(nodo(estado.actual) ? nodo(estado.actual).nombre : 'otra unidad')}</b>,
-        no de la selección.</div>`}
+    ${estado.actual !== G.RAIZ && nodo(estado.actual)
+      ? `<div class="cj-aviso">En el grafo:
+          <b>${esc(nodo(estado.actual).nombre)}</b>. Las cifras de arriba son
+          el total de la selección.</div>`
+      : ''}
     <button class="cj-graficar" data-graficar>
       Grafo del resultado <span class="fl">▾</span>
       <small>Se agregaron ${n} elemento${n === 1 ? '' : 's'}</small>
