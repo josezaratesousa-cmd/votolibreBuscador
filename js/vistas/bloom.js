@@ -33,6 +33,7 @@ const cargando = new Set();   // ids con una peticion de hijos en vuelo
    ruta dejaba de leerse. Aqui van los ids que pueden dibujarse; vacio =
    sin restriccion. */
 let caminoUnico = null;
+let cadenaVista = null;   // ids de la cadena de padres, para pintarla aparte
 
 /* ── memoria del lienzo ─────────────────────────────────────────
    El grafo se comporta como un tablero: lo ya colocado no se mueve.
@@ -368,6 +369,7 @@ async function alternar(nd) {
   // Desplegar a mano sale del modo "solo la línea": a partir de aquí el
   // usuario está explorando, no siguiendo una ruta.
   caminoUnico = null;
+  cadenaVista = null;
   if (estado.expandidos.has(nd.id)) { alternarExpandido(nd.id); return; }
   if (!nd.hijos.length) {
     if (nd.nivel >= NIVEL_HOJA || cargando.has(nd.id)) return;
@@ -648,6 +650,7 @@ export async function verEnContexto(id) {
   const meta2 = nodo(id);
   if (meta2) meta2.hijos.forEach(h => permitidos.add(h));
   caminoUnico = permitidos;
+  cadenaVista = new Set(c.map(n => n.id));
 
   ancla = null;
   marcar(id);                     // resaltada, sin abrir su ficha
@@ -689,6 +692,7 @@ export function pintar() {
   if (clave !== claveLienzo) {
     pos.clear(); escala = 1; ancla = null; claveLienzo = clave;
     caminoUnico = null;          // otra vista, se vuelve al grafo completo
+    cadenaVista = null;
   }
 
   // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
@@ -715,10 +719,15 @@ export function pintar() {
   const nodes = [{ id: '__c', tipo: 'C', nd: raiz, depth: 0 }];
   const links = [];
   const permitido = h => !caminoUnico || caminoUnico.has(h.id);
+  // Un tramo es "de ascendencia" cuando une dos eslabones de la cadena que
+  // sube hasta la unidad elegida. Se pinta distinto para que no se confunda
+  // con las ramas de descendencia, que es lo que hay a partir de ella.
+  const esAscendencia = h => !!(cadenaVista && cadenaVista.has(h.id));
   (function recorrer(lista, padreId, depth) {
     lista.filter(permitido).forEach(h => {
       nodes.push({ id: h.id, tipo: 'H', nd: h, depth });
-      links.push({ source: padreId, target: h.id, renido: renido(h) });
+      links.push({ source: padreId, target: h.id, renido: renido(h),
+                   asc: esAscendencia(h) });
       if (estado.expandidos.has(h.id)) {
         const sub = h.hijos.map(x => nodo(x)).filter(Boolean);
         if (sub.length) recorrer(sub, h.id, depth + 1);
@@ -758,6 +767,8 @@ export function pintar() {
   const tinta = css.getPropertyValue('--text').trim();
   const halo  = css.getPropertyValue('--lienzo').trim();
   const tenue = css.getPropertyValue('--enlace').trim();
+  // color propio para la cadena de padres: ni el de rama ni el neutro
+  const asc   = css.getPropertyValue('--asc').trim() || '#8894a1';
 
   const svg = d3.select(lienzo).append('svg').attr('width', W).attr('height', H);
   const gf = svg.append('defs').append('filter').attr('id', 'glow-pa');
@@ -831,9 +842,11 @@ export function pintar() {
 
   const ramaDe = d => estado.expandidos.has(d.source.id) ? colorRama(d.source.id) : null;
   const link = g.append('g').selectAll('line').data(links).join('line')
-    .attr('stroke', d => ramaDe(d) || (d.renido ? oro : tenue))
-    .attr('stroke-opacity', d => ramaDe(d) ? .75 : d.renido ? .55 : 1)
-    .attr('stroke-width', d => ramaDe(d) ? 1.6 : d.renido ? 1.4 : .6);
+    .attr('stroke', d => d.asc ? asc : (ramaDe(d) || (d.renido ? oro : tenue)))
+    .attr('stroke-opacity', d => d.asc ? .9 : ramaDe(d) ? .75 : d.renido ? .55 : 1)
+    .attr('stroke-width', d => d.asc ? 1.4 : ramaDe(d) ? 1.6 : d.renido ? 1.4 : .6)
+    // discontinuo: se lee como "por aquí se llega", no como "esto contiene"
+    .attr('stroke-dasharray', d => d.asc ? '5 5' : null);
 
   const node = g.append('g').selectAll('g').data(nodes).join('g')
     .style('cursor', d => d.tipo === 'H' ? 'pointer' : 'default')

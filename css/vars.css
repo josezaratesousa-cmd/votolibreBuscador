@@ -38,6 +38,7 @@ html, html.light{
   --halo:rgba(255,255,255,.85);  /* contorno de las etiquetas del mapa */
   --sombra:0 4px 24px rgba(0,0,0,.12);
   --trazo-mapa:#fff;         /* separación entre provincias */
+  --asc:#5B8DEF;
   --enlace:rgba(20,26,33,.16);   /* enlaces tenues del bloom */
 }
 
@@ -52,5 +53,6 @@ html.dark{
   --halo:rgba(255,255,255,.3);
   --sombra:0 4px 24px rgba(0,0,0,.5);
   --trazo-mapa:#111;
+  --asc:#7BA4F5;
   --enlace:rgba(255,255,255,.10);
 }
