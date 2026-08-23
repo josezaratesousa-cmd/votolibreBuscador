@@ -24,7 +24,7 @@ import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { suscribir } from '../nucleo/estado.js';
 
-let wrap, nada, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
+let wrap, nada, cargador, cargadorTxt, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
     btnFiltro, btnFiltroTxt, sim = null;
 const cargando = new Set();
 
@@ -47,6 +47,16 @@ export function reacomodar() {
 }
 
 /** Reencuadra sin mover nada: al cambiar el tamaño del lienzo. */
+/**
+ * Aviso de trabajo en curso. Expandir una rama grande pide cientos de nodos
+ * al API y el lienzo se queda quieto: sin esto parece colgado.
+ */
+export function cargando(activo, texto) {
+  if (!cargador) return;
+  if (texto) cargadorTxt.textContent = texto;
+  cargador.hidden = !activo;
+}
+
 export function reencuadrar() { ancla = null; pintar(); }   // re-ajusta al nuevo tamaño
 
 export function montar(cont) {
@@ -86,6 +96,24 @@ export function montar(cont) {
       </div>
       <div class="bw-canvas">
         <div id="lienzo"></div>
+        <div class="bloom-cargando" id="bloomCargando" hidden>
+          <svg viewBox="-60 -60 120 120" width="118" height="118">
+            <g class="bc-rama">
+              <line x1="0" y1="0" x2="0"   y2="-38"/>
+              <line x1="0" y1="0" x2="36"  y2="-12"/>
+              <line x1="0" y1="0" x2="22"  y2="31"/>
+              <line x1="0" y1="0" x2="-22" y2="31"/>
+              <line x1="0" y1="0" x2="-36" y2="-12"/>
+              <circle cx="0"   cy="-38" r="7"  style="--i:0"/>
+              <circle cx="36"  cy="-12" r="5.5" style="--i:1"/>
+              <circle cx="22"  cy="31"  r="6.5" style="--i:2"/>
+              <circle cx="-22" cy="31"  r="5"  style="--i:3"/>
+              <circle cx="-36" cy="-12" r="6"  style="--i:4"/>
+            </g>
+            <circle class="bc-centro" cx="0" cy="0" r="12"/>
+          </svg>
+          <span id="bloomCargandoTxt">Construyendo el grafo…</span>
+        </div>
         <div class="zoomer zoomer-bloom">
           <button class="zbtn" id="bZoomMas" aria-label="Acercar" title="Acercar">+</button>
           <button class="zbtn" id="bZoomMenos" aria-label="Alejar" title="Alejar">−</button>
@@ -120,6 +148,8 @@ export function montar(cont) {
   nada.querySelector('#nadaBuscar').onclick = () =>
     document.getElementById('btnBuscar')?.click();
   lienzo = cont.querySelector('#lienzo');
+  cargador = cont.querySelector('#bloomCargando');
+  cargadorTxt = cont.querySelector('#bloomCargandoTxt');
   chips = cont.querySelector('#chips');
   sub = cont.querySelector('#bwSub');
   migas = cont.querySelector('#bwRuta');
@@ -532,12 +562,13 @@ export async function expandirRama(id) {
   // Por NIVELES, no nodo a nodo: los hijos de un mismo nivel se piden a la
   // vez. Un distrito puede tener 20 corregimientos y 200 centros; en serie
   // eran cientos de peticiones encadenadas y parecia que no hacia nada.
+  cargando(true, `Desplegando ${raizRama.nombre}…`);
   let nivel = [raizRama], total = 0, cortado = false;
 
   while (nivel.length && !cortado) {
     const pendientes = nivel.filter(n => n.nivel < NIVEL_HOJA && !n.hijos.length);
     if (pendientes.length) {
-      sub.textContent = `desplegando ${pendientes.length} unidad(es)...`;
+      cargando(true, `Cargando ${pendientes.length} unidad(es)…`);
       const tandas = await Promise.all(
         pendientes.map(n => cargarHijos(estado.cargo, n.id).catch(() => [])));
       pendientes.forEach((n, i) => { if (tandas[i].length) agregarHijos(n.id, tandas[i]); });
@@ -559,6 +590,7 @@ export async function expandirRama(id) {
   while (p) { estado.expandidos.add(p); p = (nodo(p) || {}).padre; }
 
   ancla = null;            // el grafo crecio: se reencuadra
+  cargando(false);
   pintar();
   aviso(cortado ? `Rama muy grande: se paro en ${total} nodos`
                 : `${total} nodos desplegados`);

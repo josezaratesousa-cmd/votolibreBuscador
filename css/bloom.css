@@ -170,3 +170,45 @@
   background:none;border:none;padding:0;cursor:pointer;font:inherit;
   color:var(--yellow-d);border-bottom:1px solid var(--yellow-d);
 }
+
+/* ── aviso de trabajo en curso ───────────────────────────────────
+   Un bloom que se dibuja solo: el nodo central late, la rama gira y los
+   satélites entran uno a uno. Es el mismo objeto que está a punto de
+   aparecer, no un spinner genérico.
+   ─────────────────────────────────────────────────────────────── */
+.bloom-cargando{
+  position:absolute;inset:0;z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter:blur(1.5px);
+}
+.bloom-cargando[hidden]{display:none}
+.bloom-cargando span{
+  font-family:var(--font-b);font-size:11px;letter-spacing:.06em;color:var(--text3);
+}
+.bloom-cargando line{stroke:var(--border);stroke-width:1.6;stroke-linecap:round}
+.bloom-cargando circle{fill:var(--bg2);stroke:var(--yellow-d);stroke-width:2}
+
+.bc-rama{
+  transform-origin:0 0;
+  animation:bc-girar 5.5s linear infinite;
+}
+.bc-rama circle{
+  animation:bc-brotar 1.9s ease-in-out infinite;
+  animation-delay:calc(var(--i) * .19s);
+  transform-origin:center;
+}
+.bc-centro{
+  fill:var(--yellow);stroke:var(--yellow-d);stroke-width:2.5;
+  animation:bc-latir 1.9s ease-in-out infinite;
+  transform-origin:0 0;
+}
+@keyframes bc-girar{to{transform:rotate(360deg)}}
+@keyframes bc-latir{0%,100%{r:11;opacity:.9}50%{r:13.5;opacity:1}}
+@keyframes bc-brotar{
+  0%,100%{opacity:.28;transform:scale(.72)}
+  50%    {opacity:1;  transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bc-rama,.bc-rama circle,.bc-centro{animation:none}
+}
