@@ -126,9 +126,11 @@ export function montar() {
       return;
     }
     const mas = e.target.closest('[data-mas]');
-    if (mas) { consultar(ultima, null, filtroActual, +mas.dataset.mas); return; }
+    if (mas) { consultar(ultima, null, filtroActual, +mas.dataset.mas,
+                         agrupadoActual); return; }
     const fl = e.target.closest('[data-filtro]');
-    if (fl) { consultar(ultima, null, fl.dataset.filtro || null); return; }
+    if (fl) { consultar(ultima, null, fl.dataset.filtro || null, null,
+                        agrupadoActual); return; }
     const ej = e.target.closest('[data-ejemplo]');
     if (ej) {
       entrada.value = ej.dataset.ejemplo;
@@ -139,7 +141,7 @@ export function montar() {
       return;
     }
     const op = e.target.closest('[data-accion]');
-    if (op) { consultar(ultima, op.dataset.accion); return; }
+    if (op) { consultar(ultima, op.dataset.accion, null, null, ''); return; }
     const ir = e.target.closest('[data-ir]');
     if (ir) { cerrar(); navegar(ir.dataset.ir); return; }
   });
@@ -663,8 +665,18 @@ const eleccionActual = () => ELECCION[estado.cargo] || null;
 
 async function consultar(q, accion, filtro, limite, agrupar) {
   q = (q || '').trim();
+  // Una pregunta NUEVA empieza de cero: el criterio de agrupación y el
+  // acotado son ajustes sobre un resultado concreto, no preferencias del
+  // usuario. Se quedaban pegados, así que tras agrupar por distrito la
+  // siguiente consulta salía agrupada aunque no lo pidiera.
+  if (q !== ultima && agrupar === undefined) {
+    agrupadoActual = null;
+    filtroActual = null;
+  }
   ultima = q;
-  filtroActual = filtro || null;
+  // Un ajuste solo cambia si viene en esta llamada; si no, se conserva el
+  // que hubiera (así "+25" no pierde el umbral ni la agrupación activos).
+  if (filtro !== undefined) filtroActual = filtro || null;
   if (agrupar !== undefined) agrupadoActual = agrupar || null;
   refrescarLimpiar();
   if (q.length < 2) { reposo(); return; }
