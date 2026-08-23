@@ -819,6 +819,27 @@ export function pintar() {
   // Los conocidos vuelven a su sitio y entran fijados: no se mueven.
   // Los nuevos nacen junto a su padre y son los únicos que se simulan.
   let nuevos = 0;
+  // ── la ascendencia se coloca a mano ─────────────────────────────
+  // Dejada a las fuerzas, la cadena salia despedida lejos del nodo que
+  // sostiene: enlaces larguisimos cruzando el lienzo y el contenido
+  // arrinconado. Se fija como una linea horizontal a la izquierda, de la
+  // raiz al ultimo eslabon, y lo demas se reparte a su derecha.
+  const columna = nodes
+    .filter(d => d.tipo === 'C' || String(d.id).startsWith('__c:') ||
+                 (cadenaVista && cadenaVista.has(d.id)))
+    .sort((a, b) => a.depth - b.depth);
+  const SEP = 118;
+  const fijados = new Set();
+  if (columna.length > 1) {
+    const yc = H / 2;
+    const x0 = Math.max(70, W / 2 - (columna.length - 1) * SEP);
+    columna.forEach((d, i) => {
+      d.x = d.fx = x0 + i * SEP;
+      d.y = d.fy = yc;
+      fijados.add(d.id);
+    });
+  }
+
   const nuevosIds = new Set();
   const cuenta = {}, total = {};
   nodes.forEach(d => { if (d.tipo === 'H') total[d.depth] = (total[d.depth] || 0) + 1; });
@@ -826,6 +847,7 @@ export function pintar() {
     const g = pos.get(d.id);
     if (g) { d.x = d.fx = g.x; d.y = d.fy = g.y; return; }
     nuevos++; nuevosIds.add(d.id);
+    if (fijados.has(d.id)) return;          // ya colocado en la columna
     if (d.tipo === 'C') { d.x = d.fx = W / 2; d.y = d.fy = H / 2; return; }
     const padre = porId[padreDe[d.id]];
     if (padre) {
@@ -851,19 +873,28 @@ export function pintar() {
       // con pocos nodos el radio crece (cada uno se escala contra sus
       // hermanos, y si solo hay uno se lleva el maximo) y los circulos
       // acababan montados sobre el nodo central.
-      .distance(d => Math.max(
-          52,
-          dist / Math.max(1, d.target.depth),
-          (d.source.r || 0) + (d.target.r || 0) + 52
-        ) + (d.renido ? 14 : 0))
+      .distance(d => d.asc
+        ? SEP                                  // tramo de ruta: paso fijo
+        : Math.max(
+            52,
+            dist / Math.max(1, d.target.depth),
+            (d.source.r || 0) + (d.target.r || 0) + 52
+          ) + (d.renido ? 14 : 0))
       .strength(.55))
     .force('charge', d3.forceManyBody().strength(d => d.tipo === 'C' ? -140 : -70))
     .force('center', primera ? d3.forceCenter(W / 2, H / 2) : null)
-    .force('radial', primera ? d3.forceRadial(d => anillo * d.depth, W / 2, H / 2).strength(.2) : null)
+    // con una columna fija, el anillo se centra en su ultimo eslabon: si no,
+    // los hijos tiran hacia el centro del lienzo y cruzan la cadena
+    .force('radial', primera
+      ? d3.forceRadial(d => anillo * Math.max(1, d.depth - (columna.length - 1)),
+          columna.length > 1 ? columna[columna.length - 1].x : W / 2,
+          columna.length > 1 ? columna[columna.length - 1].y : H / 2).strength(.2)
+      : null)
     // forceCollide mueve x/y a mano y se salta fx/fy: si actúa sobre los
     // nodos ya colocados los desplaza. Radio 0 para ellos = no los toca.
-    .force('collision', d3.forceCollide(d => pos.has(d.id) && !nuevosIds.has(d.id)
-      ? 0 : d.r + (d.depth <= 1 ? 30 : 22)).strength(.95))
+    .force('collision', d3.forceCollide(d =>
+      (pos.has(d.id) && !nuevosIds.has(d.id)) || fijados.has(d.id)
+        ? 0 : d.r + (d.depth <= 1 ? 30 : 22)).strength(.95))
     .alphaDecay(.02).velocityDecay(.4);
 
   const ramaDe = d => estado.expandidos.has(d.source.id) ? colorRama(d.source.id) : null;
