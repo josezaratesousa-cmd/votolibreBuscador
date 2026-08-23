@@ -895,14 +895,28 @@ export function pintar() {
   // Mesa = documento: una mesa ES un acta, y con la misma forma que todo lo
   // demás no había manera de distinguir un lugar de un papel.
   const esActa = d => d.tipo === 'H' && d.nd.nivel >= NIVEL_HOJA;
+
+  // Lo que se está mirando es el ÚLTIMO nivel de cada rama: el resto es
+  // territorio de paso. Los nodos que no tienen descendencia dibujada van a
+  // plena intensidad y los demás se aclaran, así el ojo cae donde están los
+  // datos y no en la jerarquía que los sostiene.
+  const conHijos = new Set(links.map(l => (l.source.id || l.source)));
+  const esHoja = d => d.tipo === 'H' && !conHijos.has(d.id);
+  const opacidad = d => {
+    const base = pintura(d.nd).op;
+    return d.tipo === 'C' ? 1 : esHoja(d) ? Math.min(1, base * 1.25) : base * .38;
+  };
   const borde = d => d.tipo === 'C' ? oro
     : estado.expandidos.has(d.id) ? colorRama(d.id) : 'rgba(255,255,255,.22)';
+  // el nombre del territorio de paso también se atenúa: si compite con el de
+  // la hoja, el grafo vuelve a leerse como una lista de provincias
+  const opTexto = d => esHoja(d) || d.tipo === 'C' ? 1 : .55;
   const grosor = d => d.tipo === 'C' ? 2.4 : estado.expandidos.has(d.id) ? 3 : 1;
 
   node.filter(d => !esActa(d)).append('circle')
     .attr('r', d => d.r)
     .attr('fill', d => pintura(d.nd).bg)
-    .attr('fill-opacity', d => d.tipo === 'C' ? 1 : pintura(d.nd).op)
+    .attr('fill-opacity', opacidad)
     // el nodo desplegado lleva borde marcado: se ve de dónde cuelga cada rama
     .attr('stroke', borde)
     .attr('stroke-width', grosor)
@@ -930,7 +944,7 @@ export function pintar() {
            + `H${x} Z`;
     })
     .attr('fill', d => pintura(d.nd).bg)
-    .attr('fill-opacity', d => pintura(d.nd).op)
+    .attr('fill-opacity', opacidad)
     .attr('stroke', borde)
     .attr('stroke-width', grosor)
     .attr('filter', 'url(#sombra-acta)');
@@ -954,7 +968,9 @@ export function pintar() {
     .attr('text-anchor', 'middle').attr('dy', '.35em')
     .attr('font-size', d => d.r > 13 ? 6.5 : 5)
     .attr('font-family', 'DM Mono,monospace')
-    .attr('fill', 'rgba(17,17,17,.88)').attr('pointer-events', 'none');
+    .attr('fill', 'rgba(17,17,17,.88)')
+    .attr('fill-opacity', d => esHoja(d) ? 1 : .6)
+    .attr('pointer-events', 'none');
 
   // nombre bajo cada nodo; en los niveles profundos solo si hay sitio
   node.filter(d => d.tipo === 'H' && (d.depth <= 2 || d.r >= 7)).append('text')
@@ -966,8 +982,9 @@ export function pintar() {
     .attr('y', d => d.r + 10)
     .attr('font-size', d => d.depth <= 1 ? 8.5 : 7.5)
     .attr('font-family', 'Barlow,system-ui,sans-serif')
-    .attr('font-weight', 600)
+    .attr('font-weight', d => esHoja(d) ? 600 : 500)
     .attr('fill', tinta)
+    .attr('fill-opacity', opTexto)
     .attr('paint-order', 'stroke')
     .attr('stroke', halo).attr('stroke-width', 3).attr('stroke-linejoin', 'round')
     .attr('pointer-events', 'none');
