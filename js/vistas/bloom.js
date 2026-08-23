@@ -42,6 +42,9 @@ const abiertoManual = new Set();
    columna de ascendencia, para que la línea termine en ella y sus hijos
    salgan a su derecha en vez de rodearla. */
 let anclaVista = null;
+/* El filtro se acaba de fijar para la vista que se está pintando: el
+   reinicio por cambio de raíz no debe llevárselo por delante. */
+let filtroFresco = false;
 const R_ACTA = 13;        // las actas no escalan: son documentos, no magnitudes
 
 /* ── memoria del lienzo ─────────────────────────────────────────
@@ -82,6 +85,7 @@ export function mostrarCargador(activo, texto) {
  * única unidad que se había mirado antes.
  */
 export function verTodo() {
+  filtroFresco = false;
   caminoUnico = null;
   cadenaVista = null;
   anclaVista = null;
@@ -684,8 +688,14 @@ export async function verEnContexto(id, hastaLaHoja = false) {
     G.construir();
     navegar(G.RAIZ);
     G.abrirCadena();
+    // pintar() reinicia el filtro cuando cambia la raíz del lienzo, y esa
+    // limpieza llegaba DESPUÉS de haberlo puesto: la primera vez se borraba
+    // y solo funcionaba al repetir, cuando la raíz ya coincidía. Se fuerza
+    // ese primer pintado ahora, antes de fijar nada.
+    pintar();
   } else {
     navegar(c[0].id);             // navegar limpia expandidos: se reponen luego
+    pintar();                     // mismo motivo: asentar la raíz del lienzo
   }
 
   // Cada eslabón se despliega para que aparezca el siguiente. Los niveles
@@ -731,6 +741,7 @@ export async function verEnContexto(id, hastaLaHoja = false) {
     nd.hijos.forEach(h => { permitidos.add(h); if (hastaLaHoja) bajar(h); });
   })(id);
   caminoUnico = permitidos;
+  filtroFresco = true;
   anclaVista = id;
   cadenaVista = new Set(c.map(n => n.id));
   if (enSeleccion) c.forEach(n => cadenaVista.add('__c:' + n.id));
@@ -739,6 +750,7 @@ export async function verEnContexto(id, hastaLaHoja = false) {
   ancla = null;
   marcar(id);                     // resaltada, sin abrir su ficha
   pintar();
+  filtroFresco = false;
 }
 
 /** Repliega la rama entera, no solo su primer nivel. */
@@ -775,10 +787,14 @@ export function pintar() {
   const clave = `${estado.cargo}|${raiz.id}`;
   if (clave !== claveLienzo) {
     pos.clear(); escala = 1; ancla = null; claveLienzo = clave;
-    caminoUnico = null;          // otra vista, se vuelve al grafo completo
-    cadenaVista = null;
-    anclaVista = null;
-    abiertoManual.clear();
+    // Solo se descarta un filtro heredado de OTRA vista: si lo acaba de
+    // poner verEnContexto para esta, se respeta.
+    if (!filtroFresco) {
+      caminoUnico = null;
+      cadenaVista = null;
+      anclaVista = null;
+      abiertoManual.clear();
+    }
   }
 
   // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
