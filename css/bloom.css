@@ -148,9 +148,19 @@
 }
 
 /* la ruta del bloom tampoco debe partirse en varias lineas */
-.mg-ruta .actual,.mg-ruta button{
-  max-width:min(46ch,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+/* La consulta ocupa todo el hueco que quede: estaba topada a 46 caracteres
+   aunque la barra midiera 900px y sobrara la mitad. Los eslabones previos sí
+   se recortan, porque son contexto y no el dato principal. */
+.mg-ruta{flex:1 1 auto;min-width:0}
+.mg-ruta .actual{
+  flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+.mg-ruta button{
+  flex:0 1 auto;min-width:0;max-width:22ch;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.mg-conteo{flex:none}
 
 /* Vista nacional: bajo el mapa quedaba una franja en blanco sin explicar
    que hacer. */
