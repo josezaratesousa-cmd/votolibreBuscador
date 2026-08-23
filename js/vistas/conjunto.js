@@ -115,6 +115,7 @@ function abrirMenu(ev, id) {
   m.innerHTML = `
     ${hoja
       ? `<button data-acc="con"><i>⊖</i>Grafo resumido<em>con sus vecinas</em></button>
+         <button data-acc="exp"><i>⊕</i>Grafo extendido<em>todo el corregimiento</em></button>
          <div class="cj-sep"></div>`
       : `
       <button data-acc="con"><i>⊖</i>Grafo resumido</button>
@@ -147,18 +148,29 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
 async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
+  // la fila se marca antes de empezar: con mesas la carga es de varios niveles
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
 
   // Una mesa como raíz daría un grafo de un solo nodo. Se entra a su centro
   // y se la deja marcada: lo que importa es compararla con sus vecinas.
   const u = C.lista().find(x => x.geo_id === id);
   if (u && u.nivel >= 5 && u.padre_id) {
-    navegar(u.padre_id);
-    seleccionar(id);
-    B.mostrarCargador(false);
-    B.reencuadrar();
-    lienzoArriba();
-    if (fila) fila.classList.remove('cargando');
+    // Debajo de una mesa no hay nada, pero sí hay más contexto ARRIBA:
+    //   resumido  → su centro, o sea sus mesas vecinas
+    //   extendido → todo el corregimiento, con sus centros y sus mesas
+    const centro = u.padre_id;                    // "8-7-19.743"
+    const corregimiento = centro.split('.')[0];   // "8-7-19"
+    const raiz = extendido ? corregimiento : centro;
+    navegar(raiz);
+    try {
+      if (extendido) await B.expandirRama(raiz);
+      seleccionar(id);
+    } finally {
+      B.mostrarCargador(false);
+      B.reencuadrar();
+      lienzoArriba();
+      if (fila) fila.classList.remove('cargando');
+    }
     return;
   }
   navegar(id);
