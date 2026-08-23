@@ -351,7 +351,11 @@ function encajar(svg, g, cont) {
       // ilegibles. Un grafo de 167 nodos no cabe entero y no pasa nada --
       // el contenedor tiene scroll. Encogerlo hasta que quepa lo dejaba
       // inservible, que es peor que tener que desplazarse.
-      escalaBase = Math.min(Math.max(cabe, .5), 2.5);
+      // Techo de 1.35: con pocos nodos el ajuste llegaba a 2.5 y una cadena
+      // de 118px se veia con 300 de hueco -- el grafo parecia disperso por
+      // estar ampliado, no por estar mal colocado. Quien quiera acercarse
+      // tiene el botón +.
+      escalaBase = Math.min(Math.max(cabe, .5), 1.35);
     }
     const k = escalaBase * escala;
 
@@ -931,7 +935,9 @@ export function pintar() {
   const fin = columna.length > 1 ? columna[columna.length - 1] : null;
   if (columna.length > 1) {
     const yc = H / 2;
-    const x0 = Math.max(70, W / 2 - (columna.length - 1) * SEP);
+    // centrada: el ancho total de la cadena repartido a ambos lados
+    const ancho = (columna.length - 1) * SEP;
+    const x0 = Math.max(70, (W - ancho) / 2 - ancho * .25);
     columna.forEach((d, i) => {
       d.x = d.fx = x0 + i * SEP;
       d.y = d.fy = yc;
