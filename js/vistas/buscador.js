@@ -19,7 +19,7 @@ import * as G from '../nucleo/grafo_conjunto.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
 let velo, caja, entrada, cuerpo, botonIr, ultima = '', abierta = false;
-let ultimos = [];
+let ultimos = [], ultimaRespuesta = null;
 
 export function montar() {
   velo = document.createElement('div');
@@ -70,12 +70,19 @@ export function montar() {
       const u = ultimos.find(x => x.geo_id === add.dataset.add);
       if (u) {
         C.agregar(u, ultima);
-        add.classList.add('ya'); add.textContent = '✓';
+        // se repinta para que el botón pase a modo quitar (✓ / ✕)
+        if (ultimaRespuesta) pintar(ultimaRespuesta);
         // Se lleva la vista a la selección aunque `agregar` no sume nada: si
         // la unidad ya estaba, el usuario igual espera verla, y antes el
         // mapa y los KPIs se quedaban en la vista nacional.
         mostrarConjunto();
       }
+      return;
+    }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      C.quitar(del.dataset.del);
+      pintar(ultimaRespuesta);      // el botón vuelve a ser un +
       return;
     }
     if (e.target.closest('[data-todas]')) {
@@ -84,9 +91,11 @@ export function montar() {
       mostrarConjunto();
       return;
     }
-    if (e.target.closest('[data-elegir]')) {
-      const barra = e.target.closest('.bs-acciones');
-      if (barra) barra.remove();
+    if (e.target.closest('[data-reemplazar]')) {
+      C.vaciar();
+      C.agregar(ultimos, ultima);
+      cerrar();
+      mostrarConjunto();
       return;
     }
     const olv = e.target.closest('[data-olvidar]');
@@ -259,10 +268,11 @@ function filaUnidad(r, metrica) {
         ? ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%` : ''}</div>
     </div>
     <div class="der">${val}</div>
-    <button class="bs-mas ${C.tiene(r.geo_id) ? 'ya' : ''}"
-            data-add="${esc(r.geo_id)}"
-            title="${C.tiene(r.geo_id) ? 'Ya está en la selección' : 'Añadir a la selección'}"
-      >${C.tiene(r.geo_id) ? '✓' : '+'}</button>
+    ${C.tiene(r.geo_id)
+      ? `<button class="bs-mas ya" data-del="${esc(r.geo_id)}"
+                 title="Quitar de la selección"><span class="v">✓</span><span class="x">✕</span></button>`
+      : `<button class="bs-mas" data-add="${esc(r.geo_id)}"
+                 title="Añadir a la selección">+</button>`}
   </div>`;
 }
 
@@ -307,26 +317,24 @@ function pintar(d) {
 
   const n = (d.resultados || []).length;
   ultimos = d.resultados || [];
+  ultimaRespuesta = d;
   // "Todas o elijo": con pocos resultados no se pregunta nada -- preguntar
   // por tres cosas es más fricción que utilidad. Con muchos, no se ofrece
   // añadirlas todas: eso no es una selección, es una búsqueda mal acotada.
   // Con pocos resultados no hay nada que preguntar, pero añadirlos de golpe
   // sigue siendo útil: antes desaparecía el botón y había que ir uno a uno.
-  const acciones = n > C.GRANDE
+  const hay = C.cuantos();
+  const acciones = !n ? '' : n > C.GRANDE
     ? `<div class="bs-acciones larga">
          <span>${n} resultados: demasiados para una selección. Acota la búsqueda
                o añade los que te interesen con el +.</span></div>`
-    : n > C.CHICO
-      ? `<div class="bs-acciones">
-           <span>Son ${n}. ¿Qué prefieres?</span>
-           <button class="bs-todas" data-todas>Añadir todas</button>
-           <button class="bs-elegir" data-elegir>Elegir con el +</button>
-         </div>`
-      : n > 1
-        ? `<div class="bs-acciones">
-             <button class="bs-todas" data-todas>Añadir ${n} a la selección</button>
-           </div>`
-        : '';
+    : `<div class="bs-acciones">
+         <button class="bs-todas" data-todas>Agregar todos</button>
+         ${hay ? `<button class="bs-elegir" data-reemplazar
+                    title="Vacía la selección actual y deja solo estos">
+                    Reemplazar todos</button>` : ''}
+         ${hay ? `<span class="bs-nota">Ya hay ${hay} en la selección</span>` : ''}
+       </div>`;
 
   cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
     `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${

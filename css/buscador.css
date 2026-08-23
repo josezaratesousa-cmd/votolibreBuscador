@@ -102,6 +102,15 @@
 }
 .bs-mas:hover{border-color:var(--yellow);color:var(--text)}
 .bs-mas.ya{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+/* ya seleccionado: check en reposo, aspa al pasar el ratón -- el mismo
+   boton anade y quita, sin ocupar dos sitios */
+.bs-mas.ya .x{display:none}
+.bs-mas.ya:hover{background:var(--bad);border-color:var(--bad);color:#fff}
+.bs-mas.ya:hover .v{display:none}
+.bs-mas.ya:hover .x{display:inline}
+.bs-acciones .bs-nota{
+  font-family:var(--font-b);font-size:10px;color:var(--text3);margin-left:auto;
+}
 
 /* "todas o elijo" */
 .bs-acciones{
