@@ -415,9 +415,12 @@ function medidor(score) {
 }
 
 function filaUnidad(r, metrica) {
+  // -1 en participacion significa "no aplica" (sin padron), no cero
+  const esPct = metrica && (metrica.startsWith('pct') || metrica === 'participacion'
+                            || metrica === 'margen');
+  const indef = metrica === 'participacion' && r[metrica] < 0;
   const val = metrica && r[metrica] !== undefined
-    ? `<div class="a">${typeof r[metrica] === 'number' && metrica.startsWith('pct') || metrica === 'participacion' || metrica === 'margen'
-        ? f1(r[metrica]) + '%' : fmt(r[metrica])}</div>
+    ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
        <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
     : `<div class="a">${fmt(r.votantes)}</div><div class="b">votantes</div>`;
   return `<div class="bs-fila" data-ir="${esc(r.geo_id)}">

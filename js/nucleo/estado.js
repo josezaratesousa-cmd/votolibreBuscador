@@ -113,7 +113,10 @@ export const margen  = n => {
   const o = [...n.vec].sort((a, b) => b - a);
   return 100 * (o[0] - (o[1] || 0)) / v;
 };
-export const participacion = n => n.el ? 100 * n.em / n.el : 0;
+// null = no aplica. Sin padrón (cárceles, hospitales) la participación no
+// es 0%, es indefinida: darla como 0 las ponía al frente de cualquier
+// ranking de baja participación sin haber votado poco.
+export const participacion = n => n.el ? 100 * n.em / n.el : null;
 export const renido = n => margen(n) < UMBRAL_RENIDO;
 
 /** Cadena de ancestros, de la raíz al nodo actual. */

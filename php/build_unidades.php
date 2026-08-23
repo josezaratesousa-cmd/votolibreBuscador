@@ -120,7 +120,7 @@ foreach ($arbol['nodos'] as $n) {
         'nombre'  => $nombre,
         'padron'  => $el, 'votantes' => $em, 'validos' => array_sum($vec),
         'blancos' => $bl, 'nulos' => $nl,
-        'participacion' => $el ? round(100 * $em / $el, 2) : 0.0,
+        'participacion' => $el ? round(100 * $em / $el, 2) : -1.0,   // -1 = no aplica
         // Ordenar por nulos ABSOLUTOS confunde tamaño con problema: un centro
         // de 20.000 votantes con 500 nulos pierde menos, proporcionalmente,
         // que uno de 400 con 30. La métrica útil es relativa.
@@ -200,7 +200,7 @@ foreach (leer_csv(DIR_CSV . '/mesas.csv') as $m) {
         'tipo'   => tipoLocal($nombreCentro[$m['centro_id']] ?? ''),
         'padron' => $el, 'votantes' => $em, 'validos' => array_sum($v),
         'blancos' => $bl, 'nulos' => $nl,
-        'participacion' => $el ? round(100 * $em / $el, 2) : 0.0,
+        'participacion' => $el ? round(100 * $em / $el, 2) : -1.0,   // -1 = no aplica
         'pct_perdido'   => $em ? round(100 * ($bl + $nl) / $em, 2) : 0.0,
         'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
         'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
@@ -221,7 +221,7 @@ foreach ($centros as $cid => $a) {
         'tipo'   => tipoLocal($nombreCentro[$cid] ?? ''),
         'padron' => $a['el'], 'votantes' => $a['em'], 'validos' => $a['val'],
         'blancos' => $a['bl'], 'nulos' => $a['nl'],
-        'participacion' => $a['el'] ? round(100 * $a['em'] / $a['el'], 2) : 0.0,
+        'participacion' => $a['el'] ? round(100 * $a['em'] / $a['el'], 2) : -1.0,
         'pct_perdido'   => $a['em'] ? round(100 * ($a['bl'] + $a['nl']) / $a['em'], 2) : 0.0,
         'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
         'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),

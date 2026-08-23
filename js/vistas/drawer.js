@@ -43,8 +43,10 @@ export function pintar() {
       <div class="dwc rojo"><span class="k">Votos nulos</span><span class="v">${fmt(n.nl)}</span></div>
       <div class="dwc"><span class="k">Votos en blanco</span><span class="v">${fmt(n.bl)}</span></div>
     </div>
-    <div class="dw-part">Participación ${f1(p)}% sobre un padrón de ${fmt(n.el)}
-      <div class="pb"><i style="width:${Math.min(p, 100)}%"></i></div></div>
+    <div class="dw-part">${p === null
+      ? 'Sin padrón registrado: la participación no puede calcularse'
+      : `Participación ${f1(p)}% sobre un padrón de ${fmt(n.el)}`}
+      ${p === null ? '' : `<div class="pb"><i style="width:${Math.min(p, 100)}%"></i></div>`}</div>
     <h3 class="dw-sec">Resultados</h3>
     ${orden.map(i => {
       const g = estado.grupos[i], col = color(g.color);
