@@ -733,7 +733,10 @@ export function pintar() {
   // Un tramo es "de ascendencia" cuando une dos eslabones de la cadena que
   // sube hasta la unidad elegida. Se pinta distinto para que no se confunda
   // con las ramas de descendencia, que es lo que hay a partir de ella.
-  const esAscendencia = h => !!(cadenaVista && cadenaVista.has(h.id));
+  // Ascendencia: los eslabones de una vista en contexto y los del grafo de
+  // una selección, que son lo mismo -- ruta, no contenido.
+  const esAscendencia = h =>
+    !!(cadenaVista && cadenaVista.has(h.id)) || String(h.id).startsWith('__c:');
   (function recorrer(lista, padreId, depth) {
     lista.filter(permitido).forEach(h => {
       nodes.push({ id: h.id, tipo: 'H', nd: h, depth });

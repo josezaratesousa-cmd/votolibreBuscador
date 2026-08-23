@@ -17,6 +17,40 @@ import * as C from './conjunto.js';
 
 export const RAIZ = '__busqueda';
 const PREFIJO_GRUPO = '__prov:';
+const PREFIJO_CADENA = '__c:';   // eslabón de ascendencia, no una unidad elegida
+
+/**
+ * Ids de los ascendientes de una unidad, de la provincia hacia abajo.
+ * Se deducen del propio id: "8-7-19.743#4037" cuelga de "8-7-19.743", que
+ * cuelga de "8-7-19", de "8-7" y de "8".
+ */
+function cadenaDe(id) {
+  const terr = String(id).split('#')[0];
+  const [corr, centro] = terr.split('.');
+  const partes = corr.split('-');
+  const out = [];
+  for (let i = 1; i <= partes.length; i++) out.push(partes.slice(0, i).join('-'));
+  if (centro) out.push(terr);
+  return out.filter(x => x !== String(id));
+}
+
+/** Nodo de paso: agrega lo que cuelga de él DENTRO de la selección. */
+function eslabon(gid, nombre, nivel) {
+  const id = PREFIJO_CADENA + gid;
+  if (!estado.nodos[id]) {
+    const real = estado.nodos[gid];
+    estado.nodos[id] = {
+      id, padre: null, nivel,
+      nombre: (real && real.nombre) || nombre || gid,
+      el: 0, em: 0, bl: 0, nl: 0, cen: 0,
+      vec: new Array((estado.grupos || []).length).fill(0),
+      metricas: null, hijos: [], esCadena: true, geo: gid,
+    };
+  }
+  return estado.nodos[id];
+}
+
+export const esEslabon = id => String(id).startsWith(PREFIJO_CADENA);
 
 /* Padres originales de los nodos REALES que se cuelgan del conjunto.
    Un distrito del árbol ya existe en estado.nodos con sus corregimientos;
@@ -53,7 +87,8 @@ function sintetico(u) {
 /** Limpia los nodos sintéticos de una construcción anterior. */
 export function limpiar() {
   Object.keys(estado.nodos).forEach(id => {
-    if (id === RAIZ || id.startsWith(PREFIJO_GRUPO)) delete estado.nodos[id];
+    if (id === RAIZ || id.startsWith(PREFIJO_GRUPO) || esEslabon(id))
+      delete estado.nodos[id];
   });
   padresPrevios.forEach((padre, id) => {
     const n = estado.nodos[id];
@@ -77,23 +112,16 @@ export function construir() {
     nombre: C.consulta() || 'Selección',
     el: 0, em: 0, bl: 0, nl: 0, cen: 0,
     vec: new Array((estado.grupos || []).length).fill(0),
-    metricas: { validos: 0, gan: 0, pct: 0, margen: 0 },
-    hijos: [], esBusqueda: true,
+    metricas: null, hijos: [], esBusqueda: true,
   };
-  const conVec = us.some(u => u.vec);
-  if (conVec) raiz.metricas = null;
-  // Reparto incompleto: alguna unidad aun no tiene su vector (los centros
-  // llegan del API). Sumar solo las que lo tienen daria una distribucion
-  // que no cuadra con los KPIs.
   raiz.repartoParcial = us.some(u => !u.vec && !estado.nodos[u.geo_id]);
   estado.nodos[RAIZ] = raiz;
 
-  const agrupar = us.length >= AGRUPAR_DESDE;
-  const grupos = {};
-
+  // Cada unidad se cuelga de SU cadena real de ascendientes. Antes se
+  // agrupaban por provincia y ahí se cortaba: con 12 distritos elegidos el
+  // grafo dibujaba 5 provincias y las unidades seleccionadas no aparecían
+  // por ningún lado -- se mostraba algo distinto de lo que se había elegido.
   us.forEach(u => {
-    // Si la unidad ya está en el árbol se reutiliza TAL CUAL: tiene sus
-    // hijos y su vector reales. Solo se le cambia el padre.
     let n = estado.nodos[u.geo_id];
     if (n) {
       if (!padresPrevios.has(n.id)) padresPrevios.set(n.id, n.padre);
@@ -101,59 +129,61 @@ export function construir() {
       n = sintetico(u);
       estado.nodos[n.id] = n;
     }
-    raiz.el += n.el; raiz.em += n.em; raiz.bl += n.bl; raiz.nl += n.nl;
-    raiz.cen += n.cen || 0;          // faltaba: el panel mostraba "0 centros"
-    n.vec.forEach((v, k) => raiz.vec[k] += v);
 
-    if (!agrupar) { n.padre = RAIZ; raiz.hijos.push(n.id); return; }
+    const ctx = (u.contexto || '').split(',').map(x => x.trim()).filter(Boolean);
+    const cadena = cadenaDe(u.geo_id);
+    let padre = raiz;
 
-    const prov = String(u.geo_id).split('-')[0];
-    const gid  = PREFIJO_GRUPO + prov;
-    if (!estado.nodos[gid]) {
-      const real = estado.nodos[prov];
-      estado.nodos[gid] = {
-        id: gid, padre: RAIZ, nivel: 1,
-        nombre: real ? real.nombre : 'Provincia ' + prov,
-        el: 0, em: 0, bl: 0, nl: 0, cen: 0,
-        vec: new Array((estado.grupos || []).length).fill(0),
-        metricas: conVec ? null : { validos: 0, gan: 0, pct: 0, margen: 0 },
-        hijos: [], esGrupo: true,
-      };
-      raiz.hijos.push(gid);
-      grupos[gid] = [];
-    }
-    const g = estado.nodos[gid];
-    n.padre = gid; g.hijos.push(n.id);
-    g.el += n.el; g.em += n.em; g.bl += n.bl; g.nl += n.nl;
-    g.cen += n.cen || 0;
-    n.vec.forEach((v, k) => g.vec[k] += v);
-    grupos[gid].push(n);
+    cadena.forEach((gid, i) => {
+      // contexto viene del más cercano al más lejano; la cadena al revés
+      const nombre = ctx[cadena.length - 1 - i];
+      const e = eslabon(gid, nombre, i + 1);
+      if (!padre.hijos.includes(e.id)) { e.padre = padre.id; padre.hijos.push(e.id); }
+      padre = e;
+    });
+
+    n.padre = padre.id;
+    if (!padre.hijos.includes(n.id)) padre.hijos.push(n.id);
   });
 
-  // Las métricas del grupo salen de sus miembros: el ganador es el que más
-  // unidades gana dentro del grupo, y el porcentaje su promedio ponderado.
-  Object.entries(grupos).forEach(([gid, miembros]) => {
-    const g = estado.nodos[gid];
-    estado.expandidos.add(gid);        // los grupos nacen desplegados
-    if (!g.metricas) return;           // con vec real no hace falta aproximar
+  // Los eslabones agregan lo que cuelga de ellos DENTRO de la selección: sus
+  // cifras son las de la parte elegida, no las de la unidad completa.
+  (function sumar(nd) {
+    if (!nd.esCadena && nd.id !== RAIZ) return nd;
+    nd.el = nd.em = nd.bl = nd.nl = nd.cen = 0;
+    nd.vec = new Array((estado.grupos || []).length).fill(0);
+    nd.hijos.forEach(h => {
+      const c = sumar(estado.nodos[h]);
+      if (!c) return;
+      nd.el += c.el; nd.em += c.em; nd.bl += c.bl; nd.nl += c.nl;
+      nd.cen += c.cen || 0;
+      (c.vec || []).forEach((v, k) => nd.vec[k] += v);
+    });
+    return nd;
+  })(raiz);
 
-    // Si los miembros son nodos REALES del árbol no tienen `metricas`: sus
-    // cifras salen del vector. Antes se contaba sobre un objeto vacío y
-    // reventaba al leer el primer elemento de una lista sin elementos.
-    if (g.vec.some(v => v > 0)) { g.metricas = null; return; }
-    const cuenta = {};
-    miembros.forEach(m => { if (m.metricas) cuenta[m.metricas.gan] = (cuenta[m.metricas.gan] || 0) + 1; });
-    const entradas = Object.entries(cuenta);
-    if (!entradas.length) return;      // nada que aproximar
-    const gan = +entradas.sort((a, b) => b[1] - a[1])[0][0];
-    const suyos = miembros.filter(m => m.metricas && m.metricas.gan === gan);
-    const votos = suyos.reduce((s, m) => s + m.metricas.validos, 0) || 1;
-    g.metricas.gan = gan;
-    g.metricas.pct = suyos.reduce((s, m) => s + m.metricas.pct * m.metricas.validos, 0) / votos;
-    g.metricas.margen = suyos.reduce((s, m) => s + m.metricas.margen * m.metricas.validos, 0) / votos;
+  // Tramos de paso: un eslabón con un solo hijo que es otro eslabón no
+  // aporta nada y alarga el grafo. Se funde con el siguiente conservando la
+  // ruta en el nombre.
+  Object.values(estado.nodos).forEach(nd => {
+    if (!nd || !nd.esCadena || nd.hijos.length !== 1) return;
+    const hijo = estado.nodos[nd.hijos[0]];
+    if (!hijo || !hijo.esCadena) return;
+    const abuelo = estado.nodos[nd.padre];
+    if (!abuelo) return;
+    hijo.nombre = `${nd.nombre} › ${hijo.nombre}`;
+    hijo.padre = abuelo.id;
+    abuelo.hijos = abuelo.hijos.map(x => x === nd.id ? hijo.id : x);
+    delete estado.nodos[nd.id];
+  });
+
+  // toda la cadena nace desplegada: es la ruta, no algo que haya que abrir
+  Object.values(estado.nodos).forEach(nd => {
+    if (nd && nd.esCadena) estado.expandidos.add(nd.id);
   });
 
   return RAIZ;
 }
 
-export const esGrafoConjunto = id => id === RAIZ || String(id).startsWith(PREFIJO_GRUPO);
+export const esGrafoConjunto = id =>
+  id === RAIZ || String(id).startsWith(PREFIJO_GRUPO) || esEslabon(id);
