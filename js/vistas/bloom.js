@@ -781,6 +781,14 @@ export function pintar() {
   const asc   = css.getPropertyValue('--asc').trim() || '#8894a1';
 
   const svg = d3.select(lienzo).append('svg').attr('width', W).attr('height', H);
+  const defs = svg.append('defs');
+  // sombra proyectada: le da al acta el aire de papel sobre la mesa
+  const so = defs.append('filter').attr('id', 'sombra-acta')
+    .attr('x', '-40%').attr('y', '-40%').attr('width', '190%').attr('height', '190%');
+  so.append('feDropShadow')
+    .attr('dx', 0).attr('dy', 1.6).attr('stdDeviation', 1.8)
+    .attr('flood-color', 'rgba(0,0,0,.34)');
+
   const gf = svg.append('defs').append('filter').attr('id', 'glow-pa');
   gf.append('feGaussianBlur').attr('stdDeviation', 5).attr('result', 'b');
   const fm = gf.append('feMerge');
@@ -874,15 +882,57 @@ export function pintar() {
         btnReacomodar.hidden = false;
       }));
 
-  node.append('circle')
+  // ── forma del nodo ──────────────────────────────────────────────
+  // Territorio (provincia, distrito, corregimiento, centro) = círculo.
+  // Mesa = documento: una mesa ES un acta, y con la misma forma que todo lo
+  // demás no había manera de distinguir un lugar de un papel.
+  const esActa = d => d.tipo === 'H' && d.nd.nivel >= NIVEL_HOJA;
+  const borde = d => d.tipo === 'C' ? oro
+    : estado.expandidos.has(d.id) ? colorRama(d.id) : 'rgba(255,255,255,.22)';
+  const grosor = d => d.tipo === 'C' ? 2.4 : estado.expandidos.has(d.id) ? 3 : 1;
+
+  node.filter(d => !esActa(d)).append('circle')
     .attr('r', d => d.r)
-    .attr('fill', d => d.tipo === 'C' ? pintura(d.nd).bg : pintura(d.nd).bg)
+    .attr('fill', d => pintura(d.nd).bg)
     .attr('fill-opacity', d => d.tipo === 'C' ? 1 : pintura(d.nd).op)
     // el nodo desplegado lleva borde marcado: se ve de dónde cuelga cada rama
-    .attr('stroke', d => d.tipo === 'C' ? oro
-      : estado.expandidos.has(d.id) ? colorRama(d.id) : 'rgba(255,255,255,.22)')
-    .attr('stroke-width', d => d.tipo === 'C' ? 2.4 : estado.expandidos.has(d.id) ? 3 : 1)
+    .attr('stroke', borde)
+    .attr('stroke-width', grosor)
     .attr('filter', d => d.tipo === 'C' ? 'url(#glow-pa)' : 'none');
+
+  // Hoja de papel con la esquina doblada. Se dibuja con el MISMO radio que
+  // tendría el círculo: el tamaño sigue diciendo cuántos votos hay, y lo que
+  // cambia es la forma, no la magnitud.
+  // Lo seleccionado se marca aparte de la forma: la forma dice QUE ES, el
+  // anillo dice QUE LO ELEGISTE. Una mesa seleccionada lleva las dos cosas.
+  node.filter(d => d.tipo === 'H' && estado.seleccion === d.id)
+    .insert('circle', ':first-child')
+    .attr('r', d => d.r + 7)
+    .attr('fill', 'none')
+    .attr('stroke', oro)
+    .attr('stroke-width', 2.5)
+    .attr('stroke-opacity', .9);
+
+  const acta = node.filter(esActa);
+  acta.append('path')
+    .attr('d', d => {
+      const w = d.r * 1.55, h = d.r * 1.95, x = -w / 2, y = -h / 2, dob = d.r * .62;
+      return `M${x} ${y} H${x + w - dob} L${x + w} ${y + dob} V${y + h} `
+           + `H${x} Z`;
+    })
+    .attr('fill', d => pintura(d.nd).bg)
+    .attr('fill-opacity', d => pintura(d.nd).op)
+    .attr('stroke', borde)
+    .attr('stroke-width', grosor)
+    .attr('filter', 'url(#sombra-acta)');
+  // el doblez, para que se lea como papel y no como un rectángulo cortado
+  acta.append('path')
+    .attr('d', d => {
+      const w = d.r * 1.55, x = -w / 2, y = -d.r * 1.95 / 2, dob = d.r * .62;
+      return `M${x + w - dob} ${y} V${y + dob} H${x + w} Z`;
+    })
+    .attr('fill', 'rgba(0,0,0,.16)')
+    .attr('stroke', 'none');
 
   node.filter(d => d.tipo === 'C').append('text')
     .text(d => d.nd.nombre.replace('COM. ', '').slice(0, 11))
