@@ -174,6 +174,7 @@ async function verUnidad(id, extendido) {
 async function verConjunto(extendido) {
   const raiz = G.construir();
   if (!raiz) return;
+  B.verTodo();               // fuera el filtro de una vista anterior
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
   navegar(raiz);
   G.abrirCadena();          // navegar limpia los desplegados

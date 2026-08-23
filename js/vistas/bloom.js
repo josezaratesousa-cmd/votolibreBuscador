@@ -69,6 +69,20 @@ export function mostrarCargador(activo, texto) {
   cargador.hidden = !activo;
 }
 
+/**
+ * Vuelve al grafo completo: quita el filtro de "solo esta ruta".
+ *
+ * La restricción se limpiaba al cambiar de raíz, pero al ver el conjunto
+ * entero la raíz es la misma que al ver una de sus unidades -- la consulta
+ * --, así que se quedaba puesta y el botón amarillo seguía mostrando la
+ * única unidad que se había mirado antes.
+ */
+export function verTodo() {
+  caminoUnico = null;
+  cadenaVista = null;
+  abiertoManual.clear();
+}
+
 export function reencuadrar() { ancla = null; pintar(); }   // re-ajusta al nuevo tamaño
 
 export function montar(cont) {
