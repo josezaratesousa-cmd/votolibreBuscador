@@ -441,8 +441,9 @@ function abrirMenu(ev, nd, restaurar) {
   m.className = 'nodo-menu';
   m.innerHTML = `
     <div class="nm-cab">
-      <b>${esc(nd.nombre)}</b>
-      <span>${NIVEL[nd.nivel]} · ${fmt(validos(nd))} votos</span>
+      <b>${esc(nd.nombre)}
+        <em class="nm-tipo">${esc(nd.esBusqueda ? 'Selección' : NIVEL[nd.nivel])}</em></b>
+      <span>${fmt(validos(nd))} votos${esRuta ? ` · ${nd.hijos.length} en la selección` : ''}</span>
     </div>
     <button data-a="ver">
       <i aria-hidden="true">▤</i>Ver resultado

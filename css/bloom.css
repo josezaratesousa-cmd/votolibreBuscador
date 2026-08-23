@@ -245,3 +245,13 @@
 @media(prefers-reduced-motion:reduce){
   .nodo-cargando{animation:none;opacity:.6}
 }
+
+/* el tipo de unidad en el menu, igual que en el tooltip: se necesita en los
+   dos sitios porque en un grafo con cinco niveles el nombre no lo delata */
+.nodo-menu .nm-cab b{display:flex;align-items:center;gap:8px}
+.nodo-menu .nm-tipo{
+  font-style:normal;font-family:var(--font-b);font-size:8.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--text3);
+  border:1px solid var(--border);border-radius:20px;padding:1px 7px;
+  flex:none;margin-left:auto;font-weight:400;
+}
