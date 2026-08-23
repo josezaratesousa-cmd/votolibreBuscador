@@ -161,8 +161,13 @@ async function verUnidad(id, extendido) {
   // altura a la que se empieza: su centro, o todo su corregimiento.
   abierta = id;
   pintar();
+  // Con una selección activa la cadena YA trae toda la ascendencia de la
+  // unidad, el centro incluido, así que se mira la unidad misma. El apaño de
+  // subir al centro era para la vista suelta; aplicado aquí, apuntaba a un
+  // id que en este grafo no existe -- el centro es un eslabón de ruta -- y
+  // el grafo se quedaba cortado en el corregimiento, sin centro ni mesa.
   const u = C.lista().find(x => x.geo_id === id);
-  const objetivo = (u && u.nivel >= 5 && u.padre_id)
+  const objetivo = (!C.cuantos() && u && u.nivel >= 5 && u.padre_id)
     ? (extendido ? u.padre_id.split('.')[0] : u.padre_id)
     : id;
 

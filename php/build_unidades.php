@@ -22,11 +22,30 @@ if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
 set_time_limit(900);
 ini_set('memory_limit', '1024M');
 
-$CARGO    = 'PRESIDENTE';
-$ELECCION = 'PA2024';
+// El cargo llega por argumento: cada uno tiene su arbol, sus candidaturas y
+// hasta su geografia -- las comarcas no eligen alcalde, asi que el arbol de
+// ALCALDE tiene 12 provincias y el de PRESIDENTE 16.
+$ARBOLES = [
+    'PRESIDENTE'    => 'presidente',
+    'ALCALDE'       => 'alcalde',
+    'REPRESENTANTE' => 'representante',
+    'DIPUTADO_UNI'  => 'dip_uni',
+    'DIPUTADO_PLURI'=> 'dip_pluri',
+    'CONSEJAL'      => 'consejal',
+];
+$CARGO = strtoupper($argv[1] ?? $_GET['cargo'] ?? 'PRESIDENTE');
+if (!isset($ARBOLES[$CARGO])) {
+    fwrite(STDERR, "cargo desconocido: $CARGO\n");
+    exit(1);
+}
+// La eleccion identifica cargo + año: es lo que separa unos datos de otros
+// dentro de la misma coleccion del indice.
+$ELECCION = 'PA2024' . ($CARGO === 'PRESIDENTE' ? '' : '-' . $CARGO);
+$SALIDA   = __DIR__ . '/../data/unidades_' . strtolower(str_replace('_', '', $ELECCION)) . '.json';
 $t0 = microtime(true);
 
-$arbol  = json_decode(file_get_contents(__DIR__ . '/../data/arbol_presidente.json'), true);
+$arbol  = json_decode(file_get_contents(
+    __DIR__ . '/../data/arbol_' . $ARBOLES[$CARGO] . '.json'), true);
 $cols   = array_flip($arbol['columnas']);
 $grupos = $arbol['grupos'];
 
@@ -317,7 +336,7 @@ foreach ($unidades as $id => &$u) {
 }
 unset($u);
 
-$ruta = __DIR__ . '/../data/unidades_' . strtolower($ELECCION) . '.json';
+$ruta = $SALIDA;
 file_put_contents($ruta, json_encode([
     'eleccion' => $ELECCION, 'cargo' => $CARGO, 'generado' => date('c'),
     // orden de 'vec': el indexador necesita saber que posicion ocupa

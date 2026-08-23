@@ -602,6 +602,14 @@ async function mostrarConjunto() {
 
 let filtroActual = null;
 
+/** La eleccion que corresponde al cargo activo. */
+const ELECCION = {
+  PRESIDENTE: 'PA2024',
+  ALCALDE: 'PA2024-ALCALDE',
+  REPRESENTANTE: 'PA2024-REPRESENTANTE',
+};
+const eleccionActual = () => ELECCION[estado.cargo] || null;
+
 async function consultar(q, accion, filtro, limite) {
   q = (q || '').trim();
   ultima = q;
@@ -614,7 +622,8 @@ async function consultar(q, accion, filtro, limite) {
     const r = await fetch('api/buscar.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ q, limite: limite || 12, accion: accion || undefined,
-                             filtro: filtro || undefined }),
+                             filtro: filtro || undefined,
+                             eleccion: eleccionActual() || undefined }),
     });
     const d = await r.json();
     if (!r.ok || d.ok === false) {
