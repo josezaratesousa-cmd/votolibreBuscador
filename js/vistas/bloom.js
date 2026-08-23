@@ -24,7 +24,7 @@ import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { suscribir } from '../nucleo/estado.js';
 
-let wrap, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
+let wrap, nada, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
     btnFiltro, btnFiltroTxt, sim = null;
 const cargando = new Set();
 
@@ -102,6 +102,23 @@ export function montar(cont) {
       </div>
     </div>`;
   wrap = cont.querySelector('#bloomWrap');
+
+  nada = document.createElement('div');
+  nada.className = 'bloom-nada';
+  nada.innerHTML = `
+    <svg viewBox="0 0 120 84" width="150" height="105" fill="none"
+         stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <circle cx="60" cy="42" r="13"/>
+      <circle cx="24" cy="20" r="7"/><circle cx="98" cy="22" r="6"/>
+      <circle cx="20" cy="64" r="6"/><circle cx="96" cy="66" r="8"/>
+      <path d="M49 35 32 25M71 36 92 27M50 50 26 60M72 49 89 61" opacity=".55"/>
+    </svg>
+    <h3>Elige una provincia en el mapa</h3>
+    <p>Se abrirá aquí el desglose: distritos, corregimientos, centros y mesas.
+       También puedes <button id="nadaBuscar">buscar o preguntar</button>.</p>`;
+  cont.appendChild(nada);
+  nada.querySelector('#nadaBuscar').onclick = () =>
+    document.getElementById('btnBuscar')?.click();
   lienzo = cont.querySelector('#lienzo');
   chips = cont.querySelector('#chips');
   sub = cont.querySelector('#bwSub');
@@ -555,6 +572,9 @@ export function pintar() {
   const abierto = !!raiz && raiz.id !== 'PA';
   wrap.classList.toggle('abierto', abierto);
   document.body.classList.toggle('con-bloom', abierto);
+  // En vista nacional el bloom se ocultaba y quedaba una franja en blanco
+  // bajo el mapa sin explicar por qué. Mejor decir qué falta hacer.
+  if (nada) nada.hidden = abierto;
   if (!abierto) return;
 
   const clave = `${estado.cargo}|${raiz.id}`;

@@ -151,3 +151,22 @@
 .mg-ruta .actual,.mg-ruta button{
   max-width:min(46ch,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+
+/* Vista nacional: bajo el mapa quedaba una franja en blanco sin explicar
+   que hacer. */
+.bloom-nada{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center;padding:44px 24px 56px;color:var(--text3);
+}
+.bloom-nada[hidden]{display:none}
+.bloom-nada svg{color:var(--bg4);margin-bottom:6px}
+.bloom-nada h3{
+  margin:0;font-family:var(--font-a);font-size:17px;font-weight:600;color:var(--text2);
+}
+.bloom-nada p{
+  margin:0;max-width:40ch;font-size:13.5px;line-height:1.6;color:var(--text3);
+}
+.bloom-nada button{
+  background:none;border:none;padding:0;cursor:pointer;font:inherit;
+  color:var(--yellow-d);border-bottom:1px solid var(--yellow-d);
+}

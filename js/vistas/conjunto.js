@@ -34,7 +34,15 @@ export function montar(sidebar) {
       C.vaciar();
       return;
     }
-    if (e.target.closest('[data-salir]')) { navegar('PA'); return; }
+    if (e.target.closest('[data-salir]')) {
+      // Volver al mapa completo es EMPEZAR DE NUEVO: si dejara la selección
+      // puesta, el mapa seguiría marcado y el panel lleno mientras los KPIs
+      // vuelven a ser nacionales -- justo la desincronización que evitamos.
+      G.limpiar();
+      C.vaciar();
+      navegar('PA');
+      return;
+    }
     if (e.target.closest('[data-graficar]')) {
       const raiz = G.construir();
       if (raiz) navegar(raiz);
@@ -127,7 +135,7 @@ export function pintar() {
         <b>${esc(nodo(estado.actual) ? nodo(estado.actual).nombre : 'otra unidad')}</b>,
         no de la selección.</div>`}
     <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom</button>
-    <button class="cj-salir" data-salir>Volver al mapa completo</button>
+    <button class="cj-salir" data-salir>Limpiar y volver al mapa</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `
