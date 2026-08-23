@@ -143,56 +143,28 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
 async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
-  // la fila se marca antes de empezar: con mesas la carga es de varios niveles
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
 
-  // Una mesa como raíz daría un grafo de un solo nodo. Se entra a su centro
-  // y se la deja marcada: lo que importa es compararla con sus vecinas.
+  // Los dos modos dibujan la misma cadena de padres; se diferencian en
+  // cuánto BAJAN desde la unidad elegida: resumido un nivel, extendido
+  // hasta mesa. Con las mesas el "bajar" no existe y el contexto lo da la
+  // altura a la que se empieza: su centro, o todo su corregimiento.
   const u = C.lista().find(x => x.geo_id === id);
-  if (u && u.nivel >= 5 && u.padre_id) {
-    // Debajo de una mesa no hay nada, pero sí hay más contexto ARRIBA:
-    //   resumido  → su centro, o sea sus mesas vecinas
-    //   extendido → todo el corregimiento, con sus centros y sus mesas
-    const centro = u.padre_id;                    // "8-7-19.743"
-    const corregimiento = centro.split('.')[0];   // "8-7-19"
-    const raiz = extendido ? corregimiento : centro;
-    navegar(raiz);
-    try {
-      if (extendido) await B.expandirRama(raiz);
-      marcar(id);                 // resaltarla, no abrir su ficha
-    } finally {
-      B.mostrarCargador(false);
-      B.reencuadrar();
-      lienzoArriba();
-      if (fila) fila.classList.remove('cargando');
-    }
-    return;
-  }
-  // Resumido = la unidad EN SU CONTEXTO: la cadena de padres delante y sus
-  // hijos detrás. Extendido sigue plantándola como raíz y bajando hasta mesa.
-  if (!extendido) {
-    try { await B.verEnContexto(id); }
-    finally {
-      B.mostrarCargador(false);
-      B.reencuadrar();
-      lienzoArriba();
-      if (fila) fila.classList.remove('cargando');
-    }
-    return;
-  }
-  navegar(id);
+  const objetivo = (u && u.nivel >= 5 && u.padre_id)
+    ? (extendido ? u.padre_id.split('.')[0] : u.padre_id)
+    : id;
+
   try {
-    if (extendido) await B.expandirRama(id);
-    // El lienzo conserva el desplazamiento del grafo anterior: sin
-    // reencuadrar, el nuevo puede quedar fuera de la parte visible y parece
-    // que no ha dibujado nada.
-    B.reencuadrar();
-    lienzoArriba();
+    await B.verEnContexto(objetivo, extendido && objetivo === id);
+    if (objetivo !== id) marcar(id);      // la mesa, resaltada dentro
   } finally {
     B.mostrarCargador(false);
+    B.reencuadrar();
+    lienzoArriba();
     if (fila) fila.classList.remove('cargando');
   }
 }
+
 
 /** El botón amarillo: el ámbito es la selección entera. */
 async function verConjunto(extendido) {

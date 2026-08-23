@@ -566,7 +566,7 @@ export async function aplicarVista(obj) {
    ─────────────────────────────────────────────────────────────── */
 const TOPE_EXPANSION = 350;
 
-export async function expandirRama(id) {
+export async function expandirRama(id, silencioso = false) {
   const raizRama = nodo(id);
   if (!raizRama) return;
 
@@ -597,10 +597,13 @@ export async function expandirRama(id) {
   }
 
   // La rama cuelga de su padre: sin abrirlo, lo desplegado no se ve.
-  let p = raizRama.padre;
-  while (p) { estado.expandidos.add(p); p = (nodo(p) || {}).padre; }
+  if (!silencioso) {
+    let p = raizRama.padre;
+    while (p) { estado.expandidos.add(p); p = (nodo(p) || {}).padre; }
+  }
 
   ancla = null;            // el grafo crecio: se reencuadra
+  if (silencioso) return;  // la vista en contexto pinta ella al terminar
   mostrarCargador(false);
   pintar();
   aviso(cortado ? `Rama muy grande: se paro en ${total} nodos`
@@ -615,7 +618,7 @@ export async function expandirRama(id) {
  * se veía qué contiene pero no de dónde viene. Con los padres delante se
  * lee la ruta completa y se compara con los hermanos de cada nivel.
  */
-export async function verEnContexto(id) {
+export async function verEnContexto(id, hastaLaHoja = false) {
   const c = cadena(id).filter(n => n.id !== 'PA');
   if (!c.length) return;
   const raizVista = c[0];
@@ -633,22 +636,29 @@ export async function verEnContexto(id) {
     if (nodo(nd.id).hijos.length) estado.expandidos.add(nd.id);
   }
 
-  // y la propia unidad, para que se vean sus hijos como hasta ahora
+  // y la propia unidad: un nivel en resumido, todo hasta mesa en extendido
   const meta = nodo(id);
   if (meta && meta.nivel < NIVEL_HOJA) {
-    if (!meta.hijos.length) {
-      const filas = await cargarHijos(estado.cargo, id);
-      if (filas.length) agregarHijos(id, filas);
+    if (hastaLaHoja) {
+      await expandirRama(id, true);     // sin repintar: se pinta al final
+    } else {
+      if (!meta.hijos.length) {
+        const filas = await cargarHijos(estado.cargo, id);
+        if (filas.length) agregarHijos(id, filas);
+      }
+      if (nodo(id).hijos.length) estado.expandidos.add(id);
     }
-    if (nodo(id).hijos.length) estado.expandidos.add(id);
   }
 
   // Solo la línea: los eslabones de la cadena y los hijos de la unidad. Sin
   // esto se dibujaban también los hermanos de cada nivel -- tíos y primos --
   // y la ruta se perdía entre veinte nodos que no venían al caso.
   const permitidos = new Set(c.map(n => n.id));
-  const meta2 = nodo(id);
-  if (meta2) meta2.hijos.forEach(h => permitidos.add(h));
+  (function bajar(x) {                  // toda la descendencia de la elegida
+    const nd = nodo(x);
+    if (!nd) return;
+    nd.hijos.forEach(h => { permitidos.add(h); if (hastaLaHoja) bajar(h); });
+  })(id);
   caminoUnico = permitidos;
   cadenaVista = new Set(c.map(n => n.id));
 
