@@ -48,6 +48,11 @@ async function iniciar() {
   drawer.montar($('#drawer'), $('#scrim'));
 
   suscribir(evento => {
+    if (evento === 'marca') {          // resaltar sin abrir el detalle
+      sidebar.pintar();
+      bloom.pintar();
+      return;
+    }
     if (evento === 'seleccion') {
       drawer.pintar();
       sidebar.pintar();   // con una selección activa, las cifras siguen al nodo elegido

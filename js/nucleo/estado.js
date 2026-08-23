@@ -150,6 +150,17 @@ export function pintura(n) {
 }
 
 /* ── acciones ──────────────────────────────────────────────── */
+/**
+ * Marca una unidad SIN abrir su detalle.
+ * `seleccionar` despliega el panel lateral derecho, que es lo correcto
+ * cuando el usuario pide ver el resultado; pero al llevar una mesa al grafo
+ * solo hay que resaltarla, y el panel tapaba justo lo que se quería mirar.
+ */
+export function marcar(id) {
+  estado.seleccion = estado.nodos[id] ? id : null;
+  emitir('marca');
+}
+
 export function navegar(id) {
   if (!estado.nodos[id]) return;
   estado.actual = id;

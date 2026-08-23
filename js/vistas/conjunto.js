@@ -6,7 +6,7 @@
    que ya funcionaba.
    ============================================================ */
 import * as C from '../nucleo/conjunto.js';
-import { navegar, seleccionar, estado, suscribir, nodo } from '../nucleo/estado.js';
+import { navegar, seleccionar, marcar, estado, suscribir, nodo } from '../nucleo/estado.js';
 import * as B from './bloom.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
@@ -164,7 +164,7 @@ async function verUnidad(id, extendido) {
     navegar(raiz);
     try {
       if (extendido) await B.expandirRama(raiz);
-      seleccionar(id);
+      marcar(id);                 // resaltarla, no abrir su ficha
     } finally {
       B.mostrarCargador(false);
       B.reencuadrar();
