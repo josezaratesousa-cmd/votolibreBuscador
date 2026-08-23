@@ -29,15 +29,10 @@ export function montar(sidebar) {
     const q = e.target.closest('[data-quitar]');
     if (q) { e.stopPropagation(); C.quitar(q.dataset.quitar); return; }
     if (e.target.closest('[data-vaciar]')) {
-      G.limpiar();
-      if (estado.actual === G.RAIZ) navegar('PA');
-      C.vaciar();
-      return;
-    }
-    if (e.target.closest('[data-salir]')) {
-      // Volver al mapa completo es EMPEZAR DE NUEVO: si dejara la selección
-      // puesta, el mapa seguiría marcado y el panel lleno mientras los KPIs
-      // vuelven a ser nacionales -- justo la desincronización que evitamos.
+      // Había otro botón que hacía casi lo mismo ("Limpiar y volver al
+      // mapa"): dos formas de vaciar es una de más. Vaciar deshace el grafo
+      // y devuelve la vista nacional, porque quedarse dentro de un conjunto
+      // que ya no existe no lleva a ningún sitio.
       G.limpiar();
       C.vaciar();
       navegar('PA');
@@ -233,7 +228,6 @@ export function pintar() {
       Grafo del resultado <span class="fl">▾</span>
       <small>Se agregaron ${n} elemento${n === 1 ? '' : 's'}</small>
     </button>
-    <button class="cj-salir" data-salir>Limpiar y volver al mapa</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `
