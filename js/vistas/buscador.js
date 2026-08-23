@@ -473,10 +473,18 @@ function filaUnidad(r, metrica) {
   const esPct = metrica && (metrica.startsWith('pct') || metrica === 'participacion'
                             || metrica === 'margen');
   const indef = metrica === 'participacion' && r[metrica] < 0;
-  const val = metrica && r[metrica] !== undefined
-    ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
-       <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
-    : `<div class="a">${fmt(r.votantes)}</div><div class="b">votantes</div>`;
+  // al agrupar, lo que importa de cada unidad es cuantas coincidencias
+  // aporta: es el dato por el que se la esta mostrando
+  // Al agrupar, el dato por el que se muestra esa unidad es CUANTAS
+  // coincidencias aporta, no su propia metrica: se pidieron actas y esto es
+  // el distrito que las contiene.
+  const val = r.coincidencias
+    ? `<div class="a">${fmt(r.coincidencias)}</div>
+       <div class="b">peor ${f1(r.peor)}%</div>`
+    : metrica && r[metrica] !== undefined
+      ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
+         <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
+      : `<div class="a">${fmt(r.votantes)}</div><div class="b">votantes</div>`;
   return `<div class="bs-fila" data-ir="${esc(r.geo_id)}">
     <span class="bs-niv">${NIVEL[r.nivel] || ''}</span>
     <div class="med">
@@ -584,30 +592,33 @@ function pintar(d) {
   const NOMBRE_NIVEL = {1: 'provincia', 2: 'distrito', 3: 'corregimiento',
                         4: 'centro', circuito: 'circuito', tipo: 'tipo'};
   const gr = d.grupos || [];
-  // Se puede cambiar el criterio sobre la marcha: quien pregunta no siempre
-  // sabe de antemano si lo revelador es el distrito o la provincia, y
-  // reescribir la pregunta entera para probarlo es una barrera tonta.
+  // Se puede cambiar el criterio sobre la marcha: quien pregunta no sabe de
+  // antemano si lo revelador es el distrito o la provincia, y reescribir la
+  // consulta entera para probarlo es una barrera tonta.
   const nivelMin = Math.min(...(d.resultados || []).map(r => r.nivel), 5);
+  const agr = d.agrupado_por;
   const opciones = [[1, 'provincia'], [2, 'distrito'], [3, 'corregimiento'],
                     [4, 'centro'], ['circuito', 'circuito'], ['tipo', 'tipo']]
-    .filter(([k]) => typeof k !== 'number' || k < nivelMin);
-  const chips = opciones.map(([k, n]) =>
-    `<button data-agrupar="${k}" class="${String(d.agrupado_por) === String(k) ? 'on' : ''}"
-     >${n}</button>`).join('');
+    .filter(([k]) => typeof k !== 'number'
+                     || k < (agr != null ? 5 : nivelMin));
+  const chips = opciones.map(([k, nm]) =>
+    `<button data-agrupar="${k}" class="${String(agr) === String(k) ? 'on' : ''}"
+     >${nm}</button>`).join('');
 
-  const bloqueGrupos = (gr.length || d.orden) ? `
+  const bloqueGrupos = (n || gr.length) ? `
     <div class="bs-grupos">
       <div class="bs-grupos-cab">
-        <span>${gr.length ? `Repartidos por ${
-          esc(NOMBRE_NIVEL[d.agrupado_por] || 'grupo')} · ${gr.length} con resultados`
-          : 'Ver repartidos por'}</span>
+        <span>${agr != null && d.coincidencias_totales
+          ? `${fmt(d.coincidencias_totales)} coincidencias repartidas en ${
+             fmt(d.total)} ${esc(NOMBRE_NIVEL[agr] || '')}s`
+          : 'Ver agrupado por'}</span>
         <span class="bs-agrupar">${chips}</span>
       </div>
-      ${gr.map(g => `<div class="bs-grupo-f">
+      ${gr.length ? gr.map(g => `<div class="bs-grupo-f">
           <span class="n">${esc(g.nombre)}</span>
           <span class="c">${fmt(g.n)}</span>
           <span class="m">peor ${f1(g.mejor)}% · media ${f1(g.media)}%</span>
-        </div>`).join('')}
+        </div>`).join('') : ''}
     </div>` : '';
 
   cuerpo.innerHTML = cab + acciones + barraAcotar(d) + bloqueGrupos +
