@@ -676,9 +676,6 @@ export async function expandirRama(id, silencioso = false) {
  * lee la ruta completa y se compara con los hermanos de cada nivel.
  */
 export async function verEnContexto(id, hastaLaHoja = false) {
-  const c = cadena(id).filter(n => n.id !== 'PA');
-  if (!c.length) return;
-
   // Con una selección activa la raíz es LA CONSULTA, no la provincia. Así la
   // ruta se lee entera -- consulta › provincia › distrito › unidad -- y la
   // provincia deja de ser el nodo central, que es el único sin menú: no se
@@ -693,9 +690,18 @@ export async function verEnContexto(id, hastaLaHoja = false) {
     // y solo funcionaba al repetir, cuando la raíz ya coincidía. Se fuerza
     // ese primer pintado ahora, antes de fijar nada.
     pintar();
-  } else {
+  }
+
+  // La cadena se calcula DESPUÉS de construir: los centros y las mesas no
+  // están en el árbol y solo existen una vez armado el grafo. Calculándola
+  // antes salía vacía y la función se iba sin dibujar nada -- por eso
+  // fallaba con actas y centros y no con provincias ni distritos.
+  const c = cadena(id).filter(n => n.id !== 'PA');
+  if (!c.length) return;
+
+  if (!enSeleccion) {
     navegar(c[0].id);             // navegar limpia expandidos: se reponen luego
-    pintar();                     // mismo motivo: asentar la raíz del lienzo
+    pintar();                     // asentar la raíz del lienzo
   }
 
   // Cada eslabón se despliega para que aparezca el siguiente. Los niveles
