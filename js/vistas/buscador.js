@@ -308,26 +308,39 @@ const AYUDA = `
    lo que el buscador admite, y aqui admite casi cualquier cosa.
    ─────────────────────────────────────────────────────────────── */
 const CLAVE_HIST = 'vl-pa-historial';
-const MAX_HIST = 8;
-const CORTE = 34;          // caracteres antes de truncar la pastilla
+const MAX_HIST = 40;       // el panel las muestra todas; en reposo caben unas pocas
+const CORTE = 64;          // caracteres antes de truncar la pastilla
 
+/** Cada entrada guarda con qué cargo y cuándo se preguntó. */
 function historial() {
-  try { return JSON.parse(localStorage.getItem(CLAVE_HIST) || '[]'); }
-  catch { return []; }
+  try {
+    const bruto = JSON.parse(localStorage.getItem(CLAVE_HIST) || '[]');
+    // el formato anterior era una lista de textos sueltos
+    return bruto.map(x => typeof x === 'string' ? { q: x } : x).filter(x => x && x.q);
+  } catch { return []; }
 }
-function recordar(q) {
+function recordar(q, n) {
   q = (q || '').trim();
   if (q.length < 3) return;
-  const h = historial().filter(x => x.toLowerCase() !== q.toLowerCase());
-  h.unshift(q);
+  const h = historial().filter(x => x.q.toLowerCase() !== q.toLowerCase());
+  h.unshift({ q, cargo: estado.cargo || '', n: n || 0, ts: Date.now() });
   try { localStorage.setItem(CLAVE_HIST, JSON.stringify(h.slice(0, MAX_HIST))); } catch {}
 }
 function olvidar(q) {
   try {
     localStorage.setItem(CLAVE_HIST,
-      JSON.stringify(historial().filter(x => x !== q)));
+      JSON.stringify(historial().filter(x => x.q !== q)));
   } catch {}
 }
+const cortar = t => t.length > CORTE ? t.slice(0, CORTE - 1) + '…' : t;
+const cuando = ts => {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const hoy = d.toDateString() === new Date().toDateString();
+  const hora = d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+  return hoy ? 'hoy ' + hora
+             : d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' ' + hora;
+};
 
 function inicio() {
   const h = historial();
