@@ -559,16 +559,26 @@ function pintar(d) {
     ? `${n} de ${total} resultados`
     : `${n} resultado${n === 1 ? '' : 's'}`;
 
+  // Los botones de "ver más" van ARRIBA, junto al conteo del que hablan: al
+  // final de la lista había que recorrer doce filas para enterarse de que
+  // existían, y con 85 resultados eso es justo lo que no se quiere hacer.
+  const masBtns = hayMas
+    ? `<span class="bs-mas-btns">
+         <button data-mas="${Math.min(total, n + 25)}">+25</button>
+         <button data-mas="${Math.min(total, 200)}">${
+           total > 200 ? 'Ver 200' : `Ver ${total}`}</button>
+       </span>`
+    : '';
+
   cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
-    `<div class="bs-grupo">${cabecera}${
-      i.metrica ? ` · <span class="ord">ordenados por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</div>` +
+    `<div class="bs-grupo">
+       <span><b>${n}</b>${hayMas ? ` de <b>${total}</b>` : ''} resultado${
+         total === 1 ? '' : 's'}${
+       i.metrica ? ` · <span class="ord">por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</span>
+       ${masBtns}
+     </div>` +
     (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
-       : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`) +
-    (hayMas ? `<div class="bs-mas-fila">
-         <button data-mas="${Math.min(total, n + 25)}">Ver 25 más</button>
-         <button class="todos" data-mas="${Math.min(total, 200)}">Ver los ${
-           total > 200 ? 'primeros 200' : total}</button>
-       </div>` : '');
+       : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
 }
 
 /**
