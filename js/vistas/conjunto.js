@@ -145,8 +145,14 @@ async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
   navegar(id);
-  try { if (extendido) await B.expandirRama(id); }
-  finally { if (fila) fila.classList.remove('cargando'); }
+  try {
+    if (extendido) await B.expandirRama(id);
+    // El lienzo conserva el desplazamiento del grafo anterior: sin
+    // reencuadrar, el nuevo puede quedar fuera de la parte visible y parece
+    // que no ha dibujado nada.
+    B.reencuadrar();
+    lienzoArriba();
+  } finally { if (fila) fila.classList.remove('cargando'); }
 }
 
 /** El botón amarillo: el ámbito es la selección entera. */
@@ -155,6 +161,16 @@ async function verConjunto(extendido) {
   if (!raiz) return;
   navegar(raiz);
   if (extendido) await B.expandirRama(raiz);
+  B.reencuadrar();
+  lienzoArriba();
+}
+
+/** El contenedor del grafo guarda su scroll entre vistas. */
+function lienzoArriba() {
+  const l = document.getElementById('lienzo');
+  if (l) { l.scrollTop = 0; l.scrollLeft = 0; }
+  const c = document.getElementById('contenido');
+  if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
 }
 
 export function pintar() {

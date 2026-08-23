@@ -8,9 +8,13 @@
  * QUÉ LLEVA: identidad (nombre + ruta jerárquica) y métricas. No lleva el
  * vector por partido: al buscador le basta quién ganó y con cuánto.
  *
- * NIVELES: 1 provincia · 2 distrito · 3 corregimiento · 4 centro.
- * Las mesas quedan fuera a propósito: se llaman "Mesa 4037", no tienen
- * nombre propio que buscar, y duplicarían el tamaño del índice.
+ * NIVELES: 1 provincia · 2 distrito · 3 corregimiento · 4 centro · 5 mesa.
+ *
+ * Las mesas estuvieron fuera al principio "porque no tienen nombre propio
+ * que buscar". Cierto pero irrelevante: nadie escribe "mesa 4037", pero sí
+ * pregunta por mesas con margen mínimo o participación imposible, y ahí lo
+ * que filtra son los números. Además es el nivel donde se ven las
+ * anomalías: un distrito promedia sus doscientas mesas y las disimula.
  */
 require __DIR__ . '/lib_datos.php';
 
@@ -132,6 +136,47 @@ foreach (leer_csv(DIR_CSV . '/resultados.csv') as $r) {
 
 $nombreCentro = [];
 foreach (leer_csv(DIR_CSV . '/centros.csv') as $c) $nombreCentro[$c['centro_id']] = $c['centro'];
+
+// ── nivel 5: mesas ─────────────────────────────────────────────────────
+$votosMesa = [];   // "centro|mesa" => vector por agrupación
+foreach (leer_csv(DIR_CSV . '/resultados.csv') as $r) {
+    if ($r['cargo'] !== $CARGO) continue;
+    $k = $r['centro_id'] . '|' . $r['mesa_id'];
+    if (!isset($geoDeMesa[$k], $agrupDe[$r['partido']])) continue;
+    if (!isset($votosMesa[$k])) $votosMesa[$k] = $vacio;
+    $votosMesa[$k][$agrupDe[$r['partido']]] += (int)$r['votos'];
+}
+
+foreach (leer_csv(DIR_CSV . '/mesas.csv') as $m) {
+    if ($m['cargo'] !== $CARGO) continue;
+    $g = $m['geo_id'];
+    if (in_array(explode('-', $g)[0], ['30', '31'], true)) continue;
+    $k = $m['centro_id'] . '|' . $m['mesa_id'];
+    // OJO: arsort() reordena, y `vec` debe seguir el orden de las
+    // candidaturas, no el de votos. Se ordena una COPIA para el ranking.
+    $por = $votosMesa[$k] ?? $vacio;
+    $rank = $por; arsort($rank);
+    $v = array_values($rank); $n = array_keys($rank);
+    $tot = array_sum($v) ?: 1;
+    $el = (int)$m['electores']; $em = (int)$m['emitidos'];
+    $bl = (int)$m['blancos'];   $nl = (int)$m['nulos'];
+    $id = $g . '.' . $m['centro_id'] . '#' . $m['mesa_id'];
+    $unidades[$id] = [
+        'geo_id' => $id, 'padre_id' => $g . '.' . $m['centro_id'], 'nivel' => 5,
+        'nombre' => 'Mesa ' . $m['mesa_id'],
+        'padron' => $el, 'votantes' => $em, 'validos' => array_sum($v),
+        'blancos' => $bl, 'nulos' => $nl,
+        'participacion' => $el ? round(100 * $em / $el, 2) : 0.0,
+        'pct_perdido'   => $em ? round(100 * ($bl + $nl) / $em, 2) : 0.0,
+        'ganador' => $n[0], 'pct_ganador' => round(100 * $v[0] / $tot, 2),
+        'margen' => round(100 * ($v[0] - ($v[1] ?? 0)) / $tot, 2),
+        'votos_ganador' => (int)$v[0],
+        'vec' => array_values($por),
+        'puestos' => puestos(array_values($por)),
+        'ultimos' => ultimos(puestos(array_values($por))),
+    ];
+}
+unset($votosMesa);
 
 foreach ($centros as $cid => $a) {
     $por = $a['por']; arsort($por);

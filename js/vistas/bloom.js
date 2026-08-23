@@ -291,7 +291,11 @@ function encajar(svg, g, cont) {
     if (!ancla) {
       const cabe = Math.min((cont.clientWidth  - MARGEN * 2) / b.width,
                             (cont.clientHeight - MARGEN * 2) / b.height);
-      escalaBase = Math.min(Math.max(cabe, .22), 2.5);
+      // Suelo de 0.5: por debajo, los nodos son puntos y las etiquetas
+      // ilegibles. Un grafo de 167 nodos no cabe entero y no pasa nada --
+      // el contenedor tiene scroll. Encogerlo hasta que quepa lo dejaba
+      // inservible, que es peor que tener que desplazarse.
+      escalaBase = Math.min(Math.max(cabe, .5), 2.5);
     }
     const k = escalaBase * escala;
 
