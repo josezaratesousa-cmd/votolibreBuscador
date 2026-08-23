@@ -153,3 +153,11 @@
 }
 .bs-pill:hover .x{opacity:1}
 .bs-pill .x:hover{color:var(--bad)}
+
+/* boton de buscar: para quien no use Enter */
+.bs-ir{
+  flex:none;font-family:var(--font-a);font-size:13px;font-weight:600;
+  background:var(--yellow);border:1px solid var(--yellow);color:var(--black);
+  padding:8px 16px;border-radius:8px;cursor:pointer;
+}
+.bs-ir:hover{background:var(--yellow-d);border-color:var(--yellow-d)}

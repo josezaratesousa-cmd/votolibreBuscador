@@ -13,12 +13,12 @@
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
 import { estado, nodo, navegar, seleccionar } from '../nucleo/estado.js';
-import { fmt, f1, esc, debounce } from '../nucleo/util.js';
+import { fmt, f1, esc } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
-let velo, caja, entrada, cuerpo, ultima = '', abierta = false;
+let velo, caja, entrada, cuerpo, botonIr, ultima = '', abierta = false;
 let ultimos = [];
 
 export function montar() {
@@ -32,6 +32,7 @@ export function montar() {
           <circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14" stroke-linecap="round"/></svg>
         <input id="bsInput" autocomplete="off" spellcheck="false"
                placeholder="Busca un centro o pregunta algo…">
+        <button class="bs-ir" id="bsIr" title="Buscar (Enter)">Buscar</button>
         <span class="bs-esc">esc</span>
       </div>
       <div class="bs-cuerpo" id="bsCuerpo"></div>
@@ -40,12 +41,24 @@ export function montar() {
   caja    = velo.querySelector('.bs-caja');
   entrada = velo.querySelector('#bsInput');
   cuerpo  = velo.querySelector('#bsCuerpo');
+  botonIr = velo.querySelector('#bsIr');
 
   velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
-  // 300 ms: la consulta tarda ~450 ms contra la GPU, así que buscar en cada
-  // tecla saturaría sin mejorar nada.
-  entrada.addEventListener('input', debounce(() => consultar(entrada.value), 300));
-  entrada.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+  // Se busca al pulsar Enter, no al teclear. Con debounce salian resultados
+  // de consultas a medio escribir ("provincias donde gana Mu") y el usuario
+  // veia respuestas que no habia pedido; ademas cada pausa costaba una
+  // llamada a la GPU.
+  entrada.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { cerrar(); return; }
+    if (e.key === 'Enter')  { consultar(entrada.value); }
+  });
+  // mientras se escribe solo se limpia lo anterior: dejar en pantalla el
+  // resultado de la consulta previa mientras se teclea otra confunde
+  entrada.addEventListener('input', () => {
+    if (!entrada.value.trim()) { reposo(); return; }
+    if (caja.classList.contains('escrito')) esperando();
+  });
+  botonIr.onclick = () => consultar(entrada.value);
 
   cuerpo.addEventListener('click', e => {
     // ORDEN IMPORTANTE: el botón + vive DENTRO de la fila, y la fila lleva
@@ -94,6 +107,11 @@ export function abrir() {
   velo.classList.add('on');
   entrada.focus(); entrada.select();
   if (!entrada.value.trim()) reposo();
+}
+
+/** Al editar tras una busqueda: se retira el resultado viejo. */
+function esperando() {
+  cuerpo.innerHTML = `<div class="bs-cargando">Pulsa Enter para buscar</div>`;
 }
 
 /** Estado inicial: el cajón centrado, sin resultados. */
