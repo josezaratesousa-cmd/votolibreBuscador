@@ -17,7 +17,10 @@ export function montar(el) {
     <div class="stats" id="stats"></div>
     <div class="dist-head"><b>Distribución de Votos</b><span id="sbCentros"></span></div>
     <div class="lista" id="lista"></div>
-    <div class="pie-fuente">${FUENTE.join('<br>')}</div>`;
+    <details class="pie-fuente">
+      <summary>Notas</summary>
+      <ul>${FUENTE.map(f => `<li>${f}</li>`).join('')}</ul>
+    </details>`;
   raiz.addEventListener('click', e => {
     const b = e.target.closest('[data-ir]');
     if (b) navegar(b.dataset.ir);
