@@ -58,6 +58,10 @@ export const esEslabon = id => String(id).startsWith(PREFIJO_CADENA);
    él el bloom dice "sin desglose". Se reutiliza el nodo real y solo se le
    cambia el padre, que se restaura al limpiar. */
 const padresPrevios = new Map();
+/* Unidades que no existen en el árbol y hubo que inventar (centros y mesas
+   vienen del API). Se apuntan para poder retirarlas: si no, las de una
+   selección anterior se quedaban sueltas en estado.nodos para siempre. */
+const sinteticos = new Set();
 
 /** A partir de cuántas unidades conviene agrupar por provincia. */
 const AGRUPAR_DESDE = 12;
@@ -95,6 +99,8 @@ export function limpiar() {
     if (n) n.padre = padre;
   });
   padresPrevios.clear();
+  sinteticos.forEach(id => delete estado.nodos[id]);
+  sinteticos.clear();
 }
 
 /**
@@ -128,6 +134,7 @@ export function construir() {
     } else {
       n = sintetico(u);
       estado.nodos[n.id] = n;
+      sinteticos.add(n.id);
     }
 
     const ctx = (u.contexto || '').split(',').map(x => x.trim()).filter(Boolean);

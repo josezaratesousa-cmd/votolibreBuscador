@@ -73,6 +73,17 @@ async function iniciar() {
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
   Conj.suscribir(() => {
+    // Cambiar la selección invalida el grafo que hubiera dibujado: sus nodos
+    // son de un conjunto que ya no existe. Al reemplazar los resultados de
+    // una búsqueda por otros, el grafo viejo se quedaba en pantalla como si
+    // siguiera siendo el bueno.
+    const enGrafo = estado.actual === grafoConj.RAIZ ||
+                    grafoConj.esGrafoConjunto(estado.actual) ||
+                    !!(nodo(estado.actual) || {}).metricas;
+    if (enGrafo) {
+      grafoConj.limpiar();
+      navegar('PA');
+    }
     mapa.pintar();
     bloom.pintar();     // el mensaje de "N unidades seleccionadas" se actualiza
     // No se navega al conjunto por añadir: la selección se arma y luego se
