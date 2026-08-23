@@ -168,6 +168,18 @@ async function verUnidad(id, extendido) {
     }
     return;
   }
+  // Resumido = la unidad EN SU CONTEXTO: la cadena de padres delante y sus
+  // hijos detrás. Extendido sigue plantándola como raíz y bajando hasta mesa.
+  if (!extendido) {
+    try { await B.verEnContexto(id); }
+    finally {
+      B.mostrarCargador(false);
+      B.reencuadrar();
+      lienzoArriba();
+      if (fila) fila.classList.remove('cargando');
+    }
+    return;
+  }
   navegar(id);
   try {
     if (extendido) await B.expandirRama(id);

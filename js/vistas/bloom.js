@@ -14,7 +14,7 @@
 import {
   estado, nodo, validos, ganador, pct, margen, participacion,
   pintura, renido, hijosVisibles, seleccionar, alternarGrupo, navegar, cadena,
-  setEtiqueta, setTamano, alternarExpandido, colapsarTodo, agregarHijos
+  setEtiqueta, setTamano, alternarExpandido, colapsarTodo, agregarHijos, marcar
 } from '../nucleo/estado.js';
 import { fmt, f1, color, esc, capaFlotante } from '../nucleo/util.js';
 import { HIJOS, NIVEL, NIVEL_HOJA } from '../nucleo/config.js';
@@ -594,6 +594,47 @@ export async function expandirRama(id) {
   pintar();
   aviso(cortado ? `Rama muy grande: se paro en ${total} nodos`
                 : `${total} nodos desplegados`);
+}
+
+/**
+ * Dibuja una unidad EN SU CONTEXTO: la cadena de padres desde la provincia
+ * hasta ella, más sus propios hijos.
+ *
+ * Antes se plantaba la unidad como nodo central y solo colgaban sus hijos:
+ * se veía qué contiene pero no de dónde viene. Con los padres delante se
+ * lee la ruta completa y se compara con los hermanos de cada nivel.
+ */
+export async function verEnContexto(id) {
+  const c = cadena(id).filter(n => n.id !== 'PA');
+  if (!c.length) return;
+  const raizVista = c[0];
+
+  navegar(raizVista.id);          // navegar limpia expandidos: se reponen luego
+
+  // Cada eslabón se despliega para que aparezca el siguiente. Los niveles
+  // que no están en el árbol estático (centros, mesas) se piden al API.
+  for (const nd of c) {
+    if (nd.id === id) break;
+    if (!nd.hijos.length && nd.nivel < NIVEL_HOJA) {
+      const filas = await cargarHijos(estado.cargo, nd.id);
+      if (filas.length) agregarHijos(nd.id, filas);
+    }
+    if (nodo(nd.id).hijos.length) estado.expandidos.add(nd.id);
+  }
+
+  // y la propia unidad, para que se vean sus hijos como hasta ahora
+  const meta = nodo(id);
+  if (meta && meta.nivel < NIVEL_HOJA) {
+    if (!meta.hijos.length) {
+      const filas = await cargarHijos(estado.cargo, id);
+      if (filas.length) agregarHijos(id, filas);
+    }
+    if (nodo(id).hijos.length) estado.expandidos.add(id);
+  }
+
+  ancla = null;
+  marcar(id);                     // resaltada, sin abrir su ficha
+  pintar();
 }
 
 /** Repliega la rama entera, no solo su primer nivel. */
