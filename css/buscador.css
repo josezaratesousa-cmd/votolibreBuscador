@@ -128,11 +128,28 @@
   border-radius:20px;padding:3px 10px;white-space:nowrap;
 }
 
-/* sugerencias en reposo: pastillas, no una lista de opciones */
-.bs-sug{display:flex;flex-wrap:wrap;gap:7px;padding:4px 24px 22px}
-.bs-sug button{
-  font-family:var(--font-a);font-size:13px;color:var(--text3);
-  background:var(--bg3);border:1px solid transparent;border-radius:20px;
-  padding:7px 14px;cursor:pointer;
+/* historial: pastillas truncadas, para que una consulta larga no
+   empuje el ancho del cajon */
+.bs-hist{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:4px 24px 22px}
+.bs-hist .eti{
+  font-family:var(--font-b);font-size:9px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text3);width:100%;margin-bottom:2px;
 }
-.bs-sug button:hover{border-color:var(--border);color:var(--text)}
+.bs-pill{
+  display:inline-flex;align-items:center;
+  background:var(--bg3);border:1px solid transparent;border-radius:20px;
+  max-width:100%;overflow:hidden;
+}
+.bs-pill:hover{border-color:var(--border)}
+.bs-pill > button{
+  font-family:var(--font-a);font-size:13px;color:var(--text3);
+  background:none;border:none;cursor:pointer;padding:7px 4px 7px 14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bs-pill:hover > button{color:var(--text)}
+.bs-pill .x{
+  padding:7px 11px 7px 6px;font-size:10px;color:var(--text3);
+  background:none;border:none;cursor:pointer;opacity:0;transition:opacity .15s;
+}
+.bs-pill:hover .x{opacity:1}
+.bs-pill .x:hover{color:var(--bad)}

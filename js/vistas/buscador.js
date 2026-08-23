@@ -72,6 +72,8 @@ export function montar() {
       if (barra) barra.remove();
       return;
     }
+    const olv = e.target.closest('[data-olvidar]');
+    if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
     const ej = e.target.closest('[data-ejemplo]');
     if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
     const op = e.target.closest('[data-accion]');
@@ -111,19 +113,45 @@ function aviso(txt) {
 }
 
 /* ── pantallas ─────────────────────────────────────────────── */
-const EJEMPLOS = [
-  ['UNIDAD',  'el colegio bilingüe de Arraiján'],
-  ['UNIDAD',  'zonas indígenas'],
-  ['RANKING', 'dónde se pierden votos'],
-  ['RANKING', 'distritos con menor participación'],
-];
+/* ── historial ──────────────────────────────────────────────────
+   En reposo se muestran las ultimas busquedas del propio usuario, no
+   una lista de ejemplos: los ejemplos se leen como un menu cerrado de
+   lo que el buscador admite, y aqui admite casi cualquier cosa.
+   ─────────────────────────────────────────────────────────────── */
+const CLAVE_HIST = 'vl-pa-historial';
+const MAX_HIST = 8;
+const CORTE = 34;          // caracteres antes de truncar la pastilla
+
+function historial() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_HIST) || '[]'); }
+  catch { return []; }
+}
+function recordar(q) {
+  q = (q || '').trim();
+  if (q.length < 3) return;
+  const h = historial().filter(x => x.toLowerCase() !== q.toLowerCase());
+  h.unshift(q);
+  try { localStorage.setItem(CLAVE_HIST, JSON.stringify(h.slice(0, MAX_HIST))); } catch {}
+}
+function olvidar(q) {
+  try {
+    localStorage.setItem(CLAVE_HIST,
+      JSON.stringify(historial().filter(x => x !== q)));
+  } catch {}
+}
 
 function inicio() {
   // En reposo no se listan "opciones de búsqueda": son sugerencias sueltas,
   // como las de un buscador, para dar una idea de lo que se puede preguntar.
-  cuerpo.innerHTML = `<div class="bs-sug">
-    ${EJEMPLOS.map(([, t]) =>
-      `<button data-ejemplo="${esc(t)}">${esc(t)}</button>`).join('')}
+  const h = historial();
+  if (!h.length) { cuerpo.innerHTML = ''; return; }
+  cuerpo.innerHTML = `<div class="bs-hist">
+    <span class="eti">Recientes</span>
+    ${h.map(t => `<span class="bs-pill">
+        <button data-ejemplo="${esc(t)}" title="${esc(t)}">${
+          esc(t.length > CORTE ? t.slice(0, CORTE - 1) + '…' : t)}</button>
+        <button class="x" data-olvidar="${esc(t)}" title="Quitar">✕</button>
+      </span>`).join('')}
   </div>`;
 }
 
@@ -168,8 +196,6 @@ function pintar(d) {
       <div class="bs-vacio">
         <p>La fuente son los resultados oficiales del Tribunal Electoral:
            votos, padrón y participación por unidad.</p>
-        <div class="bs-ejem">${EJEMPLOS.map(([k, t]) =>
-          `<button data-ejemplo="${esc(t)}"><i>${k}</i>${esc(t)}</button>`).join('')}</div>
       </div>`;
     return;
   }
@@ -260,7 +286,12 @@ async function consultar(q, accion) {
         <p>${esc(d.error || 'Error ' + r.status)}</p></div>`;
       return;
     }
-    if (ultima === q) pintar(d);
+    if (ultima === q) {
+      pintar(d);
+      // solo se recuerda lo que llevo a algo: guardar los tanteos a medio
+      // escribir llenaria el historial de basura
+      if ((d.resultados || []).length) recordar(q);
+    }
   } catch (e) {
     cuerpo.innerHTML = `<div class="bs-vacio"><h4>Sin conexión con el buscador</h4>
       <p>${esc(e.message)}</p></div>`;
