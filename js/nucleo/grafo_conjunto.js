@@ -18,6 +18,13 @@ import * as C from './conjunto.js';
 export const RAIZ = '__busqueda';
 const PREFIJO_GRUPO = '__prov:';
 
+/* Padres originales de los nodos REALES que se cuelgan del conjunto.
+   Un distrito del árbol ya existe en estado.nodos con sus corregimientos;
+   si se sustituye por un nodo sintético se quedan sin hijos y al navegar a
+   él el bloom dice "sin desglose". Se reutiliza el nodo real y solo se le
+   cambia el padre, que se restaura al limpiar.
+const padresPrevios = new Map();
+
 /** A partir de cuántas unidades conviene agrupar por provincia. */
 const AGRUPAR_DESDE = 12;
 
@@ -48,6 +55,11 @@ export function limpiar() {
   Object.keys(estado.nodos).forEach(id => {
     if (id === RAIZ || id.startsWith(PREFIJO_GRUPO)) delete estado.nodos[id];
   });
+  padresPrevios.forEach((padre, id) => {
+    const n = estado.nodos[id];
+    if (n) n.padre = padre;
+  });
+  padresPrevios.clear();
 }
 
 /**
@@ -76,8 +88,15 @@ export function construir() {
   const grupos = {};
 
   us.forEach(u => {
-    const n = sintetico(u);
-    estado.nodos[n.id] = n;
+    // Si la unidad ya está en el árbol se reutiliza TAL CUAL: tiene sus
+    // hijos y su vector reales. Solo se le cambia el padre.
+    let n = estado.nodos[u.geo_id];
+    if (n) {
+      if (!padresPrevios.has(n.id)) padresPrevios.set(n.id, n.padre);
+    } else {
+      n = sintetico(u);
+      estado.nodos[n.id] = n;
+    }
     raiz.el += n.el; raiz.em += n.em; raiz.bl += n.bl; raiz.nl += n.nl;
     n.vec.forEach((v, k) => raiz.vec[k] += v);
 
