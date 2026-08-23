@@ -325,3 +325,16 @@
   letter-spacing:.11em;text-transform:uppercase;color:var(--yellow-d);
 }
 .bs-pill .x{align-self:stretch}
+
+/* ver mas resultados */
+.bs-mas-fila{
+  display:flex;gap:8px;align-items:center;justify-content:center;
+  padding:14px 20px 18px;border-top:1px solid var(--border);
+}
+.bs-mas-fila button{
+  font-family:var(--font-a);font-size:13px;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  border-radius:8px;padding:7px 15px;
+}
+.bs-mas-fila button:hover{border-color:var(--yellow-d);color:var(--text)}
+.bs-mas-fila .todos{border-style:dashed}

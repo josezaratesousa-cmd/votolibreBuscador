@@ -33,7 +33,7 @@ if ($q === '') {
 }
 
 $carga = ['q' => $q, 'eleccion' => 'PA2024',
-          'limite' => min(60, max(1, (int)($cuerpo['limite'] ?? 12)))];
+          'limite' => min(200, max(1, (int)($cuerpo['limite'] ?? 12)))];
 foreach (['ambito', 'accion', 'filtro'] as $opt) {
     if (!empty($cuerpo[$opt])) $carga[$opt] = (string)$cuerpo[$opt];
 }

@@ -118,6 +118,8 @@ export function montar() {
     if (e.target.closest('[data-vermas]')) { panelHistorial(); return; }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
+    const mas = e.target.closest('[data-mas]');
+    if (mas) { consultar(ultima, null, filtroActual, +mas.dataset.mas); return; }
     const fl = e.target.closest('[data-filtro]');
     if (fl) { consultar(ultima, null, fl.dataset.filtro || null); return; }
     const ej = e.target.closest('[data-ejemplo]');
@@ -548,11 +550,25 @@ function pintar(d) {
          <span class="bs-nota">${hay ? `Ya hay ${hay} en la selección` : 'Selección vacía'}</span>
        </div>`;
 
+  // Cuantos CUMPLEN, no cuantos se ven: en observacion electoral no es lo
+  // mismo que haya 4 mesas raras a que haya 200, y con "12 resultados" a
+  // secas esa diferencia se perdia.
+  const total = d.total || n;
+  const hayMas = total > n;
+  const cabecera = hayMas
+    ? `${n} de ${total} resultados`
+    : `${n} resultado${n === 1 ? '' : 's'}`;
+
   cuerpo.innerHTML = cab + acciones + barraAcotar(d) +
-    `<div class="bs-grupo">${n} resultado${n === 1 ? '' : 's'}${
+    `<div class="bs-grupo">${cabecera}${
       i.metrica ? ` · <span class="ord">ordenados por ${esc(i.metrica.replace('pct_', '% ').replace('_', ' '))}</span>` : ''}</div>` +
     (n ? d.resultados.map(r => filaUnidad(r, i.metrica)).join('')
-       : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`);
+       : `<div class="bs-vacio"><p>Sin coincidencias.</p></div>`) +
+    (hayMas ? `<div class="bs-mas-fila">
+         <button data-mas="${Math.min(total, n + 25)}">Ver 25 más</button>
+         <button class="todos" data-mas="${Math.min(total, 200)}">Ver los ${
+           total > 200 ? 'primeros 200' : total}</button>
+       </div>` : '');
 }
 
 /**
@@ -570,9 +586,12 @@ async function mostrarConjunto() {
   }
 }
 
-async function consultar(q, accion, filtro) {
+let filtroActual = null;
+
+async function consultar(q, accion, filtro, limite) {
   q = (q || '').trim();
   ultima = q;
+  filtroActual = filtro || null;
   refrescarLimpiar();
   if (q.length < 2) { reposo(); return; }
   caja.classList.add('escrito');
@@ -580,7 +599,7 @@ async function consultar(q, accion, filtro) {
   try {
     const r = await fetch('api/buscar.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q, limite: 12, accion: accion || undefined,
+      body: JSON.stringify({ q, limite: limite || 12, accion: accion || undefined,
                              filtro: filtro || undefined }),
     });
     const d = await r.json();
