@@ -169,20 +169,11 @@ export function construir() {
     return nd;
   })(raiz);
 
-  // Tramos de paso: un eslabón con un solo hijo que es otro eslabón no
-  // aporta nada y alarga el grafo. Se funde con el siguiente conservando la
-  // ruta en el nombre.
-  Object.values(estado.nodos).forEach(nd => {
-    if (!nd || !nd.esCadena || nd.hijos.length !== 1) return;
-    const hijo = estado.nodos[nd.hijos[0]];
-    if (!hijo || !hijo.esCadena) return;
-    const abuelo = estado.nodos[nd.padre];
-    if (!abuelo) return;
-    hijo.nombre = `${nd.nombre} › ${hijo.nombre}`;
-    hijo.padre = abuelo.id;
-    abuelo.hijos = abuelo.hijos.map(x => x === nd.id ? hijo.id : x);
-    delete estado.nodos[nd.id];
-  });
+  // Los tramos que no bifurcan estuvieron fusionados un rato -- provincia,
+  // distrito y corregimiento en un solo nodo "PANAMÁ › PANAMÁ › TOCUMEN" --
+  // para acortar el grafo. Se quitó: con una mesa o un centro elegidos, esa
+  // fusión se comía la ascendencia entera y solo quedaba el último tramo,
+  // que es justo lo que se quería ver desplegado.
 
   abrirCadena();
   return RAIZ;
