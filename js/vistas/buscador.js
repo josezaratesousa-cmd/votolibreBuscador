@@ -470,8 +470,13 @@ function pintar(d) {
   // tres restricciones a la vez, si el usuario no las ve no sabe cuáles se
   // aplicaron ni por qué faltan resultados.
   const p = d.pistas || {};
-  const cond = (p.condiciones || []).map(c => esc(c.texto));
+  // El conector importa: con "y" hay que cumplir las dos, con "o" basta una.
+  // Sin verlo, dos filtros y un resultado corto no se distinguen de un
+  // filtro mal entendido.
+  const cond = (p.condiciones || []).map((c, i) =>
+    (i && c.union ? '<em>o</em> ' : i ? '<em>y</em> ' : '') + esc(c.texto));
   if (p.ambito) cond.unshift('en ' + esc(p.ambito.nombre));
+  if (p.tipo) cond.unshift('tipo: ' + esc(p.tipo));
   const cab = `<div class="bs-tira"><span class="eti">Voy a</span>
       <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>
       ${cond.length ? `<div class="bs-cond"><span class="eti">Filtrando</span>${

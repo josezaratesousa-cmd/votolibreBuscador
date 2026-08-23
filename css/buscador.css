@@ -300,3 +300,8 @@
 }
 .hp-quitar:hover{background:var(--bg3);border-color:var(--border);color:var(--bad)}
 .hp-vacio{padding:22px 8px;font-size:13px;color:var(--text3)}
+/* el conector, dentro de la pastilla pero destacado */
+.bs-chip em{
+  font-style:normal;color:var(--yellow-d);font-weight:600;
+  text-transform:uppercase;font-size:9px;letter-spacing:.08em;margin-right:2px;
+}
