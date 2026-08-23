@@ -74,14 +74,10 @@ async function iniciar() {
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
   Conj.suscribir(() => {
     mapa.pintar();
-    // Si hay selección y la vista sigue siendo la nacional, se lleva al
-    // conjunto. Esto lo hace ya quien añade, pero si esa llamada falla las
-    // cifras de arriba se quedan siendo las del país mientras el panel
-    // muestra la selección: dos verdades distintas en la misma pantalla.
-    if (Conj.cuantos() && estado.actual === 'PA') {
-      const raiz = grafoConj.construir();
-      if (raiz) { navegar(raiz); grafoConj.abrirCadena(); }
-    }
+    bloom.pintar();     // el mensaje de "N unidades seleccionadas" se actualiza
+    // No se navega al conjunto por añadir: la selección se arma y luego se
+    // elige cómo verla. Dibujar sin que nadie lo pida daba una vista a
+    // medias que no se entendía.
   });
 
   addEventListener('resize', debounce(() => bloom.reencuadrar(), 250));

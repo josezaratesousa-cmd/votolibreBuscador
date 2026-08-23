@@ -141,20 +141,11 @@ export function montar(cont) {
 
   nada = document.createElement('div');
   nada.className = 'bloom-nada';
-  nada.innerHTML = `
-    <svg viewBox="0 0 120 84" width="150" height="105" fill="none"
-         stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-      <circle cx="60" cy="42" r="13"/>
-      <circle cx="24" cy="20" r="7"/><circle cx="98" cy="22" r="6"/>
-      <circle cx="20" cy="64" r="6"/><circle cx="96" cy="66" r="8"/>
-      <path d="M49 35 32 25M71 36 92 27M50 50 26 60M72 49 89 61" opacity=".55"/>
-    </svg>
-    <h3>Elige una provincia en el mapa</h3>
-    <p>Se abrirá aquí el desglose: distritos, corregimientos, centros y mesas.
-       También puedes <button id="nadaBuscar">buscar o preguntar</button>.</p>`;
   cont.appendChild(nada);
-  nada.querySelector('#nadaBuscar').onclick = () =>
-    document.getElementById('btnBuscar')?.click();
+  nada.addEventListener('click', e => {
+    if (e.target.closest('#nadaBuscar')) document.getElementById('btnBuscar')?.click();
+    if (e.target.closest('#nadaVer')) document.querySelector('.cj-graficar')?.click();
+  });
   lienzo = cont.querySelector('#lienzo');
   cargador = cont.querySelector('#bloomCargando');
   cargadorTxt = cont.querySelector('#bloomCargandoTxt');
@@ -560,6 +551,30 @@ export async function aplicarVista(obj) {
   if (perdidos) aviso(`Vista restaurada · ${perdidos} nodo(s) del archivo ya no existen`);
 }
 
+/** Qué decir cuando no hay grafo: depende de si ya hay algo seleccionado. */
+function pintarNada() {
+  if (!nada) return;
+  const n = C.cuantos();
+  const grafo = `
+    <svg viewBox="-60 -60 120 120" width="140" height="140" fill="none"
+         stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M0 0 L0 -38M0 0 L36 -12M0 0 L22 31M0 0 L-22 31M0 0 L-36 -12" opacity=".5"/>
+      <circle cx="0" cy="-38" r="7"/><circle cx="36" cy="-12" r="5.5"/>
+      <circle cx="22" cy="31" r="6.5"/><circle cx="-22" cy="31" r="5"/>
+      <circle cx="-36" cy="-12" r="6"/><circle cx="0" cy="0" r="12"/>
+    </svg>`;
+
+  nada.innerHTML = n
+    ? `${grafo}
+       <h3>${n} unidad${n === 1 ? '' : 'es'} en la selección</h3>
+       <p>Elige cómo verlas en <button id="nadaVer">Grafo del resultado</button>:
+          resumido muestra cada unidad con su ruta; extendido baja hasta mesa.</p>`
+    : `${grafo}
+       <h3>Elige una provincia en el mapa</h3>
+       <p>Se abrirá aquí el desglose: distritos, corregimientos, centros y mesas.
+          También puedes <button id="nadaBuscar">buscar o preguntar</button>.</p>`;
+}
+
 /* ── despliegue completo de una rama ─────────────────────────────
    "Expandir" desde el panel de la seleccion: baja hasta mesa cargando por
    el camino los niveles que no estan en el arbol estatico. Con tope: un
@@ -696,7 +711,7 @@ export function pintar() {
   document.body.classList.toggle('con-bloom', abierto);
   // En vista nacional el bloom se ocultaba y quedaba una franja en blanco
   // bajo el mapa sin explicar por qué. Mejor decir qué falta hacer.
-  if (nada) nada.hidden = abierto;
+  if (nada) { nada.hidden = abierto; if (!abierto) pintarNada(); }
   if (!abierto) return;
 
   const clave = `${estado.cargo}|${raiz.id}`;

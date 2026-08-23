@@ -586,16 +586,19 @@ function pintar(d) {
  * el reparto de votos, se arma el grafo y se navega a él -- el mapa marca
  * dónde caen las unidades y el panel izquierdo muestra el agregado.
  */
+/**
+ * Añadir a la selección NO dibuja nada.
+ *
+ * Antes se pintaba el grafo al vuelo y salía una vista a medias -- una
+ * hilera de provincias sin las unidades elegidas -- que no se entendía ni
+ * era lo que nadie había pedido. La selección se arma primero; cómo verla
+ * se elige después, en el menú del botón amarillo.
+ */
 async function mostrarConjunto() {
   if (!C.cuantos()) return;
-  const raiz = G.construir();
-  if (raiz) { navegar(raiz); G.abrirCadena(); }
-  if (await C.completarVectores()) {   // llega el reparto: se rehace con datos
-    G.construir();
-    navegar(raiz);
-    G.abrirCadena();
-  }
+  await C.completarVectores();   // deja las cifras listas para cuando se pida
 }
+
 
 let filtroActual = null;
 
