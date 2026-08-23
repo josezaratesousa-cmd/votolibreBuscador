@@ -393,6 +393,7 @@ async function alternar(nd) {
   if (!nd.hijos.length) {
     if (nd.nivel >= NIVEL_HOJA || cargando.has(nd.id)) return;
     cargando.add(nd.id);
+    pintar();                    // para que el nodo muestre que esta cargando
     sub.textContent = `cargando ${HIJOS[nd.nivel].toLowerCase()} de ${nd.nombre}…`;
     const filas = await cargarHijos(estado.cargo, nd.id);
     cargando.delete(nd.id);
@@ -1043,6 +1044,23 @@ export function pintar() {
   // Hoja de papel con la esquina doblada. Se dibuja con el MISMO radio que
   // tendría el círculo: el tamaño sigue diciendo cuántos votos hay, y lo que
   // cambia es la forma, no la magnitud.
+  // Un nodo que esta pidiendo sus hijos al API tarda unos segundos y hasta
+  // ahora no lo decia: parecia que el clic no habia hecho nada. Se le pone
+  // un anillo que gira, en el propio nodo y no en una esquina de la
+  // pantalla, que es donde se esta mirando.
+  node.filter(d => cargando.has(d.id))
+    .append('circle')
+    .attr('class', 'nodo-cargando')
+    .attr('r', d => d.r + 6)
+    .attr('fill', 'none')
+    .attr('stroke', oro)
+    .attr('stroke-width', 2.4)
+    .attr('stroke-linecap', 'round')
+    .attr('stroke-dasharray', d => {
+      const c = 2 * Math.PI * (d.r + 6);
+      return `${c * .28} ${c * .72}`;      // un arco de vuelta
+    });
+
   // Lo seleccionado se marca aparte de la forma: la forma dice QUE ES, el
   // anillo dice QUE LO ELEGISTE. Una mesa seleccionada lleva las dos cosas.
   node.filter(d => d.tipo === 'H' && estado.seleccion === d.id)

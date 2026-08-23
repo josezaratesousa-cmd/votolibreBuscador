@@ -233,3 +233,15 @@
 @media(prefers-reduced-motion:reduce){
   .bc-rama,.bc-rama circle,.bc-centro{animation:none}
 }
+
+/* Nodo pidiendo sus hijos: el anillo gira sobre el propio nodo. Antes solo
+   se avisaba en la barra de arriba, donde nadie mira mientras espera a que
+   se abra lo que acaba de pulsar. */
+@keyframes nodo-girar{to{transform:rotate(360deg)}}
+.nodo-cargando{
+  transform-origin:center;
+  animation:nodo-girar 1s linear infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .nodo-cargando{animation:none;opacity:.6}
+}
