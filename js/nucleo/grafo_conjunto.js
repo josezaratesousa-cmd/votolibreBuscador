@@ -22,7 +22,7 @@ const PREFIJO_GRUPO = '__prov:';
    Un distrito del árbol ya existe en estado.nodos con sus corregimientos;
    si se sustituye por un nodo sintético se quedan sin hijos y al navegar a
    él el bloom dice "sin desglose". Se reutiliza el nodo real y solo se le
-   cambia el padre, que se restaura al limpiar.
+   cambia el padre, que se restaura al limpiar. */
 const padresPrevios = new Map();
 
 /** A partir de cuántas unidades conviene agrupar por provincia. */
