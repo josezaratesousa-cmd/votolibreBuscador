@@ -34,6 +34,7 @@ const cargando = new Set();   // ids con una peticion de hijos en vuelo
    sin restriccion. */
 let caminoUnico = null;
 let cadenaVista = null;   // ids de la cadena de padres, para pintarla aparte
+const R_ACTA = 13;        // las actas no escalan: son documentos, no magnitudes
 
 /* ── memoria del lienzo ─────────────────────────────────────────
    El grafo se comporta como un tablero: lo ya colocado no se mueve.
@@ -765,6 +766,10 @@ export function pintar() {
   });
   nodes.forEach(d => {
     if (d.tipo === 'C') { d.r = 24; return; }
+    // Un acta es un documento, no una magnitud: todas del mismo tamaño y lo
+    // bastante grande para que su porcentaje quepa dentro. Escaladas por
+    // votos, las pequeñas quedaban como sellos ilegibles.
+    if (d.nd.nivel >= NIVEL_HOJA) { d.r = R_ACTA; return; }
     const k = tope(d.depth);
     d.r = estado.tamanoNodo === 'igual'
       ? Math.max(4.5, 12 - (d.depth - 1) * 2)
@@ -916,7 +921,8 @@ export function pintar() {
   const acta = node.filter(esActa);
   acta.append('path')
     .attr('d', d => {
-      const w = d.r * 1.55, h = d.r * 1.95, x = -w / 2, y = -h / 2, dob = d.r * .62;
+      const r = R_ACTA;
+      const w = r * 1.55, h = r * 1.95, x = -w / 2, y = -h / 2, dob = r * .62;
       return `M${x} ${y} H${x + w - dob} L${x + w} ${y + dob} V${y + h} `
            + `H${x} Z`;
     })
@@ -928,7 +934,8 @@ export function pintar() {
   // el doblez, para que se lea como papel y no como un rectángulo cortado
   acta.append('path')
     .attr('d', d => {
-      const w = d.r * 1.55, x = -w / 2, y = -d.r * 1.95 / 2, dob = d.r * .62;
+      const r = R_ACTA;
+      const w = r * 1.55, x = -w / 2, y = -r * 1.95 / 2, dob = r * .62;
       return `M${x + w - dob} ${y} V${y + dob} H${x + w} Z`;
     })
     .attr('fill', 'rgba(0,0,0,.16)')
