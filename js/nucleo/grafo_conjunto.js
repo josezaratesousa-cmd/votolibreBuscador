@@ -177,12 +177,21 @@ export function construir() {
     delete estado.nodos[nd.id];
   });
 
-  // toda la cadena nace desplegada: es la ruta, no algo que haya que abrir
+  abrirCadena();
+  return RAIZ;
+}
+
+/**
+ * La cadena nace desplegada: es la ruta, no algo que haya que abrir.
+ *
+ * Va aparte porque `navegar()` limpia los desplegados, y construir() se
+ * llama ANTES de navegar -- así que lo que marcaba se perdía y el grafo se
+ * quedaba en el primer nivel de eslabones, o sea en provincias.
+ */
+export function abrirCadena() {
   Object.values(estado.nodos).forEach(nd => {
     if (nd && nd.esCadena) estado.expandidos.add(nd.id);
   });
-
-  return RAIZ;
 }
 
 export const esGrafoConjunto = id =>

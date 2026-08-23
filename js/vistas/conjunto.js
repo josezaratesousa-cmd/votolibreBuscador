@@ -172,6 +172,7 @@ async function verConjunto(extendido) {
   if (!raiz) return;
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
   navegar(raiz);
+  G.abrirCadena();          // navegar limpia los desplegados
   if (extendido) await B.expandirRama(raiz);
   B.mostrarCargador(false);
   B.reencuadrar();

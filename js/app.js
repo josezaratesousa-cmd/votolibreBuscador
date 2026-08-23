@@ -80,7 +80,7 @@ async function iniciar() {
     // muestra la selección: dos verdades distintas en la misma pantalla.
     if (Conj.cuantos() && estado.actual === 'PA') {
       const raiz = grafoConj.construir();
-      if (raiz) navegar(raiz);
+      if (raiz) { navegar(raiz); grafoConj.abrirCadena(); }
     }
   });
 

@@ -529,7 +529,7 @@ export async function aplicarVista(obj) {
   if (!nodo(obj.raiz)) { aviso(`La unidad ${obj.raiz} ya no existe`); return; }
 
   navegar(obj.raiz);                 // limpia posiciones y ramas
-  if (obj.conjunto) G.construir();   // repone los grupos, que nacen desplegados
+  if (obj.conjunto) { G.construir(); G.abrirCadena(); }
   estado.etiquetaNodo = obj.etiqueta || estado.etiquetaNodo;
   estado.tamanoNodo   = obj.tamano   || estado.tamanoNodo;
   estado.ocultos      = new Set(obj.ocultos || []);

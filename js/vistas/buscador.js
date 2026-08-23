@@ -589,10 +589,11 @@ function pintar(d) {
 async function mostrarConjunto() {
   if (!C.cuantos()) return;
   const raiz = G.construir();
-  if (raiz) navegar(raiz);
+  if (raiz) { navegar(raiz); G.abrirCadena(); }
   if (await C.completarVectores()) {   // llega el reparto: se rehace con datos
     G.construir();
     navegar(raiz);
+    G.abrirCadena();
   }
 }
 
