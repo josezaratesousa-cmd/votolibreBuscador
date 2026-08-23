@@ -48,15 +48,6 @@ export function montar(sidebar) {
       if (raiz) navegar(raiz);
       return;
     }
-    const acc = e.target.closest('[data-acc]');
-    if (acc) {
-      const { acc: accion, id } = acc.dataset;
-      cerrarMenu();
-      if (accion === 'ver') seleccionar(id);
-      else if (accion === 'exp') expandirCon(acc, id);
-      else B.contraerRama(id);
-      return;
-    }
     const ir = e.target.closest('[data-ir]');
     if (ir) {
       // Antes navegaba a esa unidad, y eso deshacía el conjunto: cambiaba la
@@ -97,18 +88,29 @@ function abrirMenu(ev, id) {
   // pero una rama puede tener nietos abiertos sin estarlo ella misma.
   m.innerHTML = `
     ${hoja ? '' : `
-      <button data-acc="con" data-id="${esc(id)}"><i>⊖</i>Contraer</button>
-      <button data-acc="exp" data-id="${esc(id)}"><i>⊕</i>Expandir
-        <em>hasta mesa</em></button>
+      <button data-acc="con"><i>⊖</i>Grafo resumido</button>
+      <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>
       <div class="cj-sep"></div>`}
-    <button data-acc="ver" data-id="${esc(id)}"><i>▤</i>Ver resultado</button>`;
+    <button data-acc="ver"><i>▤</i>Ver resultados</button>`;
   m.style.visibility = 'hidden';
   document.body.appendChild(m);
   const r = m.getBoundingClientRect();
   m.style.left = Math.min(ev.clientX + 8, innerWidth - r.width - 10) + 'px';
   m.style.top = Math.max(8, Math.min(ev.clientY - 8, innerHeight - r.height - 10)) + 'px';
   m.style.visibility = '';
-  m.addEventListener('click', e => e.stopPropagation());
+  // El menu vive en <body>, no dentro del panel: la delegacion de eventos
+  // del panel no lo alcanzaba nunca y ninguna opcion hacia nada. Escucha
+  // sus propios clics.
+  m.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = e.target.closest('[data-acc]');
+    if (!b) return;
+    const accion = b.dataset.acc;
+    cerrarMenu();
+    if (accion === 'ver') seleccionar(id);
+    else if (accion === 'exp') expandirCon(b, id);
+    else B.contraerRama(id);
+  });
 }
 
 addEventListener('click', e => { if (!e.target.closest('.cj-menu')) cerrarMenu(); });
