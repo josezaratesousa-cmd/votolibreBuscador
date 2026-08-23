@@ -144,7 +144,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
 async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
-  B.cargando(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
+  B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
   navegar(id);
   try {
     if (extendido) await B.expandirRama(id);
@@ -154,7 +154,7 @@ async function verUnidad(id, extendido) {
     B.reencuadrar();
     lienzoArriba();
   } finally {
-    B.cargando(false);
+    B.mostrarCargador(false);
     if (fila) fila.classList.remove('cargando');
   }
 }
@@ -163,10 +163,10 @@ async function verUnidad(id, extendido) {
 async function verConjunto(extendido) {
   const raiz = G.construir();
   if (!raiz) return;
-  B.cargando(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
+  B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
   navegar(raiz);
   if (extendido) await B.expandirRama(raiz);
-  B.cargando(false);
+  B.mostrarCargador(false);
   B.reencuadrar();
   lienzoArriba();
 }

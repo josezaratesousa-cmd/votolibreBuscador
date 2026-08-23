@@ -26,7 +26,7 @@ import { suscribir } from '../nucleo/estado.js';
 
 let wrap, nada, cargador, cargadorTxt, lienzo, chips, sub, migas, btnColapsar, btnReacomodar,
     btnFiltro, btnFiltroTxt, sim = null;
-const cargando = new Set();
+const cargando = new Set();   // ids con una peticion de hijos en vuelo
 
 /* ── memoria del lienzo ─────────────────────────────────────────
    El grafo se comporta como un tablero: lo ya colocado no se mueve.
@@ -51,7 +51,7 @@ export function reacomodar() {
  * Aviso de trabajo en curso. Expandir una rama grande pide cientos de nodos
  * al API y el lienzo se queda quieto: sin esto parece colgado.
  */
-export function cargando(activo, texto) {
+export function mostrarCargador(activo, texto) {
   if (!cargador) return;
   if (texto) cargadorTxt.textContent = texto;
   cargador.hidden = !activo;
@@ -562,13 +562,13 @@ export async function expandirRama(id) {
   // Por NIVELES, no nodo a nodo: los hijos de un mismo nivel se piden a la
   // vez. Un distrito puede tener 20 corregimientos y 200 centros; en serie
   // eran cientos de peticiones encadenadas y parecia que no hacia nada.
-  cargando(true, `Desplegando ${raizRama.nombre}…`);
+  mostrarCargador(true, `Desplegando ${raizRama.nombre}…`);
   let nivel = [raizRama], total = 0, cortado = false;
 
   while (nivel.length && !cortado) {
     const pendientes = nivel.filter(n => n.nivel < NIVEL_HOJA && !n.hijos.length);
     if (pendientes.length) {
-      cargando(true, `Cargando ${pendientes.length} unidad(es)…`);
+      mostrarCargador(true, `Cargando ${pendientes.length} unidad(es)…`);
       const tandas = await Promise.all(
         pendientes.map(n => cargarHijos(estado.cargo, n.id).catch(() => [])));
       pendientes.forEach((n, i) => { if (tandas[i].length) agregarHijos(n.id, tandas[i]); });
@@ -590,7 +590,7 @@ export async function expandirRama(id) {
   while (p) { estado.expandidos.add(p); p = (nodo(p) || {}).padre; }
 
   ancla = null;            // el grafo crecio: se reencuadra
-  cargando(false);
+  mostrarCargador(false);
   pintar();
   aviso(cortado ? `Rama muy grande: se paro en ${total} nodos`
                 : `${total} nodos desplegados`);
