@@ -130,7 +130,8 @@ export function hijosVisibles(id = estado.actual) {
   const n = estado.nodos[id];
   if (!n) return [];
   return n.hijos.map(h => estado.nodos[h])
-    .filter(h => h && h.el > 0 && !estado.ocultos.has(ganador(h)));
+    // mismo criterio que el bloom: vacio es no tener padron ni votantes ni votos
+    .filter(h => h && (h.el > 0 || h.em > 0 || (h.vec && h.vec.some(v => v > 0))) && !estado.ocultos.has(ganador(h)));
 }
 
 /** Color y opacidad de una unidad según la métrica activa. */

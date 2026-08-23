@@ -632,7 +632,10 @@ export function pintar() {
 
   // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
   // el conjunto seleccionado, no los hijos territoriales
-  const directos = raiz.hijos.map(h => nodo(h)).filter(h => h && h.el > 0);
+  // vacio = sin padron NI votantes NI votos. Las carceles vienen con
+  // padron 0 pero con votos: filtrarlas por padron las borraba del grafo.
+  const directos = raiz.hijos.map(h => nodo(h))
+    .filter(h => h && (h.el > 0 || h.em > 0 || (h.vec && h.vec.some(v => v > 0))));
   pintarMigas(raiz);
   btnColapsar.hidden = estado.expandidos.size === 0;
   btnReacomodar.hidden = pos.size === 0;
