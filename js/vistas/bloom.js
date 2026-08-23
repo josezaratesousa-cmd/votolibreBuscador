@@ -38,6 +38,10 @@ let cadenaVista = null;   // ids de la cadena de padres, para pintarla aparte
    contexto. Sus hijos se dibujan aunque no estuvieran en la ruta: la
    restricción se AMPLÍA con lo que se abre, no se levanta entera. */
 const abiertoManual = new Set();
+/* Unidad que sostiene el contenido en una vista en contexto: cierra la
+   columna de ascendencia, para que la línea termine en ella y sus hijos
+   salgan a su derecha en vez de rodearla. */
+let anclaVista = null;
 const R_ACTA = 13;        // las actas no escalan: son documentos, no magnitudes
 
 /* ── memoria del lienzo ─────────────────────────────────────────
@@ -80,6 +84,7 @@ export function mostrarCargador(activo, texto) {
 export function verTodo() {
   caminoUnico = null;
   cadenaVista = null;
+  anclaVista = null;
   abiertoManual.clear();
 }
 
@@ -726,6 +731,7 @@ export async function verEnContexto(id, hastaLaHoja = false) {
     nd.hijos.forEach(h => { permitidos.add(h); if (hastaLaHoja) bajar(h); });
   })(id);
   caminoUnico = permitidos;
+  anclaVista = id;
   cadenaVista = new Set(c.map(n => n.id));
   if (enSeleccion) c.forEach(n => cadenaVista.add('__c:' + n.id));
   abiertoManual.clear();       // vista nueva: se parte solo de la ruta
@@ -771,6 +777,7 @@ export function pintar() {
     pos.clear(); escala = 1; ancla = null; claveLienzo = clave;
     caminoUnico = null;          // otra vista, se vuelve al grafo completo
     cadenaVista = null;
+    anclaVista = null;
     abiertoManual.clear();
   }
 
@@ -895,10 +902,11 @@ export function pintar() {
   // raiz al ultimo eslabon, y lo demas se reparte a su derecha.
   const columna = nodes
     .filter(d => d.tipo === 'C' || String(d.id).startsWith('__c:') ||
-                 (cadenaVista && cadenaVista.has(d.id)))
+                 (cadenaVista && cadenaVista.has(d.id)) || d.id === anclaVista)
     .sort((a, b) => a.depth - b.depth);
   const SEP = 118;
   const fijados = new Set();
+  const fin = columna.length > 1 ? columna[columna.length - 1] : null;
   if (columna.length > 1) {
     const yc = H / 2;
     const x0 = Math.max(70, W / 2 - (columna.length - 1) * SEP);
@@ -918,6 +926,17 @@ export function pintar() {
     nuevos++; nuevosIds.add(d.id);
     if (fijados.has(d.id)) return;          // ya colocado en la columna
     if (d.tipo === 'C') { d.x = d.fx = W / 2; d.y = d.fy = H / 2; return; }
+    // Con columna, lo que cuelga del último eslabón arranca en abanico hacia
+    // la derecha: naciendo alrededor, la mitad cruzaba la propia cadena.
+    if (fin && d.padre === fin.id) {
+      const hs = (nodo(fin.id) || {}).hijos || [];
+      const k = Math.max(1, hs.length);
+      const i = Math.max(0, hs.indexOf(d.id));
+      const ang = -Math.PI / 2.1 + (Math.PI / 1.05) * (i + .5) / k;
+      d.x = fin.x + Math.cos(ang) * 150;
+      d.y = fin.y + Math.sin(ang) * 150;
+      return;
+    }
     const padre = porId[padreDe[d.id]];
     if (padre) {
       // reparto en abanico alrededor del padre ya colocado
@@ -956,8 +975,7 @@ export function pintar() {
     // los hijos tiran hacia el centro del lienzo y cruzan la cadena
     .force('radial', primera
       ? d3.forceRadial(d => anillo * Math.max(1, d.depth - (columna.length - 1)),
-          columna.length > 1 ? columna[columna.length - 1].x : W / 2,
-          columna.length > 1 ? columna[columna.length - 1].y : H / 2).strength(.2)
+          fin ? fin.x : W / 2, fin ? fin.y : H / 2).strength(.2)
       : null)
     // forceCollide mueve x/y a mano y se salta fx/fy: si actúa sobre los
     // nodos ya colocados los desplaza. Radio 0 para ellos = no los toca.
