@@ -249,9 +249,12 @@
    pastilla, no a ojo -- con 132px entraba media cuarta fila y se veia
    cortada. Lo que no cabe esta en el panel lateral. */
 .bs-hist{
-  --alto-pastilla:32px;
+  --alto-pastilla:42px;
   --filas:3;
-  display:flex;flex-wrap:wrap;gap:7px;padding:8px 24px 22px;
+  display:flex;flex-wrap:wrap;gap:7px;padding:8px 24px 0;
+  /* el hueco de abajo va en MARGIN: el padding entra dentro del max-height
+     y quedaba comido por el recorte, con las pastillas pegadas al borde */
+  margin-bottom:22px;
   max-height:calc(var(--alto-pastilla) * var(--filas) + 7px * (var(--filas) - 1));
   overflow:hidden;
 }
@@ -311,3 +314,14 @@
   font-style:normal;color:var(--yellow-d);font-weight:600;
   text-transform:uppercase;font-size:9px;letter-spacing:.08em;margin-right:2px;
 }
+
+/* el proceso al que pertenece la consulta, encima del texto */
+.bs-pill > button{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:5px 4px 6px 14px;line-height:1.25;
+}
+.bs-pill > button em{
+  font-style:normal;font-family:var(--font-b);font-size:8px;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--yellow-d);
+}
+.bs-pill .x{align-self:stretch}

@@ -12,7 +12,7 @@
    El ranking NUNCA lo calcula el modelo: la intención elige la métrica y
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
-import { estado, nodo, navegar, seleccionar } from '../nucleo/estado.js';
+import { estado, nodo, navegar, seleccionar, suscribir } from '../nucleo/estado.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
@@ -121,7 +121,14 @@ export function montar() {
     const fl = e.target.closest('[data-filtro]');
     if (fl) { consultar(ultima, null, fl.dataset.filtro || null); return; }
     const ej = e.target.closest('[data-ejemplo]');
-    if (ej) { entrada.value = ej.dataset.ejemplo; consultar(entrada.value); return; }
+    if (ej) {
+      entrada.value = ej.dataset.ejemplo;
+      // Una consulta guardada pertenece al proceso en que se hizo: "distritos
+      // donde ganó X" significa otra cosa en presidencial que en alcaldía.
+      // Al relanzarla se cambia el selector antes de preguntar.
+      irACargo(ej.dataset.cargo).then(() => consultar(entrada.value));
+      return;
+    }
     const op = e.target.closest('[data-accion]');
     if (op) { consultar(ultima, op.dataset.accion); return; }
     const ir = e.target.closest('[data-ir]');
@@ -151,6 +158,16 @@ export function abrir() {
 /** El texto cambia por teclado, por historial o por un ejemplo: el botón
  *  de borrar se actualiza desde aquí para no depender del evento `input`,
  *  que no se dispara cuando el valor se asigna por código. */
+/** Cambia el proceso electoral y espera a que el árbol esté cargado. */
+function irACargo(cargo) {
+  if (!cargo || cargo === estado.cargo) return Promise.resolve();
+  return new Promise(res => {
+    const off = suscribir(ev => { if (ev === 'cargo') { off(); res(); } });
+    document.dispatchEvent(new CustomEvent('vl-cargo', { detail: cargo }));
+    setTimeout(() => { off(); res(); }, 6000);
+  });
+}
+
 function refrescarLimpiar() {
   if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
 }
@@ -362,7 +379,11 @@ function inicio() {
     </div>
     <div class="bs-hist">
       ${h.map(x => `<span class="bs-pill">
-          <button data-ejemplo="${esc(x.q)}" title="${esc(x.q)}">${esc(cortar(x.q))}</button>
+          <button data-ejemplo="${esc(x.q)}" data-cargo="${esc(x.cargo || '')}"
+                  title="${esc(x.q)}">
+            <em>${esc(CARGO_ETIQUETA[x.cargo] || 'Presidencial')}</em>
+            ${esc(cortar(x.q))}
+          </button>
           <button class="x" data-olvidar="${esc(x.q)}" title="Quitar">✕</button>
         </span>`).join('')}
     </div>`;
