@@ -361,3 +361,16 @@
   min-width:52px;text-align:right;
 }
 .bs-grupo-f .m{font-family:var(--font-b);font-size:10px;color:var(--text3);min-width:150px;text-align:right}
+
+/* cambiar el criterio de agrupacion sobre la marcha */
+.bs-grupos-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bs-agrupar{display:flex;gap:5px;flex:none}
+.bs-agrupar button{
+  font-family:var(--font-a);font-size:11px;cursor:pointer;text-transform:none;
+  letter-spacing:0;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text3);border-radius:20px;padding:2px 9px;
+}
+.bs-agrupar button:hover{border-color:var(--yellow-d);color:var(--text)}
+.bs-agrupar button.on{
+  background:var(--bg3);border-color:var(--yellow-d);color:var(--text);font-weight:600;
+}

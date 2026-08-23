@@ -118,6 +118,13 @@ export function montar() {
     if (e.target.closest('[data-vermas]')) { panelHistorial(); return; }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
+    const ag = e.target.closest('[data-agrupar]');
+    if (ag) {
+      const k = ag.dataset.agrupar;
+      consultar(ultima, null, filtroActual, null,
+                String(agrupadoActual) === k ? '' : k);   // pulsar de nuevo lo quita
+      return;
+    }
     const mas = e.target.closest('[data-mas]');
     if (mas) { consultar(ultima, null, filtroActual, +mas.dataset.mas); return; }
     const fl = e.target.closest('[data-filtro]');
@@ -553,6 +560,7 @@ function pintar(d) {
   // Cuantos CUMPLEN, no cuantos se ven: en observacion electoral no es lo
   // mismo que haya 4 mesas raras a que haya 200, y con "12 resultados" a
   // secas esa diferencia se perdia.
+  agrupadoActual = d.agrupado_por != null ? String(d.agrupado_por) : agrupadoActual;
   const total = d.total || n;
   const hayMas = total > n;
   const cabecera = hayMas
@@ -576,11 +584,25 @@ function pintar(d) {
   const NOMBRE_NIVEL = {1: 'provincia', 2: 'distrito', 3: 'corregimiento',
                         4: 'centro', circuito: 'circuito', tipo: 'tipo'};
   const gr = d.grupos || [];
-  const bloqueGrupos = gr.length ? `
+  // Se puede cambiar el criterio sobre la marcha: quien pregunta no siempre
+  // sabe de antemano si lo revelador es el distrito o la provincia, y
+  // reescribir la pregunta entera para probarlo es una barrera tonta.
+  const nivelMin = Math.min(...(d.resultados || []).map(r => r.nivel), 5);
+  const opciones = [[1, 'provincia'], [2, 'distrito'], [3, 'corregimiento'],
+                    [4, 'centro'], ['circuito', 'circuito'], ['tipo', 'tipo']]
+    .filter(([k]) => typeof k !== 'number' || k < nivelMin);
+  const chips = opciones.map(([k, n]) =>
+    `<button data-agrupar="${k}" class="${String(d.agrupado_por) === String(k) ? 'on' : ''}"
+     >${n}</button>`).join('');
+
+  const bloqueGrupos = (gr.length || d.orden) ? `
     <div class="bs-grupos">
-      <div class="bs-grupos-cab">Repartidos por ${
-        esc(NOMBRE_NIVEL[d.agrupado_por] || 'grupo')} · ${gr.length} con
-        resultados</div>
+      <div class="bs-grupos-cab">
+        <span>${gr.length ? `Repartidos por ${
+          esc(NOMBRE_NIVEL[d.agrupado_por] || 'grupo')} · ${gr.length} con resultados`
+          : 'Ver repartidos por'}</span>
+        <span class="bs-agrupar">${chips}</span>
+      </div>
       ${gr.map(g => `<div class="bs-grupo-f">
           <span class="n">${esc(g.nombre)}</span>
           <span class="c">${fmt(g.n)}</span>
@@ -618,7 +640,7 @@ async function mostrarConjunto() {
 }
 
 
-let filtroActual = null;
+let filtroActual = null, agrupadoActual = null;
 
 /** La eleccion que corresponde al cargo activo. */
 const ELECCION = {
@@ -628,10 +650,11 @@ const ELECCION = {
 };
 const eleccionActual = () => ELECCION[estado.cargo] || null;
 
-async function consultar(q, accion, filtro, limite) {
+async function consultar(q, accion, filtro, limite, agrupar) {
   q = (q || '').trim();
   ultima = q;
   filtroActual = filtro || null;
+  if (agrupar !== undefined) agrupadoActual = agrupar || null;
   refrescarLimpiar();
   if (q.length < 2) { reposo(); return; }
   caja.classList.add('escrito');
@@ -641,7 +664,8 @@ async function consultar(q, accion, filtro, limite) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ q, limite: limite || 12, accion: accion || undefined,
                              filtro: filtro || undefined,
-                             eleccion: eleccionActual() || undefined }),
+                             eleccion: eleccionActual() || undefined,
+                             agrupar: agrupadoActual || undefined }),
     });
     const d = await r.json();
     if (!r.ok || d.ok === false) {
