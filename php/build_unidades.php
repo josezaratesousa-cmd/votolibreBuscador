@@ -30,6 +30,39 @@ $arbol  = json_decode(file_get_contents(__DIR__ . '/../data/arbol_presidente.jso
 $cols   = array_flip($arbol['columnas']);
 $grupos = $arbol['grupos'];
 
+/**
+ * Tipo de local del centro de votación, deducido del nombre.
+ *
+ * El TE no lo publica, pero el nombre lo delata: 2.628 son escuelas, y
+ * luego hay 27 hospitales, 15 cárceles, 7 universidades... Sin esto,
+ * "centros de votación en penales" no tiene forma de responderse.
+ *
+ * OJO al leer los resultados: una cárcel o un hospital tienen padrones
+ * pequeños y participación atípica POR SU NATURALEZA. El tipo sirve para
+ * explicar una anomalía, no para confundirla con una irregularidad.
+ */
+function tipoLocal(string $nombre): string {
+    // Se normaliza la puntuación antes de comparar: el TE escribe
+    // "C. B. G. DE CHEPO", "C.E.. SANTA ROSA" y "CEBG" indistintamente.
+    $t = mb_strtoupper($nombre, 'UTF-8');
+    $t = strtr($t, ['Á'=>'A','É'=>'E','Í'=>'I','Ó'=>'O','Ú'=>'U','Ñ'=>'N','Ü'=>'U']);
+    $t = ' ' . preg_replace('/\s+/', ' ', preg_replace('/[^A-Z0-9]+/', ' ', $t)) . ' ';
+
+    $reglas = [
+        'carcel'      => '/ C P I | CPI |CARCEL|PENITENC|CENTRO PENAL|REHABILITAC|CUSTODIA|MENORES/',
+        'salud'       => '/HOSPITAL|CENTRO DE SALUD|POLICLIN| C S |MINSA|CLINICA/',
+        'militar'     => '/CUARTEL|POLICIA|SENAFRONT|SENAN|BASE AEREA|BOMBEROS/',
+        'religioso'   => '/IGLESIA|PARROQUI|CAPILLA|TEMPLO|MISION|BUEN PASTOR/',
+        'universidad' => '/UNIVERSID| UTP | UDELAS | UNACHI |ISAE/',
+        'comunal'     => '/CASA COMUNAL|CASETA|RANCHO|SALON|JUNTA COMUNAL|CLUB|GIMNASIO|CANCHA|PARQUE|QUIOSCO/',
+        'educativo'   => '/ ESC | ESCUELA | CEBG | C E B G | C E | CE | COL | COLEGIO | INST |'
+                       . 'INSTITUTO| I P T | IPT |ACADEMIA|LICEO|KINDER|PREESC| C B | B G |'
+                       . 'C A I P I |PARBULARIO|AULAS|ANEXO/',
+    ];
+    foreach ($reglas as $tipo => $re) if (preg_match($re, $t)) return $tipo;
+    return 'otro';
+}
+
 /** Vector por AGRUPACIÓN (no por partido): [Mulino, Lombana, ...]. */
 function agrupar(array $vec, array $grupos, array $cols): array {
     $out = [];
@@ -164,6 +197,7 @@ foreach (leer_csv(DIR_CSV . '/mesas.csv') as $m) {
     $unidades[$id] = [
         'geo_id' => $id, 'padre_id' => $g . '.' . $m['centro_id'], 'nivel' => 5,
         'nombre' => 'Mesa ' . $m['mesa_id'],
+        'tipo'   => tipoLocal($nombreCentro[$m['centro_id']] ?? ''),
         'padron' => $el, 'votantes' => $em, 'validos' => array_sum($v),
         'blancos' => $bl, 'nulos' => $nl,
         'participacion' => $el ? round(100 * $em / $el, 2) : 0.0,
@@ -184,6 +218,7 @@ foreach ($centros as $cid => $a) {
     $unidades[$a['geo'] . '.' . $cid] = [
         'geo_id' => $a['geo'] . '.' . $cid, 'padre_id' => $a['geo'], 'nivel' => 4,
         'nombre' => trim(preg_replace('/\s+/', ' ', $nombreCentro[$cid] ?? "Centro $cid")),
+        'tipo'   => tipoLocal($nombreCentro[$cid] ?? ''),
         'padron' => $a['el'], 'votantes' => $a['em'], 'validos' => $a['val'],
         'blancos' => $a['bl'], 'nulos' => $a['nl'],
         'participacion' => $a['el'] ? round(100 * $a['em'] / $a['el'], 2) : 0.0,
@@ -208,7 +243,15 @@ foreach ($centros as $cid => $a) {
 //     expanden SOLO en el texto que se vectoriza; el nombre que se muestra
 //     sigue siendo el oficial.
 $TIPO = [1 => 'Provincia de', 2 => 'Distrito de',
-         3 => 'Corregimiento de', 4 => 'Centro de votación'];
+         3 => 'Corregimiento de', 4 => 'Centro de votación', 5 => 'Mesa'];
+$ETIQUETA_TIPO = [
+    'carcel'      => 'cárcel, centro penitenciario, penal, privados de libertad',
+    'salud'       => 'hospital, centro de salud',
+    'militar'     => 'cuartel, unidad policial',
+    'religioso'   => 'iglesia, templo',
+    'universidad' => 'universidad',
+    'comunal'     => 'casa comunal, local comunitario',
+];
 $SIGLAS = [
     'C.E.B.G.' => 'Centro de Educación Básica General colegio escuela',
     'C.E.B.G'  => 'Centro de Educación Básica General colegio escuela',
@@ -245,7 +288,11 @@ foreach ($unidades as $id => &$u) {
 
     $nom = expandir($u['nombre'], $SIGLAS);
     $enc = $ruta ? ', en ' . implode(', ', $ruta) : '';
-    $u['texto']    = trim(($TIPO[$u['nivel']] ?? '') . ' ' . $nom . $enc);
+    // El tipo de local también se vectoriza: así "votaciones en penales"
+    // encuentra las cárceles aunque ninguna se llame así.
+    $tip = ($u['tipo'] ?? 'otro') !== 'otro' && $u['tipo'] !== 'educativo'
+         ? ' (' . $ETIQUETA_TIPO[$u['tipo']] . ')' : '';
+    $u['texto']    = trim(($TIPO[$u['nivel']] ?? '') . ' ' . $nom . $tip . $enc);
     $u['eleccion'] = $ELECCION;
 }
 unset($u);

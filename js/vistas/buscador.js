@@ -33,6 +33,8 @@ export function montar() {
         <input id="bsInput" autocomplete="off" spellcheck="false"
                placeholder="Busca un centro o pregunta algo…">
         <button class="bs-ir" id="bsIr" title="Buscar (Enter)">Buscar</button>
+        <button class="bs-info" id="bsInfo" aria-label="Qué se puede preguntar"
+                title="Qué se puede preguntar">i</button>
         <button class="bs-cerrar" id="bsCerrar" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>
       </div>
       <div class="bs-cuerpo" id="bsCuerpo"></div>
@@ -43,6 +45,10 @@ export function montar() {
   cuerpo  = velo.querySelector('#bsCuerpo');
   botonIr = velo.querySelector('#bsIr');
   velo.querySelector('#bsCerrar').onclick = cerrar;
+  velo.querySelector('#bsInfo').onclick = () => {
+    caja.classList.add('escrito');
+    cuerpo.innerHTML = AYUDA;
+  };
 
   velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
   // Se busca al pulsar Enter, no al teclear. Con debounce salian resultados
@@ -150,6 +156,80 @@ function aviso(txt) {
 }
 
 /* ── pantallas ─────────────────────────────────────────────── */
+/* ── qué se puede preguntar ──────────────────────────────────────
+   El buscador entiende bastante más de lo que se adivina mirándolo. Sin
+   esta pantalla, el usuario prueba dos frases y se queda con la idea de
+   que es un buscador de nombres.
+   ─────────────────────────────────────────────────────────────── */
+const AYUDA = `
+<div class="bs-ayuda">
+  <p>Escribe como hablarías. El buscador saca de la frase lo que ya viene
+     dicho —qué nivel, qué candidato, qué cifra, qué zona— y ordena el
+     resultado por eso. Se pueden combinar.</p>
+
+  <h5>Por nivel</h5>
+  <div class="ej">
+    <button data-ejemplo="provincias donde gana Mulino">provincias</button>
+    <button data-ejemplo="distritos con menor participación">distritos</button>
+    <button data-ejemplo="corregimientos con más del 10% de nulos">corregimientos</button>
+    <button data-ejemplo="centros de Arraiján">centros</button>
+    <button data-ejemplo="mesas donde estuvo más reñido">mesas</button>
+  </div>
+
+  <h5>Por lugar</h5>
+  <div class="ej">
+    <button data-ejemplo="quién ganó en Herrera">en Herrera</button>
+    <button data-ejemplo="centros de Tocumen">de Tocumen</button>
+    <button data-ejemplo="corregimientos de Ngäbe Buglé">de Ngäbe Buglé</button>
+  </div>
+
+  <h5>Por candidato</h5>
+  <div class="ej">
+    <button data-ejemplo="distritos donde ganó Zulay">donde ganó X</button>
+    <button data-ejemplo="centros donde Mulino queda segundo">queda segundo</button>
+    <button data-ejemplo="mesas donde Mulino queda último">queda último</button>
+    <button data-ejemplo="actas donde Mulino sacó 0 votos">sacó 0 votos</button>
+    <button data-ejemplo="corregimientos donde Zulay sacó más de 1000 votos">más de N votos</button>
+  </div>
+
+  <h5>Por cifra</h5>
+  <div class="ej">
+    <button data-ejemplo="distritos con participación menor al 70%">participación</button>
+    <button data-ejemplo="corregimientos con más del 10% de nulos">nulos y blancos</button>
+    <button data-ejemplo="centros con más de 5000 votantes">votantes</button>
+    <button data-ejemplo="corregimientos con margen menor a 2 puntos">margen</button>
+    <button data-ejemplo="centros donde el ganador superó el 60%">% del ganador</button>
+  </div>
+
+  <h5>Sin poner cifras</h5>
+  <div class="ej">
+    <button data-ejemplo="provincias donde se da casi un empate">casi un empate</button>
+    <button data-ejemplo="distritos donde arrasó alguien">arrasó</button>
+    <button data-ejemplo="corregimientos con mucho ausentismo">mucho ausentismo</button>
+    <button data-ejemplo="dónde se pierden votos">se pierden votos</button>
+  </div>
+
+  <h5>Por tipo de local</h5>
+  <div class="ej">
+    <button data-ejemplo="centros de votación en penales">cárceles</button>
+    <button data-ejemplo="centros de votación en hospitales">hospitales</button>
+    <button data-ejemplo="centros en universidades">universidades</button>
+    <button data-ejemplo="votación en casas comunales">casas comunales</button>
+  </div>
+
+  <h5>Combinando varias cosas</h5>
+  <div class="ej">
+    <button data-ejemplo="colegios de Arraiján con más de 3000 votantes">lugar + nivel + cifra</button>
+    <button data-ejemplo="centros donde Mulino sacó 0 votos y Zulay no ganó">dos condiciones</button>
+    <button data-ejemplo="escuelas de Veraguas donde Mulino ganó con más de 50%">lugar + candidato + %</button>
+  </div>
+
+  <p class="fino">No pasa nada si escribes con faltas o sin tildes. Lo que no
+     está en los datos —financiación, encuestas, biografías— se dice en vez
+     de inventarse: la fuente son los resultados oficiales del Tribunal
+     Electoral, y nada más.</p>
+</div>`;
+
 /* ── historial ──────────────────────────────────────────────────
    En reposo se muestran las ultimas busquedas del propio usuario, no
    una lista de ejemplos: los ejemplos se leen como un menu cerrado de
