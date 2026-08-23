@@ -943,7 +943,13 @@ export function pintar() {
     .filter(d => d.tipo === 'C' || String(d.id).startsWith('__c:') ||
                  (cadenaVista && cadenaVista.has(d.id)) || d.id === anclaVista)
     .sort((a, b) => a.depth - b.depth);
-  const SEP = 118;
+  // Paso adaptable: con 118 fijos, una cadena larga -- provincia, distrito,
+  // corregimiento, centro y mesa -- se salia del lienzo por la derecha y la
+  // unidad mirada quedaba fuera de la pantalla. Se reparte el ancho
+  // disponible, con un minimo para que las etiquetas no se pisen.
+  const SEP = columna.length > 1
+    ? Math.max(76, Math.min(118, (W * 0.62) / (columna.length - 1)))
+    : 118;
   const fijados = new Set();
   const fin = columna.length > 1 ? columna[columna.length - 1] : null;
   if (columna.length > 1) {
