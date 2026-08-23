@@ -54,6 +54,7 @@ export function montar() {
   velo.querySelector('#bsCerrar').onclick = cerrar;
   botonLimpiar = velo.querySelector('#bsLimpiar');
   botonLimpiar.onclick = () => { entrada.value = ''; entrada.focus(); reposo(); };
+
   velo.querySelector('#bsInfo').onclick = () => {
     caja.classList.add('escrito');
     cuerpo.innerHTML = AYUDA;
@@ -71,7 +72,7 @@ export function montar() {
   // mientras se escribe solo se limpia lo anterior: dejar en pantalla el
   // resultado de la consulta previa mientras se teclea otra confunde
   entrada.addEventListener('input', () => {
-    if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
+    refrescarLimpiar();
     if (!entrada.value.trim()) { reposo(); return; }
     if (caja.classList.contains('escrito')) esperando();
   });
@@ -138,7 +139,7 @@ export function abrir() {
   abierta = true;
   velo.classList.add('on');
   entrada.focus(); entrada.select();
-  if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
+  refrescarLimpiar();
   if (!entrada.value.trim()) { reposo(); return; }
   // Al reabrir, la lista seguía pintada tal cual se dejó: los botones
   // mostraban "+" en unidades que ya se habían añadido después. Se repinta
@@ -147,6 +148,13 @@ export function abrir() {
 }
 
 /** Al editar tras una busqueda: se retira el resultado viejo. */
+/** El texto cambia por teclado, por historial o por un ejemplo: el botón
+ *  de borrar se actualiza desde aquí para no depender del evento `input`,
+ *  que no se dispara cuando el valor se asigna por código. */
+function refrescarLimpiar() {
+  if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
+}
+
 function esperando() {
   cuerpo.innerHTML = `<div class="bs-cargando">Pulsa Enter para buscar</div>`;
 }
@@ -154,7 +162,7 @@ function esperando() {
 /** Estado inicial: el cajón centrado, sin resultados. */
 function reposo() {
   caja.classList.remove('escrito');
-  if (botonLimpiar) botonLimpiar.hidden = !entrada.value;
+  refrescarLimpiar();
   cuerpo.innerHTML = '';
   inicio();
 }
@@ -541,6 +549,7 @@ async function mostrarConjunto() {
 async function consultar(q, accion, filtro) {
   q = (q || '').trim();
   ultima = q;
+  refrescarLimpiar();
   if (q.length < 2) { reposo(); return; }
   caja.classList.add('escrito');
   cuerpo.innerHTML = `<div class="bs-cargando">Buscando…</div>`;
