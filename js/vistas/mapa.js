@@ -43,16 +43,27 @@ function analizar(d) {
 
 /* ── tooltip ───────────────────────────────────────────────── */
 function ocultarTip() { document.querySelectorAll('.tt').forEach(t => t.remove()); tip = null; }
+// Qué es cada cosa. En un grafo con cinco niveles y nombres que no lo
+// delatan -- "Los Santos" es provincia Y distrito -- el nombre solo no basta.
+const TIPO_UNIDAD = ['País', 'Provincia', 'Distrito', 'Corregimiento',
+                     'Centro', 'Mesa'];
+
 function mostrarTip(ev, n, pista) {
   ocultarTip();
   const g = estado.grupos[ganador(n)];
+  const part = participacion(n);
+  const tipo = n.esCadena ? 'Ruta'
+    : n.esBusqueda ? 'Selección'
+    : (TIPO_UNIDAD[n.nivel] || '');
   tip = document.createElement('div');
   tip.className = 'tt';
-  tip.innerHTML = `<div class="tt-t">${esc(n.nombre)}</div>
+  tip.innerHTML = `<div class="tt-t">${esc(n.nombre)}
+      ${tipo ? `<em class="tt-tipo">${esc(tipo)}</em>` : ''}</div>
     <div class="tt-r"><span>${esc(g.nombre)}</span><b>${f1(pct(n))}%</b></div>
     <div class="tt-r"><span>Margen</span><b>${f1(margen(n))} pts</b></div>
-    <div class="tt-r"><span>Participación</span><b>${f1(participacion(n))}%</b></div>
-    <div class="tt-r"><span>Padrón</span><b>${fmt(n.el)}</b></div>
+    <div class="tt-r"><span>Participación</span><b>${
+      part === null ? 'n/d' : f1(part) + '%'}</b></div>
+    <div class="tt-r"><span>Padrón</span><b>${n.el ? fmt(n.el) : '—'}</b></div>
     ${pista ? `<div class="tt-h">${pista}</div>` : ''}`;
   capaFlotante().appendChild(tip);
   moverTip(ev);

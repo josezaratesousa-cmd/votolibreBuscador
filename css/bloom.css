@@ -72,7 +72,18 @@
   padding:9px 12px;font-family:var(--font-b);font-size:11px;line-height:1.6;
   pointer-events:none;z-index:9999;min-width:190px;box-shadow:var(--sombra);
 }
-.tt .tt-t{font-family:var(--font-a);font-size:14px;font-weight:600;margin-bottom:5px;color:var(--text)}
+.tt .tt-t{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--font-a);font-size:14px;font-weight:600;
+  margin-bottom:5px;color:var(--text);
+}
+/* qué tipo de unidad es, sin robarle sitio al nombre */
+.tt .tt-tipo{
+  font-style:normal;font-family:var(--font-b);font-size:8.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--text3);
+  border:1px solid var(--border);border-radius:20px;padding:1px 7px;
+  flex:none;margin-left:auto;
+}
 .tt .tt-r{display:flex;justify-content:space-between;gap:16px;color:var(--text3)}
 .tt .tt-r b{font-weight:500;color:var(--text2)}
 .tt .tt-h{margin-top:6px;font-size:9.5px;color:var(--yellow-d)}
