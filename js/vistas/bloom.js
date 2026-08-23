@@ -34,6 +34,10 @@ const cargando = new Set();   // ids con una peticion de hijos en vuelo
    sin restriccion. */
 let caminoUnico = null;
 let cadenaVista = null;   // ids de la cadena de padres, para pintarla aparte
+/* Nodos que el usuario ha desplegado a mano dentro de una vista en
+   contexto. Sus hijos se dibujan aunque no estuvieran en la ruta: la
+   restricción se AMPLÍA con lo que se abre, no se levanta entera. */
+const abiertoManual = new Set();
 const R_ACTA = 13;        // las actas no escalan: son documentos, no magnitudes
 
 /* ── memoria del lienzo ─────────────────────────────────────────
@@ -358,11 +362,15 @@ function encajar(svg, g, cont) {
  * memoria (centros y mesas viven en el API) los pide antes.
  */
 async function alternar(nd) {
-  // Desplegar a mano sale del modo "solo la línea": a partir de aquí el
-  // usuario está explorando, no siguiendo una ruta.
-  caminoUnico = null;
-  cadenaVista = null;
-  if (estado.expandidos.has(nd.id)) { alternarExpandido(nd.id); return; }
+  // Desplegar a mano añade ESA rama a lo visible. Antes se levantaba la
+  // restricción entera y aparecían de golpe los hermanos y tíos de toda la
+  // cadena: pedías abrir un distrito y se abría media provincia.
+  if (estado.expandidos.has(nd.id)) {
+    abiertoManual.delete(nd.id);       // al replegar deja de estar abierto
+    alternarExpandido(nd.id);
+    return;
+  }
+  abiertoManual.add(nd.id);
   if (!nd.hijos.length) {
     if (nd.nivel >= NIVEL_HOJA || cargando.has(nd.id)) return;
     cargando.add(nd.id);
@@ -677,6 +685,7 @@ export async function verEnContexto(id, hastaLaHoja = false) {
   })(id);
   caminoUnico = permitidos;
   cadenaVista = new Set(c.map(n => n.id));
+  abiertoManual.clear();       // vista nueva: se parte solo de la ruta
 
   ancla = null;
   marcar(id);                     // resaltada, sin abrir su ficha
@@ -692,7 +701,7 @@ export function contraerRama(id) {
     fuera.push(x);
     nd.hijos.forEach(bajar);
   })(id);
-  fuera.forEach(x => estado.expandidos.delete(x));
+  fuera.forEach(x => { estado.expandidos.delete(x); abiertoManual.delete(x); });
   pintar();
 }
 
@@ -719,6 +728,7 @@ export function pintar() {
     pos.clear(); escala = 1; ancla = null; claveLienzo = clave;
     caminoUnico = null;          // otra vista, se vuelve al grafo completo
     cadenaVista = null;
+    abiertoManual.clear();
   }
 
   // el nodo raíz de una búsqueda no pertenece a la jerarquía: sus hijos son
@@ -744,7 +754,8 @@ export function pintar() {
   // ── árbol visible: hijos directos + los subárboles desplegados ──
   const nodes = [{ id: '__c', tipo: 'C', nd: raiz, depth: 0 }];
   const links = [];
-  const permitido = h => !caminoUnico || caminoUnico.has(h.id);
+  const permitido = h => !caminoUnico || caminoUnico.has(h.id)
+    || abiertoManual.has(h.padre);
   // Un tramo es "de ascendencia" cuando une dos eslabones de la cadena que
   // sube hasta la unidad elegida. Se pinta distinto para que no se confunda
   // con las ramas de descendencia, que es lo que hay a partir de ella.
