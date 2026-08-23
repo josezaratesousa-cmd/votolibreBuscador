@@ -113,7 +113,10 @@ function abrirMenu(ev, id) {
   // deshabilitado -- estaba atado a que la unidad figurase en `expandidos`,
   // pero una rama puede tener nietos abiertos sin estarlo ella misma.
   m.innerHTML = `
-    ${hoja ? '' : `
+    ${hoja
+      ? `<button data-acc="con"><i>⊖</i>Grafo resumido<em>con sus vecinas</em></button>
+         <div class="cj-sep"></div>`
+      : `
       <button data-acc="con"><i>⊖</i>Grafo resumido</button>
       <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>
       <div class="cj-sep"></div>`}
@@ -145,6 +148,19 @@ async function verUnidad(id, extendido) {
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
+
+  // Una mesa como raíz daría un grafo de un solo nodo. Se entra a su centro
+  // y se la deja marcada: lo que importa es compararla con sus vecinas.
+  const u = C.lista().find(x => x.geo_id === id);
+  if (u && u.nivel >= 5 && u.padre_id) {
+    navegar(u.padre_id);
+    seleccionar(id);
+    B.mostrarCargador(false);
+    B.reencuadrar();
+    lienzoArriba();
+    if (fila) fila.classList.remove('cargando');
+    return;
+  }
   navegar(id);
   try {
     if (extendido) await B.expandirRama(id);
