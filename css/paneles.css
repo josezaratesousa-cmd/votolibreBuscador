@@ -75,17 +75,3 @@ body.sin-sidebar .divisor-v{display:none}
 .sidebar::-webkit-scrollbar-corner,
 .contenido::-webkit-scrollbar-corner,
 #lienzo::-webkit-scrollbar-corner{background:transparent}
-
-/* Exportar lo que se esta viendo. Junto al cerrar, porque son las acciones
-   sobre el panel; discretas, porque lo principal son las cifras. */
-.dw-acciones{
-  position:absolute;top:12px;right:12px;
-  display:flex;align-items:center;gap:6px;
-}
-.dw-acciones .dw-close{position:static}
-.dw-exp{
-  font-family:var(--font-b);font-size:9.5px;letter-spacing:.08em;cursor:pointer;
-  background:var(--bg2);border:1px solid var(--border);color:var(--text3);
-  border-radius:20px;padding:4px 10px;
-}
-.dw-exp:hover{border-color:var(--yellow-d);color:var(--text);background:var(--bg3)}
