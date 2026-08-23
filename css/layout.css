@@ -44,8 +44,11 @@ button{font-family:inherit}
    se queda con lo que sobre: antes tenia 400px fijos y dejaba una franja
    muerta hasta el borde inferior de la ventana. */
 .contenido{
-  flex:1;min-width:0;overflow-y:auto;background:var(--bg);
+  flex:1;min-width:0;background:var(--bg);
   display:flex;flex-direction:column;
+  /* sin scroll propio: el que se desplaza es el lienzo del bloom. Con la
+     columna desplazandose, el divisor se despegaba del raton al arrastrar */
+  overflow:hidden;
 }
 /* el mapa conserva el alto que se le haya dado con el divisor */
 #mapa, .divisor-h{flex:none}

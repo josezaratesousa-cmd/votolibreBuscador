@@ -18,8 +18,17 @@ const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const raiz = () => document.documentElement;
 const acotar = (v, min, max) => Math.min(max, Math.max(min, v));
 
-/** Alto máximo del mapa: siempre debe quedar sitio para el bloom. */
-const altoMax = () => Math.max(200, innerHeight - 260);
+/** Alto máximo del mapa: siempre debe quedar sitio para el bloom.
+ *
+ *  Se mide sobre la COLUMNA, no sobre la ventana: con la ventana se podía
+ *  pedir un mapa más alto que el sitio disponible, la columna se ponía a
+ *  hacer scroll y el arrastre dejaba de seguir al ratón.
+ */
+const altoMax = () => {
+  const col = document.querySelector('.contenido');
+  const alto = col ? col.getBoundingClientRect().height : innerHeight;
+  return Math.max(200, alto - 260);
+};
 
 export function anchoActual() {
   return parseFloat(leer(CLAVES.ancho, 0)) || null;
@@ -82,8 +91,15 @@ function arrastrar(div, eje, alCambiar) {
       const app = document.querySelector('.app').getBoundingClientRect();
       aplicarAncho(acotar(e.clientX - app.left, LIMITES.anchoMin, LIMITES.anchoMax));
     } else {
-      const col = document.querySelector('.contenido').getBoundingClientRect();
-      aplicarAlto(acotar(e.clientY - col.top, LIMITES.altoMin, altoMax()));
+      // Se mide desde el borde superior del MAPA, no desde el de la columna.
+      // Son el mismo punto solo mientras la columna no tenga scroll; en
+      // cuanto lo tenía, el mapa quedaba desplazado hacia arriba y el
+      // divisor se despegaba del ratón: al bajar parecía crecer despacio y
+      // al subir se encogía de golpe.
+      const mapa = document.getElementById('mapa');
+      if (!mapa) return;
+      const arriba = mapa.getBoundingClientRect().top;
+      aplicarAlto(acotar(e.clientY - arriba, LIMITES.altoMin, altoMax()));
     }
   };
 
