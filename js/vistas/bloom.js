@@ -434,8 +434,7 @@ function abrirMenu(ev, nd, restaurar) {
   m.innerHTML = `
     <div class="nm-cab">
       <b>${esc(nd.nombre)}</b>
-      <span>${esRuta ? 'Ruta · lo seleccionado aquí' : NIVEL[nd.nivel]} · ${
-        fmt(validos(nd))} votos</span>
+      <span>${NIVEL[nd.nivel]} · ${fmt(validos(nd))} votos</span>
     </div>
     <button data-a="ver">
       <i aria-hidden="true">▤</i>Ver resultado

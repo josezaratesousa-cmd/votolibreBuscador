@@ -52,9 +52,11 @@ function mostrarTip(ev, n, pista) {
   ocultarTip();
   const g = estado.grupos[ganador(n)];
   const part = participacion(n);
-  const tipo = n.esCadena ? 'Ruta'
-    : n.esBusqueda ? 'Selección'
-    : (TIPO_UNIDAD[n.nivel] || '');
+  // El badge dice QUE ES el nodo, sin más. Que un eslabón de ruta agrega
+  // solo la parte seleccionada ya se entiende por el contexto: se llegó a él
+  // desde una selección. "Ruta" describía el papel del nodo, no su tipo, y
+  // no significaba nada para quien lo leía.
+  const tipo = n.esBusqueda ? 'Selección' : (TIPO_UNIDAD[n.nivel] || '');
   tip = document.createElement('div');
   tip.className = 'tt';
   tip.innerHTML = `<div class="tt-t">${esc(n.nombre)}
