@@ -121,7 +121,11 @@ export function abrir() {
   abierta = true;
   velo.classList.add('on');
   entrada.focus(); entrada.select();
-  if (!entrada.value.trim()) reposo();
+  if (!entrada.value.trim()) { reposo(); return; }
+  // Al reabrir, la lista seguía pintada tal cual se dejó: los botones
+  // mostraban "+" en unidades que ya se habían añadido después. Se repinta
+  // con la respuesta guardada para que reflejen la selección actual.
+  if (ultimaRespuesta) pintar(ultimaRespuesta);
 }
 
 /** Al editar tras una busqueda: se retira el resultado viejo. */
