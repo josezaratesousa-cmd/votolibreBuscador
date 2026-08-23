@@ -830,8 +830,21 @@ export function pintar() {
   // ── árbol visible: hijos directos + los subárboles desplegados ──
   const nodes = [{ id: '__c', tipo: 'C', nd: raiz, depth: 0 }];
   const links = [];
+  /* Se permite lo que DESCIENDE de la unidad mirada, en vez de una lista de
+     ids fijada de antemano. La lista se calculaba justo despues de expandir
+     y dependia de que todo estuviera ya cargado: con "hasta mesa", lo que
+     llegaba del API despues quedaba fuera y el grafo salia con la unidad
+     sola. El parentesco no depende de cuando llego cada cosa. */
+  const desciende = h => {
+    let x = h, saltos = 0;
+    while (x && saltos++ < 12) {
+      if (x.id === anclaVista) return true;
+      x = nodo(x.padre);
+    }
+    return false;
+  };
   const permitido = h => !caminoUnico || caminoUnico.has(h.id)
-    || abiertoManual.has(h.padre);
+    || abiertoManual.has(h.padre) || (anclaVista && desciende(h));
   // Un tramo es "de ascendencia" cuando une dos eslabones de la cadena que
   // sube hasta la unidad elegida. Se pinta distinto para que no se confunda
   // con las ramas de descendencia, que es lo que hay a partir de ella.
