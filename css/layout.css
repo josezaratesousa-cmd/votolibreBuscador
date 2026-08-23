@@ -40,7 +40,20 @@ button{font-family:inherit}
   width:var(--ancho-sidebar);flex:none;background:var(--bg);
   overflow-y:auto;overflow-x:hidden;   /* el borde lo pone el divisor */
 }
-.contenido{flex:1;min-width:0;overflow-y:auto;background:var(--bg)}
+/* La columna derecha reparte su alto entre el mapa y el bloom, y el bloom
+   se queda con lo que sobre: antes tenia 400px fijos y dejaba una franja
+   muerta hasta el borde inferior de la ventana. */
+.contenido{
+  flex:1;min-width:0;overflow-y:auto;background:var(--bg);
+  display:flex;flex-direction:column;
+}
+/* el mapa conserva el alto que se le haya dado con el divisor */
+#mapa, .divisor-h{flex:none}
+/* y el bloom se queda con todo lo que sobre hasta el borde de la ventana */
+#bloom{flex:1;min-height:0;display:flex;flex-direction:column}
+#bloom .bloom-wrap.abierto{flex:1;display:flex;flex-direction:column;min-height:0}
+#bloom .bw-canvas{flex:1;min-height:0;display:flex;flex-direction:column}
+#bloom #lienzo{flex:1;height:auto;min-height:260px}
 @media(max-width:960px){
   .app{flex-direction:column;overflow-y:auto}
   .sidebar{width:100%;border-bottom:1px solid var(--border);overflow:visible}
