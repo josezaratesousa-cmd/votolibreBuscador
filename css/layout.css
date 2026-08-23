@@ -174,11 +174,16 @@ body.max-mapa,body.max-bloom{overflow:hidden}
 /* destello al crecer la selección: confirma que el clic tuvo efecto */
 @keyframes cj-destello{from{background:rgba(255,184,0,.22)}to{background:transparent}}
 .cj-nuevo{animation:cj-destello .9s ease-out}
-.cj-fila.activa{
+/* La fila abierta en el grafo: fondo amarillo tenue y barra lateral. El
+   hover no la pisa -- si el borde de paso del ratón la anulaba, bastaba
+   mover el cursor para perder de vista cuál se estaba mirando. */
+.cj-fila.activa,
+.cj-fila.activa:hover{
   border-color:var(--yellow);
   box-shadow:inset 3px 0 0 var(--yellow);
-  background:var(--bg3);
+  background:color-mix(in srgb, var(--yellow) 13%, var(--bg2));
 }
+.cj-fila.activa .nom{color:var(--text)}
 
 /* El titulo puede ser la consulta entera ("actas donde Mulino tenga menos
    de 500 votos y gana Zulay"): sin tope ocupaba media barra lateral. */

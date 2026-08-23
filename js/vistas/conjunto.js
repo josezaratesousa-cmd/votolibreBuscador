@@ -13,6 +13,11 @@ import * as G from '../nucleo/grafo_conjunto.js';
 import { fmt, f1, esc } from '../nucleo/util.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
+
+/* Qué unidad se está viendo en el grafo. Antes se leía de estado.seleccion,
+   pero navegar() lo limpia: la fila quedaba marcada un instante y al primer
+   movimiento del ratón ya no se sabía cuál estaba abierta. */
+let abierta = null;
 let caja;
 
 export function montar(sidebar) {
@@ -34,6 +39,7 @@ export function montar(sidebar) {
       // mapa"): dos formas de vaciar es una de más. Vaciar deshace el grafo
       // y devuelve la vista nacional, porque quedarse dentro de un conjunto
       // que ya no existe no lleva a ningún sitio.
+      abierta = null;
       G.limpiar();
       C.vaciar();
       navegar('PA');
@@ -153,6 +159,8 @@ async function verUnidad(id, extendido) {
   // cuánto BAJAN desde la unidad elegida: resumido un nivel, extendido
   // hasta mesa. Con las mesas el "bajar" no existe y el contexto lo da la
   // altura a la que se empieza: su centro, o todo su corregimiento.
+  abierta = id;
+  pintar();
   const u = C.lista().find(x => x.geo_id === id);
   const objetivo = (u && u.nivel >= 5 && u.padre_id)
     ? (extendido ? u.padre_id.split('.')[0] : u.padre_id)
@@ -174,6 +182,8 @@ async function verUnidad(id, extendido) {
 async function verConjunto(extendido) {
   const raiz = G.construir();
   if (!raiz) return;
+  abierta = null;            // se ve el conjunto entero: ninguna fila destaca
+  pintar();
   B.verTodo();               // fuera el filtro de una vista anterior
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
   navegar(raiz);
@@ -222,7 +232,7 @@ export function pintar() {
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">
       ${us.map(u => `
-        <div class="cj-fila ${estado.seleccion === u.geo_id ? 'activa' : ''}"
+        <div class="cj-fila ${abierta === u.geo_id ? 'activa' : ''}"
              data-ir="${esc(u.geo_id)}">
           <span class="cj-niv">${NIVEL[u.nivel] || ''}</span>
           <div class="cj-med">
