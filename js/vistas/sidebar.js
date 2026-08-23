@@ -46,8 +46,18 @@ export function pintar() {
     <div class="stat neutro"><div class="n">${fmt(n.em)}</div><div class="l">Votantes</div></div>
     <div class="stat neutro"><div class="n">${fmt(n.el)}</div><div class="l">Padrón electoral</div></div>
     <div class="stat neutro"><div class="n">${f1(participacion(n))}%</div><div class="l">Participación</div></div>`;
-  raiz.querySelector('#sbCentros').textContent = `${fmt(n.cen)} centros`;
+  raiz.querySelector('#sbCentros').textContent = n.esBusqueda
+    ? `${n.hijos.length} unidad${n.hijos.length === 1 ? '' : 'es'} · ${fmt(n.cen)} centros`
+    : `${fmt(n.cen)} centros`;
 
+  // Con una selección en curso, el reparto puede estar a medias mientras
+  // llegan los vectores de los centros: mejor decirlo que enseñar una
+  // distribución que no cuadra con los KPIs de arriba.
+  if (n.repartoParcial) {
+    raiz.querySelector('#lista').innerHTML =
+      `<div class="sb-nota">Calculando el reparto de votos de la selección…</div>`;
+    return;
+  }
   const orden = n.vec.map((val, i) => i).filter(i => n.vec[i] > 0).sort((a, b) => n.vec[b] - n.vec[a]);
   const mx = n.vec[orden[0]] || 1;
   raiz.querySelector('#lista').innerHTML = orden.map((i, k) => {

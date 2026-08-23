@@ -180,3 +180,7 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   overflow:hidden;overflow-wrap:anywhere;
 }
+.sb-nota{
+  padding:14px 6px;font-family:var(--font-b);font-size:11px;
+  color:var(--text3);line-height:1.6;
+}

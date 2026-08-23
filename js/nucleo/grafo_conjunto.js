@@ -82,6 +82,10 @@ export function construir() {
   };
   const conVec = us.some(u => u.vec);
   if (conVec) raiz.metricas = null;
+  // Reparto incompleto: alguna unidad aun no tiene su vector (los centros
+  // llegan del API). Sumar solo las que lo tienen daria una distribucion
+  // que no cuadra con los KPIs.
+  raiz.repartoParcial = us.some(u => !u.vec && !estado.nodos[u.geo_id]);
   estado.nodos[RAIZ] = raiz;
 
   const agrupar = us.length >= AGRUPAR_DESDE;
@@ -98,6 +102,7 @@ export function construir() {
       estado.nodos[n.id] = n;
     }
     raiz.el += n.el; raiz.em += n.em; raiz.bl += n.bl; raiz.nl += n.nl;
+    raiz.cen += n.cen || 0;          // faltaba: el panel mostraba "0 centros"
     n.vec.forEach((v, k) => raiz.vec[k] += v);
 
     if (!agrupar) { n.padre = RAIZ; raiz.hijos.push(n.id); return; }
@@ -120,6 +125,7 @@ export function construir() {
     const g = estado.nodos[gid];
     n.padre = gid; g.hijos.push(n.id);
     g.el += n.el; g.em += n.em; g.bl += n.bl; g.nl += n.nl;
+    g.cen += n.cen || 0;
     n.vec.forEach((v, k) => g.vec[k] += v);
     grupos[gid].push(n);
   });
