@@ -33,7 +33,14 @@
 }
 .bs-caja.escrito .bs-entrada input{font-size:18px}
 .bs-entrada input::placeholder{color:var(--text3)}
-.bs-esc{font-family:var(--font-b);font-size:10px;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
+/* Cerrar con un boton, no con una pastilla "esc": la pastilla parecia un
+   atajo informativo y nadie la pulsaba. */
+.bs-cerrar{
+  flex:none;width:30px;height:30px;border-radius:8px;cursor:pointer;
+  background:none;border:1px solid var(--border);color:var(--text3);
+  font-size:13px;line-height:1;
+}
+.bs-cerrar:hover{border-color:var(--bad);color:var(--bad)}
 
 .bs-cuerpo{overflow-y:auto;flex:1}
 

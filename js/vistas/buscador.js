@@ -33,7 +33,7 @@ export function montar() {
         <input id="bsInput" autocomplete="off" spellcheck="false"
                placeholder="Busca un centro o pregunta algo…">
         <button class="bs-ir" id="bsIr" title="Buscar (Enter)">Buscar</button>
-        <span class="bs-esc">esc</span>
+        <button class="bs-cerrar" id="bsCerrar" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>
       </div>
       <div class="bs-cuerpo" id="bsCuerpo"></div>
     </div>`;
@@ -42,6 +42,7 @@ export function montar() {
   entrada = velo.querySelector('#bsInput');
   cuerpo  = velo.querySelector('#bsCuerpo');
   botonIr = velo.querySelector('#bsIr');
+  velo.querySelector('#bsCerrar').onclick = cerrar;
 
   velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
   // Se busca al pulsar Enter, no al teclear. Con debounce salian resultados
