@@ -179,7 +179,10 @@ export function pintar() {
       `<div class="cj-aviso">Los datos de arriba son de
         <b>${esc(nodo(estado.actual) ? nodo(estado.actual).nombre : 'otra unidad')}</b>,
         no de la selección.</div>`}
-    <button class="cj-graficar" data-graficar>Ver las ${n} en el bloom ▾</button>
+    <button class="cj-graficar" data-graficar>
+      Grafo del resultado <span class="fl">▾</span>
+      <small>Se agregaron ${n} elemento${n === 1 ? '' : 's'}</small>
+    </button>
     <button class="cj-salir" data-salir>Limpiar y volver al mapa</button>
     ${C.consulta() ? `<div class="cj-origen">de “${esc(C.consulta())}”</div>` : ''}
     <div class="cj-lista">

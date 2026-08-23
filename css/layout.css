@@ -149,10 +149,15 @@ body.max-mapa,body.max-bloom{overflow:hidden}
 }
 .cj-x:hover{background:var(--bg3);border-color:var(--border);color:var(--bad)}
 .cj-graficar{
-  width:100%;margin:2px 0 10px;padding:9px;border-radius:8px;cursor:pointer;
+  width:100%;margin:2px 0 10px;padding:8px 9px 9px;border-radius:8px;cursor:pointer;
   background:var(--yellow);border:1px solid var(--yellow);color:var(--black);
-  font-family:var(--font-a);font-size:13.5px;font-weight:600;
+  font-family:var(--font-a);font-size:13.5px;font-weight:600;line-height:1.25;
 }
+.cj-graficar small{
+  display:block;font-family:var(--font-b);font-size:9.5px;font-weight:400;
+  opacity:.72;margin-top:2px;
+}
+.cj-graficar .fl{opacity:.6;font-size:11px}
 .cj-graficar:hover{background:var(--yellow-d);border-color:var(--yellow-d)}
 /* destello al crecer la selección: confirma que el clic tuvo efecto */
 @keyframes cj-destello{from{background:rgba(255,184,0,.22)}to{background:transparent}}

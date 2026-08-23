@@ -136,9 +136,16 @@ export function construir() {
     const g = estado.nodos[gid];
     estado.expandidos.add(gid);        // los grupos nacen desplegados
     if (!g.metricas) return;           // con vec real no hace falta aproximar
+
+    // Si los miembros son nodos REALES del árbol no tienen `metricas`: sus
+    // cifras salen del vector. Antes se contaba sobre un objeto vacío y
+    // reventaba al leer el primer elemento de una lista sin elementos.
+    if (g.vec.some(v => v > 0)) { g.metricas = null; return; }
     const cuenta = {};
     miembros.forEach(m => { if (m.metricas) cuenta[m.metricas.gan] = (cuenta[m.metricas.gan] || 0) + 1; });
-    const gan = +Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0][0];
+    const entradas = Object.entries(cuenta);
+    if (!entradas.length) return;      // nada que aproximar
+    const gan = +entradas.sort((a, b) => b[1] - a[1])[0][0];
     const suyos = miembros.filter(m => m.metricas && m.metricas.gan === gan);
     const votos = suyos.reduce((s, m) => s + m.metricas.validos, 0) || 1;
     g.metricas.gan = gan;
