@@ -56,8 +56,10 @@ export function pintar() {
     }).join('')}
     ${n.hijos.length ? `<div class="nota">Este ${NIVEL[n.nivel].toLowerCase()} tiene ${n.hijos.length}
       ${HIJOS[n.nivel].toLowerCase()} cargados. Doble clic en su nodo del bloom los despliega dentro del mismo grafo, sin cerrar lo ya abierto.</div>` : ''}
-    <div class="nota">${fmt(n.cen)} centros de votación.
-      Válidos + blancos + nulos = ${fmt(v + n.bl + n.nl)} frente a ${fmt(n.em)} votantes registrados.</div>`;
+    <div class="nota">${n.nivel >= 4 ? '' : fmt(n.cen) + ' centros de votación. '
+      }Válidos + blancos + nulos = ${fmt(v + n.bl + n.nl)} frente a ${fmt(n.em)} votantes registrados.${
+      (v + n.bl + n.nl) > n.em
+        ? ' <b>Hay más votos que votantes registrados.</b>' : ''}</div>`;
 
   panel.classList.add('on');
   panel.setAttribute('aria-hidden', 'false');
