@@ -102,7 +102,8 @@ function pintar(d) {
       <i>${d.coincide ? '&#10003;' : '&#33;'}</i>
       <b>${d.coincide ? 'El acta no ha cambiado' : 'El acta NO coincide'}</b>
       <span>${d.coincide
-          ? 'Se recalculo el hash del acta guardada y da el mismo valor que el registrado.'
+          ? `Se recalculo el hash del acta ${d.origen === 'ipfs'
+              ? 'publicada en IPFS' : 'registrada'} y da el mismo valor.`
         : 'El hash del acta guardada difiere del registrado: los datos cambiaron despues.'}</span>
     </div>
 
@@ -123,7 +124,17 @@ function pintar(d) {
     <div class="bk-redes">${redes}</div>
 
     <details class="bk-json">
-      <summary>Ver el acta registrada</summary>
+      <summary>${d.origen === 'ipfs'
+        ? 'Ver el acta publicada en IPFS' : 'Ver el acta registrada'}</summary>
+      ${d.origen === 'ipfs' && d.bloque_ipfs ? `
+        <p class="bk-proc">Descargada del bloque
+          <b>${esc(String(d.bloque_ipfs.id))}</b>, que agrupa
+          ${d.bloque_ipfs.actas} actas. Su raiz de Merkle
+          <span class="mono">${esc(CORTO(d.bloque_ipfs.merkle_root, 9))}</span>
+          es la que queda anclada en las redes.</p>` : `
+        <p class="bk-proc">Todavia no esta en ningun bloque de IPFS: se
+          publican al agrupar 1.024 actas. Este dato viene del registro de
+          Stamping mientras tanto.</p>`}
       <pre>${esc(d.json)}</pre>
     </details>`;
 }

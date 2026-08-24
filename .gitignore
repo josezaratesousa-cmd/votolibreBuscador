@@ -9,3 +9,6 @@ config/
 
 # indice de atestaciones: se regenera desde Stamping, no versionarlo
 data/blockchain/
+
+# bloques descargados de IPFS: son cache, se vuelven a bajar solos
+data/ipfs/
