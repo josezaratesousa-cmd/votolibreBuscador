@@ -51,6 +51,9 @@ export function pintar() {
   // índice se pide una vez por elección y se guarda.
   const bk = panel.querySelector('#dwBk');
   bk.hidden = true;
+  // al cambiar de acta se cierra el registro abierto: si no, se quedaba
+  // mostrando el de la anterior junto a las cifras de la nueva
+  BK.cerrar();
   BK.cargarIndice(ELECCION[estado.cargo]).then(() => {
     if (estado.seleccion === n.id) bk.hidden = !BK.trxidDe(n.id);
   });
