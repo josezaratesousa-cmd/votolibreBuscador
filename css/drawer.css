@@ -8,6 +8,9 @@
 .scrim.on{opacity:1;pointer-events:auto}
 
 .drawer{
+  /* overflow visible: la pestaña de blockchain cuelga por el canto izquierdo
+     y con overflow:hidden quedaba recortada */
+  overflow:visible;
   position:fixed;top:0;right:0;height:100%;width:var(--ancho-drawer);max-width:92vw;
   background:var(--bg2);border-left:1px solid var(--border2);z-index:41;
   transform:translateX(100%);transition:transform var(--transicion);

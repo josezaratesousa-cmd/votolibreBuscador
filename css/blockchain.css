@@ -1,0 +1,93 @@
+/* ============================================================
+   Registro en blockchain
+   ============================================================ */
+
+/* Pestaña vertical pegada al canto izquierdo del panel de detalle: ocupa un
+   sitio que estaba vacío y no le quita nada a las cifras. */
+.dw-bk{
+  position:absolute;left:-34px;top:96px;width:34px;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  padding:14px 0 16px;cursor:pointer;
+  background:var(--bg2);border:1px solid var(--border);border-right:none;
+  border-radius:9px 0 0 9px;color:var(--ok);
+}
+.dw-bk[hidden]{display:none}
+.dw-bk:hover{background:var(--bg3);border-color:var(--ok)}
+.dw-bk i{font-style:normal;font-size:12px;line-height:1}
+.dw-bk span{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:var(--font-b);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.bk-velo{
+  position:fixed;inset:0;z-index:120;display:none;
+  align-items:center;justify-content:center;padding:20px;
+  background:rgba(20,26,33,.55);
+}
+.bk-velo.on{display:flex}
+.bk-caja{
+  width:min(580px,96vw);max-height:88vh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;
+}
+.bk-cab{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:15px 18px 12px;border-bottom:1px solid var(--border);flex:none;
+}
+.bk-cab .eti{
+  display:block;font-family:var(--font-b);font-size:9px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text3);
+}
+.bk-cab b{font-size:16px;font-weight:600}
+.bk-x{
+  flex:none;width:30px;height:30px;border-radius:8px;cursor:pointer;
+  background:none;border:1px solid var(--border);color:var(--text3);font-size:13px;
+}
+.bk-x:hover{border-color:var(--bad);color:var(--bad)}
+.bk-cuerpo{flex:1;overflow-y:auto;padding:14px 18px 20px}
+.bk-esperando{padding:26px 4px;font-size:13px;color:var(--text3);text-align:center}
+
+/* El veredicto va primero y grande: es lo que se viene a comprobar. */
+.bk-estado{border-radius:9px;padding:11px 13px;margin-bottom:14px}
+.bk-estado b{display:block;font-size:14px;margin-bottom:3px}
+.bk-estado span{font-size:12.5px;line-height:1.5}
+.bk-estado.bien{background:color-mix(in srgb,var(--ok) 12%,var(--bg2));color:var(--ok)}
+.bk-estado.mal{background:color-mix(in srgb,var(--bad) 12%,var(--bg2));color:var(--bad)}
+
+.bk-datos{display:grid;grid-template-columns:74px 1fr;gap:5px 12px;margin:0 0 16px}
+.bk-datos dt{
+  font-family:var(--font-b);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--text3);padding-top:2px;
+}
+.bk-datos dd{margin:0;font-size:12.5px;word-break:break-all;color:var(--text2)}
+.bk-datos .mono{font-family:var(--font-b);font-size:11px}
+.bk-datos a{color:var(--yellow-d);text-decoration:none;border-bottom:1px solid var(--yellow-d)}
+
+.bk-eti{
+  font-family:var(--font-b);font-size:9px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:7px;
+}
+.bk-redes{display:flex;flex-direction:column;gap:6px}
+.bk-red{
+  display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;
+  padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  text-decoration:none;color:var(--text2);
+}
+.bk-red:hover{border-color:var(--yellow-d);background:var(--bg3)}
+.bk-red-n{font-size:13px;font-weight:600;color:var(--text)}
+.bk-red-q{font-size:11.5px;color:var(--text3)}
+.bk-red-h{font-family:var(--font-b);font-size:10px;color:var(--text3)}
+.bk-red-i{font-style:normal;font-size:12px;color:var(--text3)}
+
+.bk-json{margin-top:14px;border-top:1px solid var(--border);padding-top:11px}
+.bk-json summary{
+  cursor:pointer;font-family:var(--font-b);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);
+}
+.bk-json summary:hover{color:var(--text2)}
+.bk-json pre{
+  margin:9px 0 0;padding:10px;background:var(--bg3);border-radius:7px;
+  font-family:var(--font-b);font-size:10.5px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-all;color:var(--text2);
+}

@@ -2,8 +2,16 @@
 import { estado, nodo, validos, participacion, cerrarSeleccion } from '../nucleo/estado.js';
 import { fmt, f1, f2, color, esc } from '../nucleo/util.js';
 import { NIVEL, HIJOS } from '../nucleo/config.js';
+import * as BK from './blockchain.js';
 
 let panel, scrim;
+
+/* Cada cargo tiene su propia elección en el índice de atestaciones. */
+const ELECCION = {
+  PRESIDENTE: 'PA2024',
+  ALCALDE: 'PA2024-ALCALDE',
+  REPRESENTANTE: 'PA2024-REPRESENTANTE',
+};
 
 export function montar(elPanel, elScrim) {
   panel = elPanel; scrim = elScrim;
@@ -18,8 +26,16 @@ export function montar(elPanel, elScrim) {
       <h2 id="dwNombre">—</h2>
       <div class="dw-geo" id="dwGeo"></div>
     </div>
-    <div class="dw-body" id="dwBody"></div>`;
+    <div class="dw-body" id="dwBody"></div>
+    <button class="dw-bk" id="dwBk" hidden
+            title="Esta acta está registrada en blockchain">
+      <i aria-hidden="true">◆</i><span>Blockchain</span>
+    </button>`;
   panel.querySelector('#dwClose').onclick = cerrarSeleccion;
+  panel.querySelector('#dwBk').onclick = () => {
+    const n = nodo(estado.seleccion);
+    if (n) BK.abrir(n.id, n.nombre);
+  };
   panel.querySelector('#dwJson').onclick = () => descargar('json');
   panel.querySelector('#dwCsv').onclick = () => descargar('csv');
   scrim.onclick = cerrarSeleccion;
@@ -30,6 +46,14 @@ export function pintar() {
   if (!estado.seleccion) { cerrar(); return; }
   const n = nodo(estado.seleccion);
   if (!n) { cerrar(); return; }
+
+  // La pestaña de blockchain solo en las actas que están atestadas: el
+  // índice se pide una vez por elección y se guarda.
+  const bk = panel.querySelector('#dwBk');
+  bk.hidden = true;
+  BK.cargarIndice(ELECCION[estado.cargo]).then(() => {
+    if (estado.seleccion === n.id) bk.hidden = !BK.trxidDe(n.id);
+  });
 
   const v = validos(n), p = participacion(n);
   panel.querySelector('#dwNivel').textContent = NIVEL[n.nivel];

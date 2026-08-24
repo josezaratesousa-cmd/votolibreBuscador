@@ -6,3 +6,6 @@ data/build/
 *.zip
 error_log
 config/
+
+# indice de atestaciones: se regenera desde Stamping, no versionarlo
+data/blockchain/
