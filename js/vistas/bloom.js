@@ -121,6 +121,10 @@ export function montar(cont) {
           <select class="bc-select" id="selTam">
             <option value="votos" selected>Votos</option>
             <option value="padron">Padrón</option>
+            <option value="votantes">Votantes</option>
+            <option value="participacion">% participación</option>
+            <option value="perdido">Nulos y blancos</option>
+            <option value="pct_perdido">% perdido</option>
             <option value="igual">Uniforme</option>
           </select>
         </div>
@@ -262,7 +266,28 @@ function colorRama(id) {
 }
 
 /* ── medidas por profundidad ────────────────────────────────── */
-const valorDe = n => estado.tamanoNodo === 'padron' ? n.el : validos(n);
+/**
+ * Qué magnitud dibuja el tamaño del nodo.
+ *
+ * "Votos" y "padrón" son casi proporcionales -- vota entre el 60 y el 90%
+ * del censo -- asi que el grafo salia practicamente igual con las dos y el
+ * selector no parecia hacer nada. Las que de verdad cambian la forma del
+ * grafo son las que NO crecen con el tamaño de la unidad: la participacion
+ * y el porcentaje perdido reparten por comportamiento, no por poblacion.
+ */
+const valorDe = n => {
+  switch (estado.tamanoNodo) {
+    case 'padron':        return n.el || 0;
+    case 'votantes':      return n.em || 0;
+    case 'participacion': return participacion(n) || 0;
+    case 'perdido':       return (n.bl || 0) + (n.nl || 0);
+    case 'pct_perdido': {
+      const t = validos(n) + (n.bl || 0) + (n.nl || 0);
+      return t ? 100 * ((n.bl || 0) + (n.nl || 0)) / t : 0;
+    }
+    default:              return validos(n);
+  }
+};
 const BASE  = [0, 8, 6.5, 5.5, 4.5, 4];
 const RANGO = [0, 14, 10, 8, 6.5, 5];
 const tope = d => Math.min(d, 5);
@@ -900,11 +925,26 @@ export function pintar() {
 
   // el radio se escala CONTRA LOS HERMANOS DEL MISMO NIVEL: si no, al
   // desplegar una mesa dentro de una provincia todo lo profundo colapsa a un punto
-  const maxNivel = {};
+  const maxNivel = {}, minNivel = {};
   hojas.forEach(d => {
     const v = valorDe(d.nd);
-    maxNivel[d.depth] = Math.max(maxNivel[d.depth] || 0, v);
+    maxNivel[d.depth] = Math.max(maxNivel[d.depth] ?? -Infinity, v);
+    minNivel[d.depth] = Math.min(minNivel[d.depth] ?? Infinity, v);
   });
+
+  /* Los porcentajes se reparten entre el MINIMO y el maximo, no desde cero.
+     La participacion de un pais se mueve entre el 60 y el 90%: midiendo
+     desde cero, todos los nodos quedaban entre 0,77 y 1 del radio y el
+     grafo salia uniforme. Con las cantidades no aplica -- ahi el cero es un
+     valor real y significa que no hubo votos. */
+  const RELATIVO = new Set(['participacion', 'pct_perdido']);
+  const proporcion = d => {
+    const v = valorDe(d.nd);
+    const max = maxNivel[d.depth] || 0;
+    if (!RELATIVO.has(estado.tamanoNodo)) return max ? v / max : 0;
+    const min = minNivel[d.depth] || 0;
+    return max > min ? (v - min) / (max - min) : .5;
+  };
   nodes.forEach(d => {
     if (d.tipo === 'C') { d.r = 24; return; }
     // Un acta es un documento, no una magnitud: todas del mismo tamaño y lo
@@ -914,7 +954,7 @@ export function pintar() {
     const k = tope(d.depth);
     d.r = estado.tamanoNodo === 'igual'
       ? Math.max(4.5, 12 - (d.depth - 1) * 2)
-      : BASE[k] + Math.sqrt(valorDe(d.nd) / (maxNivel[d.depth] || 1)) * RANGO[k];
+      : BASE[k] + Math.sqrt(proporcion(d)) * RANGO[k];
   });
 
   const W = lienzo.clientWidth || 700, H = lienzo.clientHeight || 400;
