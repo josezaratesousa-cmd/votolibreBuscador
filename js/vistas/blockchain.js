@@ -7,10 +7,18 @@
    cosas tienen que poder mirarse a la vez.
    ============================================================ */
 import { estado } from '../nucleo/estado.js';
+
+/* Cada cargo tiene su indice: el vector se pide para la eleccion activa. */
+const ELECCION = {
+  PRESIDENTE: 'PA2024',
+  ALCALDE: 'PA2024-ALCALDE',
+  REPRESENTANTE: 'PA2024-REPRESENTANTE',
+};
 import { esc } from '../nucleo/util.js';
 
 let indice = null, cargando = null;
-let ultimo = null;   // el registro que se esta mostrando
+let ultimo = null;      // el registro que se esta mostrando
+let geoActual = null;   // la unidad abierta
 
 export async function cargarIndice(eleccion) {
   const clave = eleccion || 'PA2024';
@@ -67,6 +75,12 @@ function zonaDe(panel) {
         });
         return;
       }
+      const vec = e.target.closest('[data-bk-vector] summary');
+      if (vec && ultimo) {
+        // se pide al desplegarlo, no antes: son 20 KB que casi nadie mira
+        pintarVector(vec.parentElement, ultimo.geo_id || geoActual);
+        return;
+      }
       const baj = e.target.closest('[data-bk-bajar]');
       if (baj && ultimo) {
         const url = URL.createObjectURL(
@@ -83,6 +97,7 @@ function zonaDe(panel) {
 }
 
 export async function abrir(geoId) {
+  geoActual = geoId;
   const trxid = trxidDe(geoId);
   if (!trxid) return;
   const panel = document.getElementById('drawer');
@@ -185,5 +200,55 @@ function pintar(d) {
         </div>
         <pre>${coloreado(d.json)}</pre>
       </div>
+    </details>
+
+    <details class="bk-json" data-bk-vector>
+      <summary>Ver el texto y el vector de búsqueda</summary>
+      <div class="bk-vec">Cargando…</div>
     </details>`;
+}
+
+/**
+ * Texto indexado y vector, bajo peticion.
+ *
+ * Va aparte del acta atestada a proposito: el vector NO se calcula del JSON
+ * ni esta atestado. Se calcula del texto descriptivo -- nombre, tipo de
+ * local y ruta -- y sirve para encontrar la unidad al escribir, no para
+ * probar que sus cifras no cambiaron. Mezclarlos daria a entender que forma
+ * parte de la prueba, y cambiaria con solo cambiar de modelo.
+ */
+async function pintarVector(det, geoId) {
+  const caja = det.querySelector('.bk-vec');
+  if (det.dataset.hecho) return;
+  det.dataset.hecho = '1';
+  let d;
+  try {
+    const eleccion = ELECCION[estado.cargo] || 'PA2024';
+    const r = await fetch(`api/vector.php?geo_id=${encodeURIComponent(geoId)}`
+      + `&eleccion=${encodeURIComponent(eleccion)}`);
+    d = await r.json();
+  } catch { d = null; }
+
+  if (!d || !d.ok) {
+    caja.innerHTML = `<p class="bk-proc">No se pudo leer el índice.</p>`;
+    return;
+  }
+  caja.innerHTML = `
+    <p class="bk-proc">Esto es lo que se compara al buscar: no el nombre,
+      sino el texto completo con su tipo de local y su ruta. Por eso esta
+      mesa aparece al preguntar por su corregimiento o por el tipo de
+      centro, aunque su nombre no lo diga.</p>
+    <div class="bk-code">
+      <div class="bk-code-cab"><span>Texto indexado</span></div>
+      <pre class="txt">${esc(d.texto)}</pre>
+    </div>
+    <dl class="bk-datos vec">
+      <dt>modelo</dt><dd>${esc(d.modelo)} · ${d.dimensiones} dimensiones</dd>
+      <dt>tipo</dt><dd>${esc(d.tipo || '—')}</dd>
+      <dt>circuito</dt><dd>${esc(d.circuito || '—')}</dd>
+    </dl>
+    <div class="bk-code">
+      <div class="bk-code-cab"><span>Vector · primeros 48 de ${d.dimensiones}</span></div>
+      <pre class="vec">${d.vector.map(x => x.toFixed(6)).join('  ')}</pre>
+    </div>`;
 }

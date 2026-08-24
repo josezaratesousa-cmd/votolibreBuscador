@@ -185,3 +185,17 @@
 .bk-proc{margin:9px 0 0;font-size:11.5px;line-height:1.55;color:var(--text3)}
 .bk-proc b{color:var(--text2)}
 .bk-proc .mono{font-family:var(--font-b);font-size:10.5px}
+
+/* El texto indexado y el vector, en el mismo bloque de codigo que el acta:
+   son cosas distintas -- una prueba, otra busqueda -- pero se comprueban
+   igual, mirandolas. */
+.bk-vec .bk-code{margin-top:9px}
+.bk-vec .bk-datos.vec{margin:10px 0;grid-template-columns:70px 1fr}
+.bk-json pre.txt{
+  white-space:pre-wrap;word-break:break-word;color:#a5d6ff;font-size:12px;
+  max-height:none;
+}
+.bk-json pre.vec{
+  color:#f0883e;font-size:10.5px;line-height:1.8;
+  white-space:pre-wrap;word-break:break-all;max-height:150px;
+}
