@@ -10,6 +10,7 @@ import { estado } from '../nucleo/estado.js';
 import { esc } from '../nucleo/util.js';
 
 let indice = null, cargando = null;
+let ultimo = null;   // el registro que se esta mostrando
 
 export async function cargarIndice(eleccion) {
   const clave = eleccion || 'PA2024';
@@ -52,7 +53,30 @@ function zonaDe(panel) {
     z.className = 'bk-zona';
     panel.insertBefore(z, panel.firstChild);
     z.addEventListener('click', e => {
-      if (e.target.closest('[data-bk-cerrar]')) cerrar();
+      if (e.target.closest('[data-bk-cerrar]')) { cerrar(); return; }
+
+      // Se copia y se descarga el JSON ORIGINAL, no el que se ve con
+      // sangrado: el hash se calculo sobre el original y cualquier espacio
+      // de mas lo cambiaria. Lo bonito es para leer, no para verificar.
+      const cop = e.target.closest('[data-bk-copiar]');
+      if (cop && ultimo) {
+        navigator.clipboard.writeText(ultimo.json).then(() => {
+          const t = cop.textContent;
+          cop.textContent = 'Copiado';
+          setTimeout(() => { cop.textContent = t; }, 1400);
+        });
+        return;
+      }
+      const baj = e.target.closest('[data-bk-bajar]');
+      if (baj && ultimo) {
+        const url = URL.createObjectURL(
+          new Blob([ultimo.json], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `acta-${ultimo.trxid.slice(0, 12)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
     });
   }
   return z;
@@ -78,8 +102,26 @@ export async function abrir(geoId) {
     return;
   }
   // el fondo da el veredicto antes de leer nada
+  ultimo = d;
   zona.className = 'bk-zona ' + (d.coincide ? 'bien' : 'mal');
   zona.innerHTML = pintar(d);
+}
+
+/**
+ * JSON con sus partes en color y sangrado.
+ *
+ * El acta se atesta en una sola linea -- el formato canonico no admite
+ * espacios, porque cambiarian el hash -- pero leerla asi es imposible. Se
+ * reformatea SOLO para mostrarla; lo que se copia y se descarga es el
+ * original exacto, que es lo unico que verifica.
+ */
+function coloreado(txt) {
+  let bonito = txt;
+  try { bonito = JSON.stringify(JSON.parse(txt), null, 2); } catch {}
+  return esc(bonito)
+    .replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="jk">&quot;$1&quot;</span>$2')
+    .replace(/:\s*&quot;([^&]*?)&quot;/g, ': <span class="js">&quot;$1&quot;</span>')
+    .replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="jn">$1</span>');
 }
 
 function pintar(d) {
@@ -135,6 +177,13 @@ function pintar(d) {
         <p class="bk-proc">Todavia no esta en ningun bloque de IPFS: se
           publican al agrupar 1.024 actas. Este dato viene del registro de
           Stamping mientras tanto.</p>`}
-      <pre>${esc(d.json)}</pre>
+      <div class="bk-code">
+        <div class="bk-code-cab">
+          <span>JSON atestado</span>
+          <button data-bk-copiar title="Copiar al portapapeles">Copiar</button>
+          <button data-bk-bajar title="Descargar el archivo">Descargar</button>
+        </div>
+        <pre>${coloreado(d.json)}</pre>
+      </div>
     </details>`;
 }
