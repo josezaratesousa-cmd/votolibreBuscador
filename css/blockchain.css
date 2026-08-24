@@ -210,11 +210,17 @@
   white-space:pre-wrap;word-break:break-word;color:#a5d6ff;font-size:12px;
   max-height:none;
 }
+/* 1.024 numeros en 200px de alto son unas 12 lineas visibles de 60: se
+   desplazaba, pero tan poco a la vez que parecia no llegar al final. Con
+   440px se ven 26 y el recorrido se hace en tres gestos, no en veinte. */
 .bk-json pre.vec{
-  color:#f0883e;font-size:10.5px;line-height:1.8;
+  color:#f0883e;font-size:11px;line-height:1.75;
   white-space:pre-wrap;word-break:break-all;
-  max-height:200px;overflow-y:auto;overscroll-behavior:contain;
+  max-height:440px;overflow-y:auto;overscroll-behavior:contain;
 }
+/* la columna del registro tiene su propio scroll: sin esto, el bloque alto
+   empujaba el resto y habia que desplazar dos veces, una dentro y otra fuera */
+.drawer.con-bk .bk-zona{scroll-behavior:smooth}
 /* Barra visible sobre el fondo oscuro: con la del sistema era invisible y
    parecia que el bloque no se podia desplazar. */
 .bk-json pre{scrollbar-width:thin;scrollbar-color:#484f58 #0d1117}

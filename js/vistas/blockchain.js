@@ -90,6 +90,20 @@ function zonaDe(panel) {
         });
         return;
       }
+      const bv = e.target.closest('[data-bk-bajar-vec]');
+      if (bv) {
+        // el vector como lista de numeros, uno por linea: asi se puede leer
+        // desde cualquier hoja de calculo o script sin tener que partirlo
+        const pre = bv.closest('.bk-code').querySelector('pre');
+        const nums = pre.textContent.trim().split(/\s+/).join('\n');
+        const url = URL.createObjectURL(new Blob([nums], { type: 'text/plain' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vector-${(geoActual || 'unidad').replace(/[^\w-]/g, '_')}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+        return;
+      }
       const baj = e.target.closest('[data-bk-bajar]');
       if (baj && ultimo) {
         const url = URL.createObjectURL(
@@ -260,6 +274,7 @@ async function pintarVector(det, geoId) {
       <div class="bk-code-cab">
         <span>Vector · ${d.dimensiones} dimensiones</span>
         <button data-bk-copiar-vec title="Copiar el vector">Copiar</button>
+        <button data-bk-bajar-vec title="Descargar el vector">Descargar</button>
       </div>
       <pre class="vec">${d.vector.map(x => x.toFixed(6)).join('  ')}</pre>
     </div>`;
