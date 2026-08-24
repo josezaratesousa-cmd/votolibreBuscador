@@ -76,6 +76,7 @@ export function pintar() {
       <div class="dwc rojo"><span class="k">Votos nulos</span><span class="v">${fmt(n.nl)}</span></div>
       <div class="dwc"><span class="k">Votos en blanco</span><span class="v">${fmt(n.bl)}</span></div>
     </div>
+    <h3 class="dw-sec">Participación</h3>
     ${p === null
       ? `<div class="dw-part vacia">Sin padrón registrado: la participación
            no puede calcularse</div>`

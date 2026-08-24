@@ -42,7 +42,7 @@
 /* Participación en una sola fila: cifra, barra y padrón. La barra al lado
    del número lo convierte en una magnitud que se ve, no en texto que se lee. */
 .dw-part{
-  display:flex;align-items:center;gap:10px;margin:-2px 0 20px;
+  display:flex;align-items:center;gap:10px;margin:0 0 20px;
   font-family:var(--font-b);font-size:10.5px;color:var(--text3);
 }
 .dw-part.vacia{display:block;line-height:1.5}
