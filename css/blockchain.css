@@ -38,7 +38,9 @@
 .drawer.con-bk .bk-zona{
   grid-column:1;grid-row:1 / 3;
   border-right:1px solid var(--border);
-  overflow-y:auto;padding:16px 18px 24px;
+  /* padding-bottom generoso: el ultimo desplegable abierto llegaba al borde
+     y no se podia desplazar mas alla de su ultima linea */
+  overflow-y:auto;padding:16px 18px 60px;
 }
 .drawer.con-bk > .dw-head{grid-column:2;grid-row:1}
 .drawer.con-bk > .dw-body{grid-column:2;grid-row:2;min-height:0}
@@ -213,10 +215,15 @@
 /* 1.024 numeros en 200px de alto son unas 12 lineas visibles de 60: se
    desplazaba, pero tan poco a la vez que parecia no llegar al final. Con
    440px se ven 26 y el recorrido se hace en tres gestos, no en veinte. */
+/* El alto se mide contra la VENTANA, no en pixeles fijos: 440 se quedaba
+   corto en una pantalla grande y sobraba en un portatil. Con 52vh el bloque
+   ocupa siempre algo mas de media pantalla, que es donde 1.024 numeros
+   empiezan a recorrerse en pocos gestos. */
 .bk-json pre.vec{
   color:#f0883e;font-size:11px;line-height:1.75;
   white-space:pre-wrap;word-break:break-all;
-  max-height:440px;overflow-y:auto;overscroll-behavior:contain;
+  max-height:52vh;min-height:300px;
+  overflow-y:auto;overscroll-behavior:contain;
 }
 /* la columna del registro tiene su propio scroll: sin esto, el bloque alto
    empujaba el resto y habia que desplazar dos veces, una dentro y otra fuera */
