@@ -53,12 +53,12 @@ export function pintar() {
 
   const v = validos(n);
   raiz.querySelector('#stats').innerHTML = `
-    <div class="stat"><div class="n">${fmt(v)}</div><div class="l">Votos válidos</div></div>
-    <div class="stat neutro"><div class="n">${fmt(n.em)}</div><div class="l">Votantes</div></div>
     <div class="stat neutro"><div class="n">${fmt(n.el)}</div><div class="l">Electores</div></div>
     <div class="stat neutro"><div class="n">${
       participacion(n) === null ? 'n/d' : f1(participacion(n)) + '%'
-    }</div><div class="l">Participación</div></div>`;
+    }</div><div class="l">Participación</div></div>
+    <div class="stat neutro"><div class="n">${fmt(n.em)}</div><div class="l">Votantes</div></div>
+    <div class="stat"><div class="n">${fmt(v)}</div><div class="l">Votos válidos</div></div>`;
   raiz.querySelector('#sbCentros').textContent = n.esBusqueda
     ? `${n.hijos.length} unidad${n.hijos.length === 1 ? '' : 'es'} · ${fmt(n.cen)} centros`
     : `${fmt(n.cen)} centros`;
