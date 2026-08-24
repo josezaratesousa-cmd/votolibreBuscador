@@ -114,22 +114,29 @@
 }
 .bk-redes{display:flex;flex-direction:column;gap:6px}
 .bk-red{
-  display:grid;grid-template-columns:1fr auto;gap:2px 8px;
+  display:grid;grid-template-columns:1fr auto;
+  grid-template-areas:'n h' 'q h';
+  gap:2px 10px;align-items:center;
   padding:8px 11px;border:1px solid var(--border);border-radius:8px;
   text-decoration:none;color:var(--text2);background:var(--bg2);
 }
 .bk-red:hover{border-color:var(--yellow-d)}
-.bk-red-n{font-size:13.5px;font-weight:600;color:var(--text)}
-.bk-red-i{font-style:normal;font-size:12px;color:var(--text3);align-self:center}
-.bk-red-q{font-size:12px;color:var(--text3);grid-column:1}
-.bk-red-h{font-family:var(--font-b);font-size:11px;color:var(--text3);grid-column:2}
+.bk-red-n{grid-area:n;font-size:13.5px;font-weight:600;color:var(--text)}
+.bk-red-q{grid-area:q;font-size:12px;color:var(--text3)}
+/* El hash y la flecha juntos a la derecha, ocupando las dos filas: la
+   flecha caia sola en una tercera y parecia otro elemento de la lista. */
+.bk-red-h{
+  grid-area:h;display:flex;align-items:center;gap:6px;
+  font-family:var(--font-b);font-size:11px;color:var(--text3);
+}
+.bk-red-i{font-style:normal;font-size:12px;color:var(--text3)}
 
 /* El desplegable con fondo propio: como linea de texto suelta se perdia
    entre lo de arriba, y es la parte que invita a comprobarlo por cuenta
    propia -- justo lo que no deberia pasar desapercibido. */
 .bk-json{
   margin-top:14px;border:1px solid var(--border);border-radius:9px;
-  background:var(--bg2);overflow:hidden;
+  background:var(--bg2);
 }
 .bk-json summary{
   cursor:pointer;padding:10px 12px;list-style:none;
@@ -147,7 +154,11 @@
 /* El JSON, en su propio bloque oscuro: es codigo y se lee mejor con el
    contraste invertido, en ambos modos. Con altura tope y scroll propio,
    porque un acta sangrada son 15 lineas y empujaba todo lo demas fuera. */
-.bk-code{margin-top:9px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.bk-code{
+  margin-top:9px;border:1px solid var(--border);border-radius:8px;
+  /* clip y no hidden: hidden aqui anulaba el scroll del <pre> de dentro */
+  overflow:clip;
+}
 .bk-code-cab{
   display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;
   background:#161b22;border-bottom:1px solid #2b3038;
@@ -197,8 +208,18 @@
 }
 .bk-json pre.vec{
   color:#f0883e;font-size:10.5px;line-height:1.8;
-  white-space:pre-wrap;word-break:break-all;max-height:150px;
+  white-space:pre-wrap;word-break:break-all;
+  max-height:200px;overflow-y:auto;overscroll-behavior:contain;
 }
+/* Barra visible sobre el fondo oscuro: con la del sistema era invisible y
+   parecia que el bloque no se podia desplazar. */
+.bk-json pre{scrollbar-width:thin;scrollbar-color:#484f58 #0d1117}
+.bk-json pre::-webkit-scrollbar{width:10px;height:10px}
+.bk-json pre::-webkit-scrollbar-track{background:#0d1117}
+.bk-json pre::-webkit-scrollbar-thumb{
+  background:#484f58;border-radius:5px;border:2px solid #0d1117;
+}
+.bk-json pre::-webkit-scrollbar-thumb:hover{background:#6e7681}
 
 /* El desplegable del acta es el que prueba el dato: nace abierto y con el
    borde marcado. El del vector es contexto y se abre si se quiere. */

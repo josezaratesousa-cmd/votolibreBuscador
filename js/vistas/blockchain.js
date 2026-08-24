@@ -154,8 +154,8 @@ function pintar(d) {
     <a class="bk-red" href="${esc(enl[k])}" target="_blank" rel="noopener">
       <span class="bk-red-n">${nom}</span>
       <span class="bk-red-q">${que}</span>
-      ${hs[k] ? `<span class="bk-red-h">${esc(CORTO(hs[k]))}</span>` : ''}
-      <i class="bk-red-i">&#8599;</i>
+      <span class="bk-red-h">${hs[k] ? esc(CORTO(hs[k])) : ''}
+        <i class="bk-red-i">&#8599;</i></span>
     </a>`).join('');
 
   return `
@@ -189,7 +189,7 @@ function pintar(d) {
     <div class="bk-eti">Comprobable en</div>
     <div class="bk-redes">${redes}</div>
 
-    <details class="bk-json principal" open>
+    <details class="bk-json principal">
       <summary>${d.origen === 'ipfs'
         ? 'Ver el acta publicada en IPFS' : 'Ver el acta registrada'}</summary>
       ${d.origen === 'ipfs' && d.bloque_ipfs ? `
