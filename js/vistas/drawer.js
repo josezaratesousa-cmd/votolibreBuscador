@@ -91,10 +91,19 @@ export function pintar() {
     }).join('')}
     ${n.hijos.length ? `<div class="nota">Este ${NIVEL[n.nivel].toLowerCase()} tiene ${n.hijos.length}
       ${HIJOS[n.nivel].toLowerCase()} cargados. Doble clic en su nodo del bloom los despliega dentro del mismo grafo, sin cerrar lo ya abierto.</div>` : ''}
-    <div class="nota">${n.nivel >= 4 ? '' : fmt(n.cen) + ' centros de votación. '
-      }Válidos + blancos + nulos = ${fmt(v + n.bl + n.nl)} frente a ${fmt(n.em)} votantes registrados.${
-      (v + n.bl + n.nl) > n.em
-        ? ' <b>Hay más votos que votantes registrados.</b>' : ''}</div>`;
+    ${(() => {
+      // La suma solo se menciona cuando NO cuadra. Decir "255 frente a 255"
+      // es repetir dos veces el mismo número y hace que se deje de leer la
+      // nota, justo donde alguna vez dirá algo que importa.
+      const suma = v + n.bl + n.nl, desfase = suma - n.em;
+      const centros = n.nivel < 4 && n.cen ? `${fmt(n.cen)} centros de votación.` : '';
+      const aviso = desfase === 0 ? '' :
+        `<b>${desfase > 0 ? 'Hay ' + fmt(desfase) + ' votos más que votantes'
+                          : 'Faltan ' + fmt(-desfase) + ' votos respecto a los votantes'}
+         registrados:</b> ${fmt(suma)} frente a ${fmt(n.em)}.`;
+      return centros || aviso
+        ? `<div class="nota">${centros} ${aviso}</div>` : '';
+    })()}`;
 
   panel.classList.add('on');
   panel.setAttribute('aria-hidden', 'false');
