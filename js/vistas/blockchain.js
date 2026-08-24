@@ -75,6 +75,24 @@ function zonaDe(panel) {
         });
         return;
       }
+      // Al abrir un desplegable, la columna se mueve para dejarlo arriba: el
+      // contenido crece hacia abajo, fuera de la vista, y el resultado de
+      // pulsar quedaba donde no se estaba mirando.
+      const sm = e.target.closest('.bk-json summary');
+      if (sm) {
+        const det = sm.parentElement;
+        // el estado cambia DESPUES del clic: se mira en el siguiente cuadro
+        requestAnimationFrame(() => {
+          if (!det.open) return;               // se cerro: no hay que ir a ningun sitio
+          const zona = det.closest('.bk-zona');
+          if (!zona) return;
+          // por diferencia de rectangulos y no por offsetTop: ese se mide
+          // contra el ancestro posicionado, que no siempre es la columna
+          const y = det.getBoundingClientRect().top
+                  - zona.getBoundingClientRect().top + zona.scrollTop;
+          zona.scrollTo({ top: Math.max(0, y - 12), behavior: 'smooth' });
+        });
+      }
       const vec = e.target.closest('[data-bk-vector] summary');
       if (vec && ultimo) {
         // se pide al desplegarlo, no antes: son 20 KB que casi nadie mira
