@@ -199,3 +199,8 @@
   color:#f0883e;font-size:10.5px;line-height:1.8;
   white-space:pre-wrap;word-break:break-all;max-height:150px;
 }
+
+/* El desplegable del acta es el que prueba el dato: nace abierto y con el
+   borde marcado. El del vector es contexto y se abre si se quiere. */
+.bk-json.principal{border-color:var(--yellow-d)}
+.bk-json.principal > summary{color:var(--text)}

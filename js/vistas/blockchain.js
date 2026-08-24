@@ -81,6 +81,15 @@ function zonaDe(panel) {
         pintarVector(vec.parentElement, ultimo.geo_id || geoActual);
         return;
       }
+      const cv = e.target.closest('[data-bk-copiar-vec]');
+      if (cv) {
+        const pre = cv.closest('.bk-code').querySelector('pre');
+        navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+          cv.textContent = 'Copiado';
+          setTimeout(() => { cv.textContent = 'Copiar'; }, 1400);
+        });
+        return;
+      }
       const baj = e.target.closest('[data-bk-bajar]');
       if (baj && ultimo) {
         const url = URL.createObjectURL(
@@ -180,7 +189,7 @@ function pintar(d) {
     <div class="bk-eti">Comprobable en</div>
     <div class="bk-redes">${redes}</div>
 
-    <details class="bk-json">
+    <details class="bk-json principal" open>
       <summary>${d.origen === 'ipfs'
         ? 'Ver el acta publicada en IPFS' : 'Ver el acta registrada'}</summary>
       ${d.origen === 'ipfs' && d.bloque_ipfs ? `
@@ -248,7 +257,10 @@ async function pintarVector(det, geoId) {
       <dt>circuito</dt><dd>${esc(d.circuito || '—')}</dd>
     </dl>
     <div class="bk-code">
-      <div class="bk-code-cab"><span>Vector · primeros 48 de ${d.dimensiones}</span></div>
+      <div class="bk-code-cab">
+        <span>Vector · ${d.dimensiones} dimensiones</span>
+        <button data-bk-copiar-vec title="Copiar el vector">Copiar</button>
+      </div>
       <pre class="vec">${d.vector.map(x => x.toFixed(6)).join('  ')}</pre>
     </div>`;
 }
