@@ -242,3 +242,11 @@
    borde marcado. El del vector es contexto y se abre si se quiere. */
 .bk-json.principal{border-color:var(--yellow-d)}
 .bk-json.principal > summary{color:var(--text)}
+
+/* El nombre del modelo, como etiqueta: es un identificador tecnico, no una
+   frase, y suelto entre el texto se confundia con la descripcion. */
+.bk-badge{
+  display:inline-block;font-family:var(--font-b);font-size:10.5px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:20px;
+  padding:1px 8px;color:var(--text);margin-right:5px;
+}

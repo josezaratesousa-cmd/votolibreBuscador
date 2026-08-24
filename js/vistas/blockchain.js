@@ -284,7 +284,9 @@ async function pintarVector(det, geoId) {
       <pre class="txt">${esc(d.texto)}</pre>
     </div>
     <dl class="bk-datos vec">
-      <dt>modelo</dt><dd>${esc(d.modelo)} · ${d.dimensiones} dimensiones</dd>
+      <dt>modelo</dt>
+      <dd><span class="bk-badge">${esc(d.modelo)}</span>
+        ${d.dimensiones} dimensiones</dd>
       <dt>tipo</dt><dd>${esc(d.tipo || '—')}</dd>
       <dt>circuito</dt><dd>${esc(d.circuito || '—')}</dd>
     </dl>
