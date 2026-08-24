@@ -62,8 +62,16 @@ export function pintar() {
   panel.querySelector('#dwNivel').textContent = NIVEL[n.nivel];
   panel.querySelector('#dwNombre').textContent = n.nombre;
 
+  // Solo la ruta geográfica. La cadena de padres incluye el nodo de la
+  // consulta cuando la unidad viene de una búsqueda, y acababa colando la
+  // pregunta entera -- "actas agrupadas por circuito donde perdió Mulino" --
+  // delante de la provincia, como si formara parte del territorio.
   const ruta = []; let id = n.padre;
-  while (id && estado.nodos[id]) { ruta.unshift(estado.nodos[id].nombre); id = estado.nodos[id].padre; }
+  while (id && estado.nodos[id]) {
+    const x = estado.nodos[id];
+    if (!x.esBusqueda) ruta.unshift(x.nombre);
+    id = x.padre;
+  }
   panel.querySelector('#dwGeo').textContent = ruta.join(' › ');
 
   const orden = n.vec.map((x, i) => i).filter(i => n.vec[i] > 0).sort((a, b) => n.vec[b] - n.vec[a]);
