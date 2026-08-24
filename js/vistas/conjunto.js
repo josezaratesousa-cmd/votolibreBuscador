@@ -137,7 +137,14 @@ function abrirMenu(ev, id) {
     if (!b) return;
     const accion = b.dataset.acc;
     cerrarMenu();
-    if (accion === 'ver') seleccionar(id);
+    if (accion === 'ver') {
+      // Los centros y las mesas de una búsqueda no existen como nodo hasta
+      // que se arma el grafo: el detalle no encontraba nada y se cerraba al
+      // instante. Se arma primero -- sin navegar, así que la vista actual no
+      // cambia -- y entonces sí hay unidad que enseñar.
+      if (!nodo(id)) G.construir();
+      seleccionar(id);
+    }
     else verUnidad(id, accion === 'exp');
   });
 }
