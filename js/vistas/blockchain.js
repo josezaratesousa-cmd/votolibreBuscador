@@ -27,7 +27,13 @@ export function trxidDe(geoId) {
 }
 
 export function cerrar() {
-  document.getElementById('drawer')?.classList.remove('con-bk');
+  const panel = document.getElementById('drawer');
+  if (!panel) return;
+  panel.classList.remove('con-bk');
+  // la pestana se oculta por CSS mientras el registro esta abierto; al
+  // cerrarlo vuelve sola, sin repintar el detalle
+  const z = panel.querySelector('.bk-zona');
+  if (z) z.innerHTML = '';
 }
 
 const CORTO = (h, n = 7) => h && h.length > n * 2 ? `${h.slice(0, n)}…${h.slice(-n)}` : h;
