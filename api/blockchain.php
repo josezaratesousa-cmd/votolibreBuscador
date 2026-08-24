@@ -11,6 +11,7 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 require __DIR__ . '/../php/lib_stamping.php';
+require __DIR__ . '/../php/lib_ipfs.php';
 
 $trxid = $_GET['trxid'] ?? '';
 if (!preg_match('/^[a-f0-9]{16,80}$/i', $trxid)) {
@@ -29,9 +30,35 @@ if (($r['code'] ?? '') !== '200' || empty($r['result'])) {
     exit(json_encode(['ok' => false, 'error' => 'sin registro para ese trxid']));
 }
 
-$x    = $r['result'];
-$net  = $x['networks']['mainnet'] ?? [];
-$info = base64_decode($x['integrity']['info'] ?? '', true) ?: '';
+$x   = $r['result'];
+$net = $x['networks']['mainnet'] ?? [];
+$cid = $x['block']['ipfs'] ?? '';
+
+/* El acta se lee del BLOQUE EN IPFS, no del API que la emitio: confirmar
+   una atestacion con el mismo servicio que la creo es la misma voz diciendo
+   dos veces lo mismo. En IPFS el CID es el hash del contenido y la raiz de
+   Merkle del bloque esta anclada en LACChain y Rollux, asi que la cadena se
+   puede seguir sin pasar por nosotros.
+
+   Mientras el bloque no se cierra -- se cierra a las 1.024 atestaciones --
+   el acta todavia no esta en ninguno, y ahi el API hace de respaldo. La
+   respuesta dice siempre de donde salio el dato. */
+$info = '';
+$origen = 'api';
+$bloque = null;
+if ($cid) {
+    $bloque = ipfs_bloque($cid);
+    if ($bloque) {
+        $a = ipfs_atestacion($bloque, $trxid);
+        if ($a && !empty($a['info'])) {
+            $info = base64_decode($a['info'], true) ?: '';
+            $origen = 'ipfs';
+        }
+    }
+}
+if ($info === '') {
+    $info = base64_decode($x['integrity']['info'] ?? '', true) ?: '';
+}
 
 // La comprobación que da sentido a todo esto: se recalcula el hash del JSON
 // recuperado y se compara con la evidencia registrada. Si no cuadra, el dato
@@ -39,7 +66,7 @@ $info = base64_decode($x['integrity']['info'] ?? '', true) ?: '';
 $evidencia = $x['integrity']['evidence'] ?? '';
 $coincide  = $info !== '' && hash('sha256', $info) === $evidencia;
 
-$ipfs = $x['block']['ipfs'] ?? '';
+$ipfs = $cid;
 
 echo json_encode([
     'ok'        => true,
@@ -48,6 +75,13 @@ echo json_encode([
     'subject'   => $x['integrity']['subject'] ?? '',
     'json'      => $info,
     'coincide'  => $coincide,
+    'origen'    => $origen,
+    'bloque_ipfs' => $bloque ? [
+        'cid'         => $cid,
+        'id'          => $bloque['block']['id'] ?? null,
+        'actas'       => count($bloque['attestations']),
+        'merkle_root' => $bloque['block']['merkle_root'] ?? '',
+    ] : null,
     'anclado'   => $x['existence']['anchored'] ?? '',
     'timestamp' => $x['existence']['timestamp'] ?? '',
     'estado'    => $x['blockchains']['recipient'] ?? '',
