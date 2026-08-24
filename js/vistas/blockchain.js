@@ -58,7 +58,7 @@ function zonaDe(panel) {
   return z;
 }
 
-export async function abrir(geoId, nombre) {
+export async function abrir(geoId) {
   const trxid = trxidDe(geoId);
   if (!trxid) return;
   const panel = document.getElementById('drawer');
@@ -79,10 +79,10 @@ export async function abrir(geoId, nombre) {
   }
   // el fondo da el veredicto antes de leer nada
   zona.className = 'bk-zona ' + (d.coincide ? 'bien' : 'mal');
-  zona.innerHTML = pintar(d, nombre);
+  zona.innerHTML = pintar(d);
 }
 
-function pintar(d, nombre) {
+function pintar(d) {
   const enl = d.enlaces || {}, hs = d.hashes || {};
   const redes = REDES.filter(([k]) => enl[k]).map(([k, nom, que]) => `
     <a class="bk-red" href="${esc(enl[k])}" target="_blank" rel="noopener">
@@ -94,21 +94,16 @@ function pintar(d, nombre) {
 
   return `
     <div class="bk-cab">
-      <div>
-        <span class="eti">Registro en blockchain</span>
-        <b>${esc(nombre)}</b>
-      </div>
+      <span class="eti">Registro en blockchain</span>
       <button class="bk-x" data-bk-cerrar aria-label="Cerrar">&#10005;</button>
     </div>
 
     <div class="bk-veredicto">
       <i>${d.coincide ? '&#10003;' : '&#33;'}</i>
-      <div>
-        <b>${d.coincide ? 'El acta no ha cambiado' : 'El acta NO coincide'}</b>
-        <span>${d.coincide
+      <b>${d.coincide ? 'El acta no ha cambiado' : 'El acta NO coincide'}</b>
+      <span>${d.coincide
           ? 'Se recalculo el hash del acta guardada y da el mismo valor que el registrado.'
-          : 'El hash del acta guardada difiere del registrado: los datos cambiaron despues.'}</span>
-      </div>
+        : 'El hash del acta guardada difiere del registrado: los datos cambiaron despues.'}</span>
     </div>
 
     <dl class="bk-datos">

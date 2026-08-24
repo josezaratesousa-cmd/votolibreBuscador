@@ -34,7 +34,7 @@ export function montar(elPanel, elScrim) {
   panel.querySelector('#dwClose').onclick = cerrarSeleccion;
   panel.querySelector('#dwBk').onclick = () => {
     const n = nodo(estado.seleccion);
-    if (n) BK.abrir(n.id, n.nombre);
+    if (n) BK.abrir(n.id);
   };
   panel.querySelector('#dwJson').onclick = () => descargar('json');
   panel.querySelector('#dwCsv').onclick = () => descargar('csv');
