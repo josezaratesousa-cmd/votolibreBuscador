@@ -11,6 +11,10 @@
   border-radius:9px 0 0 9px;color:var(--ok);
 }
 .dw-bk[hidden]{display:none}
+/* Con el panel cerrado tambien: el panel se aparta con translateX(100%),
+   pero la pestaña cuelga 34px hacia la IZQUIERDA de su borde, asi que se
+   quedaba dentro de la pantalla como una lengueta pegada al margen. */
+.drawer:not(.on) .dw-bk{display:none}
 .dw-bk:hover{background:var(--bg3);border-color:var(--ok)}
 .dw-bk i{font-style:normal;font-size:12px;line-height:1}
 .dw-bk span{
