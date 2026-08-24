@@ -124,11 +124,26 @@
 .bk-red-q{font-size:12px;color:var(--text3);grid-column:1}
 .bk-red-h{font-family:var(--font-b);font-size:11px;color:var(--text3);grid-column:2}
 
-.bk-json{margin-top:14px;border-top:1px solid var(--border);padding-top:11px}
-.bk-json summary{
-  cursor:pointer;font-family:var(--font-b);font-size:9.5px;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--text3);
+/* El desplegable con fondo propio: como linea de texto suelta se perdia
+   entre lo de arriba, y es la parte que invita a comprobarlo por cuenta
+   propia -- justo lo que no deberia pasar desapercibido. */
+.bk-json{
+  margin-top:14px;border:1px solid var(--border);border-radius:9px;
+  background:var(--bg2);overflow:hidden;
 }
+.bk-json summary{
+  cursor:pointer;padding:10px 12px;list-style:none;
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--font-b);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text2);
+}
+.bk-json summary::-webkit-details-marker{display:none}
+.bk-json summary::before{content:'+';font-size:13px;color:var(--yellow-d)}
+.bk-json[open] summary::before{content:'−'}
+.bk-json summary:hover{background:var(--bg3);color:var(--text)}
+.bk-json[open] summary{border-bottom:1px solid var(--border)}
+.bk-json > *:not(summary){margin:0 12px 12px}
+.bk-json > .bk-proc{margin-top:10px}
 /* El JSON, en su propio bloque oscuro: es codigo y se lee mejor con el
    contraste invertido, en ambos modos. Con altura tope y scroll propio,
    porque un acta sangrada son 15 lineas y empujaba todo lo demas fuera. */
