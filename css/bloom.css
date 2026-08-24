@@ -234,16 +234,19 @@
   .bc-rama,.bc-rama circle,.bc-centro{animation:none}
 }
 
-/* Nodo pidiendo sus hijos: el anillo gira sobre el propio nodo. Antes solo
-   se avisaba en la barra de arriba, donde nadie mira mientras espera a que
-   se abra lo que acaba de pulsar. */
-@keyframes nodo-girar{to{transform:rotate(360deg)}}
+/* Nodo pidiendo sus hijos: el borde late, creciendo y encogiendo. Antes era
+   un arco girando, y sobre un circulo de 12px de radio el giro apenas se
+   percibia: un cambio de tamaño se ve mucho mas que una rotacion. */
+@keyframes nodo-latido{
+  0%,100%{transform:scale(1);   stroke-opacity:.95;stroke-width:2.6}
+  50%    {transform:scale(1.32);stroke-opacity:.35;stroke-width:1.4}
+}
 .nodo-cargando{
-  transform-origin:center;
-  animation:nodo-girar 1s linear infinite;
+  transform-origin:center;transform-box:fill-box;
+  animation:nodo-latido .85s ease-in-out infinite;
 }
 @media(prefers-reduced-motion:reduce){
-  .nodo-cargando{animation:none;opacity:.6}
+  .nodo-cargando{animation:none;stroke-opacity:.8}
 }
 
 /* el tipo de unidad en el menu, igual que en el tooltip: se necesita en los

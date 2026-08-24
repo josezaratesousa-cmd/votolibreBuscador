@@ -419,7 +419,13 @@ async function alternar(nd) {
     cargando.add(nd.id);
     pintar();                    // para que el nodo muestre que esta cargando
     sub.textContent = `cargando ${HIJOS[nd.nivel].toLowerCase()} de ${nd.nombre}…`;
+    // Un minimo visible: la peticion suele tardar 100 ms y el aviso
+    // aparecia y desaparecia antes de que el ojo lo registrara, con lo que
+    // el clic seguia pareciendo que no habia hecho nada.
+    const t0 = Date.now();
     const filas = await cargarHijos(estado.cargo, nd.id);
+    const falta = 420 - (Date.now() - t0);
+    if (falta > 0) await new Promise(r => setTimeout(r, falta));
     cargando.delete(nd.id);
     sub.textContent = '';
     if (!filas.length) return;
@@ -1118,11 +1124,9 @@ export function pintar() {
     .attr('fill', 'none')
     .attr('stroke', oro)
     .attr('stroke-width', 2.4)
-    .attr('stroke-linecap', 'round')
-    .attr('stroke-dasharray', d => {
-      const c = 2 * Math.PI * (d.r + 6);
-      return `${c * .28} ${c * .72}`;      // un arco de vuelta
-    });
+    .attr('stroke-linecap', 'round');
+    // sin dasharray: el anillo entero latiendo se ve, un arco de 28% girando
+    // sobre un circulo pequeño practicamente no
 
   // Lo seleccionado se marca aparte de la forma: la forma dice QUE ES, el
   // anillo dice QUE LO ELEGISTE. Una mesa seleccionada lleva las dos cosas.
