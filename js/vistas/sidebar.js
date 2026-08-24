@@ -46,7 +46,7 @@ export function pintar() {
 
   const c = cadena(n.id);
   raiz.querySelector('#migas').innerHTML = c.length < 2
-    ? '<span>Vista nacional · clic en una provincia</span>'
+    ? '<span>Haga clic en una provincia del mapa</span>'
     : c.map((x, i) => i === c.length - 1
         ? `<span>${esc(x.nombre)}</span>`
         : `<button data-ir="${x.id}">${esc(x.nombre)}</button><span>›</span>`).join(' ');
