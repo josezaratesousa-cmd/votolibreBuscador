@@ -39,9 +39,26 @@
 .dwc.oro .v{color:var(--yellow)}
 .dwc.rojo .v{color:var(--bad)}
 
-.dw-part{margin:-6px 0 20px;font-family:var(--font-b);font-size:10.5px;color:var(--text3)}
-.dw-part .pb{height:5px;background:var(--bg4);border-radius:3px;margin-top:6px;overflow:hidden}
-.dw-part .pb i{display:block;height:100%;background:var(--yellow);border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+/* Participación en una sola fila: cifra, barra y padrón. La barra al lado
+   del número lo convierte en una magnitud que se ve, no en texto que se lee. */
+.dw-part{
+  display:flex;align-items:center;gap:10px;margin:-2px 0 20px;
+  font-family:var(--font-b);font-size:10.5px;color:var(--text3);
+}
+.dw-part.vacia{display:block;line-height:1.5}
+.dw-part .pct{
+  font-size:15px;font-weight:600;color:var(--text);flex:none;min-width:52px;
+}
+.dw-part .pct.alto{color:var(--bad)}   /* más votantes que padrón */
+.dw-part .pb{
+  flex:1;height:7px;background:var(--bg4);border-radius:4px;overflow:hidden;
+}
+.dw-part .pb i{
+  display:block;height:100%;background:var(--yellow);border-radius:4px;
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+.dw-part .pct.alto + .pb i{background:var(--bad)}
+.dw-part .de{flex:none;white-space:nowrap}
 
 .dw-sec{
   font-family:var(--font-b);font-size:9.5px;color:var(--text3);letter-spacing:.13em;

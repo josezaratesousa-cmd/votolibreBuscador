@@ -76,10 +76,17 @@ export function pintar() {
       <div class="dwc rojo"><span class="k">Votos nulos</span><span class="v">${fmt(n.nl)}</span></div>
       <div class="dwc"><span class="k">Votos en blanco</span><span class="v">${fmt(n.bl)}</span></div>
     </div>
-    <div class="dw-part">${p === null
-      ? 'Sin padrón registrado: la participación no puede calcularse'
-      : `Participación ${f1(p)}% sobre un padrón de ${fmt(n.el)}`}
-      ${p === null ? '' : `<div class="pb"><i style="width:${Math.min(p, 100)}%"></i></div>`}</div>
+    ${p === null
+      ? `<div class="dw-part vacia">Sin padrón registrado: la participación
+           no puede calcularse</div>`
+      // Una sola fila: la cifra a la izquierda y la barra ocupando el resto.
+      // Con la barra debajo, el porcentaje se leía como un dato más de texto
+      // y no como lo que es -- cuánto del padrón llegó a votar.
+      : `<div class="dw-part">
+           <span class="pct ${p > 100 ? 'alto' : ''}">${f1(p)}%</span>
+           <span class="pb"><i style="width:${Math.min(p, 100)}%"></i></span>
+           <span class="de">de ${fmt(n.el)}</span>
+         </div>`}
     <h3 class="dw-sec">Resultados</h3>
     ${orden.map(i => {
       const g = estado.grupos[i], col = color(g.color);
