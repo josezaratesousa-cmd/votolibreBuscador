@@ -37,7 +37,7 @@ $cid = $x['block']['ipfs'] ?? '';
 /* El acta se lee del BLOQUE EN IPFS, no del API que la emitio: confirmar
    una atestacion con el mismo servicio que la creo es la misma voz diciendo
    dos veces lo mismo. En IPFS el CID es el hash del contenido y la raiz de
-   Merkle del bloque esta anclada en LACChain y Rollux, asi que la cadena se
+   Merkle del bloque esta anclada en LNET (antes LACChain) y Rollux, asi que
    puede seguir sin pasar por nosotros.
 
    Mientras el bloque no se cierra -- se cierra a las 1.024 atestaciones --

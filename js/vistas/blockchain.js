@@ -48,7 +48,7 @@ export function cerrar() {
 const CORTO = (h, n = 7) => h && h.length > n * 2 ? `${h.slice(0, n)}…${h.slice(-n)}` : h;
 
 const REDES = [
-  ['lacchain', 'LACChain', 'red publica permisionada'],
+  ['lacchain', 'LNET', 'red publica permisionada'],
   ['rollux',   'Rollux',   'capa 2 anclada a Bitcoin'],
   ['ipfs',     'IPFS',     'copia por su propio hash'],
   ['stamping', 'Stamping', 'certificado con la firma'],
