@@ -374,3 +374,12 @@
 .bs-agrupar button.on{
   background:var(--bg3);border-color:var(--yellow-d);color:var(--text);font-weight:600;
 }
+
+/* Hallazgo del experto: la explicación ocupa el sitio de la métrica, porque
+   es el dato. Un score no lo puede comprobar nadie; "13,16% cuando sus 60
+   vecinas están en 2,1%" lo comprueba cualquiera. */
+.bs-fila.hallazgo{align-items:flex-start}
+.bs-hallazgo{
+  font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:3px;
+  border-left:2px solid var(--yellow-d);padding-left:9px;
+}

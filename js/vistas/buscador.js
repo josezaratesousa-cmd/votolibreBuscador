@@ -506,6 +506,11 @@ function filaUnidad(r, metrica) {
 function pintar(d) {
   const i = d.intencion || {};
 
+  // El experto responde una pregunta que el buscador no puede: no "las
+  // mesas con mas nulos del pais" sino "las que se salen de SU entorno".
+  // La lista llega ya priorizada y con lo estructural apartado.
+  if (d.modo === 'comportamiento') { pintarComportamiento(); return; }
+
   if (d.modo === 'no_entendido') {
     cuerpo.innerHTML = `
       <div class="bs-tira baja"><span class="eti">No encontré</span>
@@ -706,4 +711,51 @@ async function consultar(q, accion, filtro, limite, agrupar) {
     cuerpo.innerHTML = `<div class="bs-vacio"><h4>Sin conexión con el buscador</h4>
       <p>${esc(e.message)}</p></div>`;
   }
+}
+
+/* ── comportamiento contextual ───────────────────────────────────
+   Cada hallazgo se presenta como una afirmación verificable -- "13,16% de
+   nulos cuando las 60 mesas de su corregimiento están en 2,1%" -- y no como
+   un score. Un número de anomalía no lo puede comprobar nadie; esa frase la
+   comprueba cualquiera con los datos delante, que es lo que necesita un
+   observador para decidir si va a mirarlo.
+   ─────────────────────────────────────────────────────────────── */
+async function pintarComportamiento() {
+  cuerpo.innerHTML = `<div class="bs-cargando">Comparando cada mesa con su entorno…</div>`;
+  let d;
+  try {
+    const e = eleccionActual() || 'PA2024';
+    const r = await fetch(`api/experto.php?eleccion=${encodeURIComponent(e)}&limite=40`);
+    d = await r.json();
+  } catch { d = null; }
+
+  if (!d || !d.ok || !d.total) {
+    cuerpo.innerHTML = `<div class="bs-vacio"><p>No hay análisis disponible.</p></div>`;
+    return;
+  }
+
+  ultimos = d.unidades.map(u => ({
+    geo_id: u.geo_id, nivel: 5,
+    nombre: u.geo_id.split('#')[1] ? 'Mesa ' + u.geo_id.split('#')[1] : u.geo_id,
+    contexto: '', ganador: '', participacion: 0,
+  }));
+
+  cuerpo.innerHTML = `
+    <div class="bs-acciones">
+      <button class="bs-todas" data-todas>Agregar todos</button>
+      <span class="bs-nota">${d.total} mesas por revisar</span>
+    </div>
+    <div class="bs-grupo"><span><b>${d.total}</b> se apartan de su entorno ·
+      <span class="ord">las estructurales quedan fuera</span></span></div>
+    ${d.unidades.map(u => `
+      <div class="bs-fila hallazgo" data-ir="${esc(u.geo_id)}">
+        <span class="bs-niv">Mesa</span>
+        <div class="bs-txt">
+          <div class="n">${esc(u.geo_id.split('#')[1]
+            ? 'Mesa ' + u.geo_id.split('#')[1] : u.geo_id)}</div>
+          <div class="bs-hallazgo">${esc(u.explicacion)}</div>
+        </div>
+        <button class="bs-mas" data-add="${esc(u.geo_id)}"
+                title="Añadir a la selección">+</button>
+      </div>`).join('')}`;
 }
