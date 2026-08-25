@@ -31,10 +31,19 @@ if (!empty($_GET['geo_id'])) {
 // aparte, porque ya tiene explicacion y no requiere revision
 $umbral = (float)($_GET['umbral'] ?? 2.5);
 $conExplicacion = ($_GET['estructurales'] ?? '') === '1';
+
+/* El analisis se hace DENTRO del universo que define la pregunta: "mesas de
+   Chiriqui que se comportaron distinto a su entorno" no es el listado
+   nacional. El buscador aporta el recorte y el experto prioriza dentro. */
+$ambito = preg_replace('/[^0-9.\-]/', '', $_GET['ambito'] ?? '');
+
 $filas = [];
 foreach ($u as $g => $x) {
     if ($x['anomalia'] < $umbral) continue;
     if (!$conExplicacion && $x['estructural'] !== '') continue;
+    if ($ambito !== '' && !str_starts_with($g, $ambito . '-')
+        && !str_starts_with($g, $ambito . '.')
+        && $g !== $ambito) continue;
     $filas[] = ['geo_id' => $g] + $x;
 }
 usort($filas, fn($a, $b) => $b['anomalia'] <=> $a['anomalia']);

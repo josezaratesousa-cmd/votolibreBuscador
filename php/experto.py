@@ -191,6 +191,11 @@ def main():
         salida = sys.argv[2]
         json.dump({'eleccion': cat['eleccion'],
                    'unidades': {u['geo_id']: {
+                       # nombre y contexto viajan con la señal: sin ellos la
+                       # lista sale con ids y el observador no sabe donde
+                       # esta mirando
+                       'nombre': u['nombre'],
+                       'contexto': u.get('contexto', ''),
                        'anomalia': round(u['anomalia'], 2),
                        'clave': u['anomalia_clave'],
                        'explicacion': u['explicacion'],

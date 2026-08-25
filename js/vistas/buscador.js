@@ -509,7 +509,7 @@ function pintar(d) {
   // El experto responde una pregunta que el buscador no puede: no "las
   // mesas con mas nulos del pais" sino "las que se salen de SU entorno".
   // La lista llega ya priorizada y con lo estructural apartado.
-  if (d.modo === 'comportamiento') { pintarComportamiento(); return; }
+  if (d.modo === 'comportamiento') { pintarComportamiento(d.acotado || {}); return; }
 
   if (d.modo === 'no_entendido') {
     cuerpo.innerHTML = `
@@ -720,24 +720,31 @@ async function consultar(q, accion, filtro, limite, agrupar) {
    comprueba cualquiera con los datos delante, que es lo que necesita un
    observador para decidir si va a mirarlo.
    ─────────────────────────────────────────────────────────────── */
-async function pintarComportamiento() {
-  cuerpo.innerHTML = `<div class="bs-cargando">Comparando cada mesa con su entorno…</div>`;
+async function pintarComportamiento(acot) {
+  const donde = acot.ambito_nombre ? ` en ${acot.ambito_nombre}` : '';
+  cuerpo.innerHTML = `<div class="bs-cargando">Comparando cada mesa con su entorno${
+    esc(donde)}…</div>`;
   let d;
   try {
     const e = eleccionActual() || 'PA2024';
-    const r = await fetch(`api/experto.php?eleccion=${encodeURIComponent(e)}&limite=40`);
+    // el recorte que trae la pregunta acota el universo ANTES de priorizar
+    const p = new URLSearchParams({ eleccion: e, limite: '40' });
+    if (acot.ambito) p.set('ambito', acot.ambito);
+    const r = await fetch(`api/experto.php?${p}`);
     d = await r.json();
   } catch { d = null; }
 
   if (!d || !d.ok || !d.total) {
-    cuerpo.innerHTML = `<div class="bs-vacio"><p>No hay análisis disponible.</p></div>`;
+    cuerpo.innerHTML = `<div class="bs-vacio"><p>Ninguna mesa${esc(donde)}
+      se aparta de su entorno lo bastante como para revisarla.</p></div>`;
     return;
   }
 
+  // se guardan como resultados normales para que "Agregar todos" y el "+"
+  // funcionen igual que en cualquier otra busqueda
   ultimos = d.unidades.map(u => ({
-    geo_id: u.geo_id, nivel: 5,
-    nombre: u.geo_id.split('#')[1] ? 'Mesa ' + u.geo_id.split('#')[1] : u.geo_id,
-    contexto: '', ganador: '', participacion: 0,
+    geo_id: u.geo_id, nivel: 5, nombre: u.nombre,
+    contexto: u.contexto, ganador: '', participacion: 0,
   }));
 
   cuerpo.innerHTML = `
@@ -745,14 +752,14 @@ async function pintarComportamiento() {
       <button class="bs-todas" data-todas>Agregar todos</button>
       <span class="bs-nota">${d.total} mesas por revisar</span>
     </div>
-    <div class="bs-grupo"><span><b>${d.total}</b> se apartan de su entorno ·
-      <span class="ord">las estructurales quedan fuera</span></span></div>
+    <div class="bs-grupo"><span><b>${d.total}</b> se apartan de su entorno${
+      esc(donde)} · <span class="ord">las estructurales quedan fuera</span></span></div>
     ${d.unidades.map(u => `
       <div class="bs-fila hallazgo" data-ir="${esc(u.geo_id)}">
         <span class="bs-niv">Mesa</span>
         <div class="bs-txt">
-          <div class="n">${esc(u.geo_id.split('#')[1]
-            ? 'Mesa ' + u.geo_id.split('#')[1] : u.geo_id)}</div>
+          <div class="n">${esc(u.nombre)}</div>
+          <div class="c">${esc(u.contexto)}</div>
           <div class="bs-hallazgo">${esc(u.explicacion)}</div>
         </div>
         <button class="bs-mas" data-add="${esc(u.geo_id)}"
