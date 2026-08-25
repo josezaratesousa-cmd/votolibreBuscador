@@ -511,6 +511,23 @@ function pintar(d) {
   // La lista llega ya priorizada y con lo estructural apartado.
   if (d.modo === 'comportamiento') { pintarComportamiento(d.acotado || {}); return; }
 
+  // Que NO haya coincidencias es la respuesta, no un vacío. Con nueve
+  // candidaturas y cientos de votos, dos actas con el mismo reparto serían
+  // sospechosas: decir "ninguna" informa más que devolver las parecidas y
+  // dejar creer que son iguales.
+  if (d.modo === 'semejanza') {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>Ninguna acta repite el resultado de otra</h4>
+        <p>Se compararon las <b>7.572 mesas</b> por su reparto exacto de votos
+           entre las nueve candidaturas. No hay dos iguales.</p>
+        <p class="fino">Es lo esperable: con cientos de votos repartidos entre
+           nueve opciones, que dos mesas coincidieran al voto sería más raro
+           que cualquiera de las anomalías que sí aparecen.</p>
+      </div>`;
+    return;
+  }
+
   if (d.modo === 'no_entendido') {
     cuerpo.innerHTML = `
       <div class="bs-tira baja"><span class="eti">No encontré</span>

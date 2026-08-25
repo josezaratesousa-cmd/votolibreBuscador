@@ -383,3 +383,12 @@
   font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:3px;
   border-left:2px solid var(--yellow-d);padding-left:9px;
 }
+
+/* Una respuesta que dice "no hay ninguna" no es un vacío: se presenta como
+   contenido, no como el aviso gris de "sin coincidencias". */
+.bs-vacio.respuesta{text-align:left;padding:18px 22px 24px}
+.bs-vacio.respuesta h4{
+  margin:0 0 8px;font-size:15px;font-weight:600;color:var(--text);
+}
+.bs-vacio.respuesta p{margin:0 0 9px;font-size:13.5px;line-height:1.6;color:var(--text2)}
+.bs-vacio.respuesta p.fino{font-size:12.5px;color:var(--text3)}
