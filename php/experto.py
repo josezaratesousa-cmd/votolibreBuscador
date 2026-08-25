@@ -100,8 +100,12 @@ def analizar(catalogo):
     con_padron = [u for u in mesas if u.get('participacion', -1) >= 0]
 
     señales = defaultdict(dict)
+    # margen como tercera senal: responde "esta mesa se decidio por mucho
+    # menos que sus vecinas", que es otra forma legitima de comportamiento
+    # distinto -- y la mas relevante donde el resultado esta apretado.
     for campo, comparables in (('participacion', con_padron),
-                               ('pct_perdido', mesas)):
+                               ('pct_perdido', mesas),
+                               ('margen', mesas)):
         for nombre, nivel, _, _ in NIVELES:
             for gid, (z, mu, n) in z_contextual(comparables, campo, nivel).items():
                 señales[gid][f'{campo}_{nombre}'] = {'z': z, 'media': mu, 'n': n}
@@ -121,7 +125,8 @@ def analizar(catalogo):
 
 
 ETIQUETA = {'participacion': ('participación', '%'),
-            'pct_perdido': ('nulos y blancos', '%')}
+            'pct_perdido': ('nulos y blancos', '%'),
+            'margen': ('margen del ganador', ' pts')}
 
 UMBRAL_SENAL = 2.5      # por debajo, la desviacion no merece una revision
 
@@ -196,6 +201,14 @@ def main():
                        # esta mirando
                        'nombre': u['nombre'],
                        'contexto': u.get('contexto', ''),
+                       # los valores crudos viajan con la señal: sin ellos no
+                       # se puede acotar por "reñido" ni por "ausentismo" sin
+                       # volver a leer el catalogo entero
+                       'valores': {
+                           'margen': u.get('margen', 0),
+                           'participacion': u.get('participacion', 0),
+                           'pct_perdido': u.get('pct_perdido', 0),
+                       },
                        'anomalia': round(u['anomalia'], 2),
                        'clave': u['anomalia_clave'],
                        'explicacion': u['explicacion'],

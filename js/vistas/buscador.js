@@ -728,8 +728,11 @@ async function pintarComportamiento(acot) {
   try {
     const e = eleccionActual() || 'PA2024';
     // el recorte que trae la pregunta acota el universo ANTES de priorizar
+    // todo lo que traia la pregunta acota el universo ANTES de priorizar
     const p = new URLSearchParams({ eleccion: e, limite: '40' });
     if (acot.ambito) p.set('ambito', acot.ambito);
+    if (acot.campo) { p.set('campo', acot.campo); p.set('sentido', acot.sentido || 'asc'); }
+    if (acot.agrupar) p.set('agrupar', String(acot.agrupar));
     const r = await fetch(`api/experto.php?${p}`);
     d = await r.json();
   } catch { d = null; }
@@ -747,7 +750,31 @@ async function pintarComportamiento(acot) {
     contexto: u.contexto, ganador: '', participacion: 0,
   }));
 
-  cuerpo.innerHTML = `
+  // El corte del concepto se dice siempre: el usuario no eligio ese numero
+  // y sin saberlo no puede juzgar la lista.
+  const c = d.corte;
+  const ETQ = { margen: 'margen', participacion: 'participación',
+                pct_perdido: 'nulos y blancos' };
+  const linea = c
+    ? `<div class="bs-acotar"><span>De las mesas con ${esc(ETQ[c.campo] || c.campo)}
+        ${c.sentido === 'asc' ? 'menor o igual a' : 'mayor o igual a'}
+        <b>${f1(c.valor)}</b>${c.campo === 'margen' ? ' pts' : '%'}</span></div>`
+    : '';
+
+  const NOMBRE_NIV = {1: 'provincia', 2: 'distrito', 3: 'corregimiento', 4: 'centro'};
+  const gr = d.grupos || [];
+  const bloqueGr = gr.length ? `
+    <div class="bs-grupos">
+      <div class="bs-grupos-cab"><span>Repartidos por ${
+        esc(NOMBRE_NIV[d.agrupado_por] || 'grupo')} · ${gr.length} con hallazgos</span></div>
+      ${gr.map(g => `<div class="bs-grupo-f">
+          <span class="n">${esc((g.donde || '').split(',').slice(1, 3).join(',').trim()
+                                || g.geo_id)}</span>
+          <span class="c">${fmt(g.n)}</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  cuerpo.innerHTML = linea + bloqueGr + `
     <div class="bs-acciones">
       <button class="bs-todas" data-todas>Agregar todos</button>
       <span class="bs-nota">${d.total} mesas por revisar</span>
