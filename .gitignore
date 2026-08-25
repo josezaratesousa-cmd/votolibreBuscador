@@ -15,3 +15,5 @@ data/ipfs/
 
 # señales del experto: se regeneran con php/experto.py
 data/experto/
+
+data/semejanza/

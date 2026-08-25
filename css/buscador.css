@@ -392,3 +392,18 @@
 }
 .bs-vacio.respuesta p{margin:0 0 9px;font-size:13.5px;line-height:1.6;color:var(--text2)}
 .bs-vacio.respuesta p.fino{font-size:12.5px;color:var(--text3)}
+
+/* Parejas con el mismo reparto: las dos mesas juntas bajo su reparto, que
+   es lo que las hace pareja. Sueltas en una lista no se veria que van de dos
+   en dos. */
+.bs-pareja{border-bottom:1px solid var(--border);padding:4px 0 8px}
+.bs-pareja-rep{
+  display:flex;flex-wrap:wrap;gap:4px 10px;padding:8px 20px 6px;
+  font-family:var(--font-b);font-size:10px;color:var(--text3);
+}
+.bs-pareja-rep span{white-space:nowrap}
+.bs-vacio.respuesta button{
+  font-family:var(--font-a);font-size:12.5px;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--yellow-d);color:var(--text);
+  border-radius:20px;padding:3px 12px;margin-left:4px;
+}

@@ -118,6 +118,7 @@ export function montar() {
     if (e.target.closest('[data-vermas]')) { panelHistorial(); return; }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
+    if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     const ag = e.target.closest('[data-agrupar]');
     if (ag) {
       const k = ag.dataset.agrupar;
@@ -515,18 +516,7 @@ function pintar(d) {
   // candidaturas y cientos de votos, dos actas con el mismo reparto serían
   // sospechosas: decir "ninguna" informa más que devolver las parecidas y
   // dejar creer que son iguales.
-  if (d.modo === 'semejanza') {
-    cuerpo.innerHTML = `
-      <div class="bs-vacio respuesta">
-        <h4>Ninguna acta repite el resultado de otra</h4>
-        <p>Se compararon las <b>7.572 mesas</b> por su reparto exacto de votos
-           entre las nueve candidaturas. No hay dos iguales.</p>
-        <p class="fino">Es lo esperable: con cientos de votos repartidos entre
-           nueve opciones, que dos mesas coincidieran al voto sería más raro
-           que cualquiera de las anomalías que sí aparecen.</p>
-      </div>`;
-    return;
-  }
+  if (d.modo === 'semejanza') { pintarSemejanza(!!d.porcentual); return; }
 
   if (d.modo === 'no_entendido') {
     cuerpo.innerHTML = `
@@ -809,4 +799,83 @@ async function pintarComportamiento(acot) {
         <button class="bs-mas" data-add="${esc(u.geo_id)}"
                 title="Añadir a la selección">+</button>
       </div>`).join('')}`;
+}
+
+/* ── actas con el mismo resultado ────────────────────────────────
+   Al voto y en proporción son preguntas distintas con respuestas distintas:
+   idénticas al voto no hay ninguna, pero redondeando al punto porcentual
+   salen cinco parejas. La tolerancia cambia la respuesta, así que se dice
+   cuál se usó -- quien pregunta no la eligió.
+   ─────────────────────────────────────────────────────────────── */
+async function pintarSemejanza(porcentual) {
+  cuerpo.innerHTML = `<div class="bs-cargando">Comparando el reparto de cada acta…</div>`;
+  let d;
+  try {
+    const e = eleccionActual() || 'PA2024';
+    const r = await fetch(`api/semejanza.php?eleccion=${encodeURIComponent(e)}`);
+    d = await r.json();
+  } catch { d = null; }
+  if (!d || !d.ok) {
+    cuerpo.innerHTML = `<div class="bs-vacio"><p>No se pudo comparar.</p></div>`;
+    return;
+  }
+
+  // sin porcentajes de por medio, la respuesta es que no hay ninguna
+  if (!porcentual) {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>Ninguna acta repite el resultado de otra</h4>
+        <p>Se compararon las <b>${fmt(d.comparadas)}</b> mesas por su reparto
+           exacto de votos. No hay dos iguales.</p>
+        <p class="fino">Es lo esperable: con cientos de votos entre nueve
+           candidaturas, que dos coincidieran al voto sería más raro que
+           cualquiera de las anomalías que sí aparecen.</p>
+        ${d.total_grupos ? `<p>Redondeando al punto porcentual sí hay
+           <b>${d.total_grupos}</b> parejas.
+           <button data-semej-pct>Verlas</button></p>` : ''}
+      </div>`;
+    return;
+  }
+  pintarParejas(d);
+}
+
+function pintarParejas(d) {
+  if (!d.total_grupos) {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>Ninguna acta coincide con otra en porcentaje</h4>
+        <p>Se compararon <b>${fmt(d.comparadas)}</b> mesas redondeando cada
+           candidatura al punto porcentual. No hay dos con el mismo reparto.</p>
+      </div>`;
+    return;
+  }
+  const nombres = (estado.grupos || []).map(g => g.nombre);
+  cuerpo.innerHTML = `
+    <div class="bs-vacio respuesta" style="padding-bottom:6px">
+      <h4>${d.total_grupos} parejas con el mismo reparto porcentual</h4>
+      <p>De <b>${fmt(d.comparadas)}</b> mesas, redondeando cada candidatura al
+         punto entero. <b>Al voto exacto no coincide ninguna.</b></p>
+    </div>
+    ${d.grupos.map(g => `
+      <div class="bs-pareja">
+        <div class="bs-pareja-rep">${g.reparto.slice(0, 6).map((x, i) =>
+          `<span>${esc(nombres[i] || '')} ${Math.round(x)}%</span>`).join('')}</div>
+        ${g.unidades.map(u => `
+          <div class="bs-fila" data-ir="${esc(u.geo_id)}">
+            <span class="bs-niv">Mesa</span>
+            <div class="bs-txt">
+              <div class="n">${esc(u.nombre)}</div>
+              <div class="c">${esc(u.contexto)}</div>
+            </div>
+            <div class="bs-val"><div class="a">${fmt(u.validos)}</div>
+              <div class="b">válidos</div></div>
+            <button class="bs-mas" data-add="${esc(u.geo_id)}"
+                    title="Añadir a la selección">+</button>
+          </div>`).join('')}
+      </div>`).join('')}`;
+
+  ultimos = d.grupos.flatMap(g => g.unidades.map(u => ({
+    geo_id: u.geo_id, nivel: 5, nombre: u.nombre, contexto: u.contexto,
+    ganador: '', participacion: 0, validos: u.validos, vec: u.vec,
+  })));
 }
