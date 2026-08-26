@@ -1225,6 +1225,23 @@ async function anticipar(amb) {
       });
       const d = await r.json();
       filas = d.resultados || [];
+      // El experto no devuelve filas por esta via: su listado vive en su
+      // propio endpoint. Sin esto, la opcion que lleva al experto se
+      // quedaba con el anticipo vacio -- justo la que mas necesita
+      // explicarse, porque nadie sabe que va a salir.
+      if (!filas.length && d.modo === 'comportamiento') {
+        const ac = d.acotado || {};
+        const p2 = new URLSearchParams({
+          eleccion: eleccionActual() || 'PA2024', limite: '2' });
+        if (ac.ambito) p2.set('ambito', ac.ambito);
+        if (ac.agrupar) p2.set('agrupar', String(ac.agrupar));
+        const r2 = await fetch(`api/experto.php?${p2}`);
+        const d2 = await r2.json();
+        filas = (d2.grupos || []).map(g => ({
+          nombre: (g.donde || '').split(',').slice(-2, -1)[0]
+                  || g.geo_id, coincidencias: g.n,
+        })) || [];
+      }
     } catch { filas = []; }
 
     // si el usuario ya eligio o cambio de consulta, esto ya no importa
@@ -1254,6 +1271,7 @@ const CIFRA_DE = {
 };
 
 function cifraDe(f, accion) {
+  if (f.coincidencias) return fmt(f.coincidencias) + ' mesas';
   const fn = CIFRA_DE[accion];
   if (fn) { try { return fn(f); } catch { /* sigue abajo */ } }
   if (f.votantes) return fmt(f.votantes);
