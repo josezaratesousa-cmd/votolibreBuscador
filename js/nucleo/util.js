@@ -48,3 +48,21 @@ export function empatados(vec, grupos) {
   vec.forEach((v, i) => { if (v === max) quienes.push((grupos || [])[i] || `#${i}`); });
   return quienes.length > 1 ? quienes : null;
 }
+
+/**
+ * Identificador de esta visita. Aleatorio, en memoria, sin nada del usuario.
+ *
+ * Sirve para saber si una misma persona abandonó tras una pregunta o siguió
+ * hasta un resultado -- que es lo único que hace falta para juzgar si el
+ * buscador pregunta de más. No identifica a nadie y muere al cerrar la
+ * pestaña: no se guarda en el navegador ni viaja con la IP.
+ *
+ * Se descartó hashear la IP: con unos pocos millones de IPv4 posibles, un
+ * hash se revierte en minutos, así que no es un dato anónimo sino uno
+ * personal con una capa fina encima.
+ */
+export const SESION = (() => {
+  const a = new Uint8Array(8);
+  (self.crypto || {}).getRandomValues?.(a);
+  return [...a].map(x => x.toString(16).padStart(2, '0')).join('');
+})();

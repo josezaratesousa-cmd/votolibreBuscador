@@ -13,7 +13,7 @@
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
 import { estado, nodo, navegar, seleccionar, suscribir } from '../nucleo/estado.js';
-import { fmt, f1, esc, empatados } from '../nucleo/util.js';
+import { fmt, f1, esc, empatados, SESION } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 
@@ -961,7 +961,16 @@ const eleccionActual = () => ELECCION[estado.cargo] || null;
 const CARGO_DE = Object.fromEntries(
   Object.entries(ELECCION).map(([k, v]) => [v, k]));
 
+/* De dónde viene esta consulta: escrita, elegida en el chat, reagrupada…
+   Sin esto el registro no distingue una pregunta nueva de la respuesta a una
+   aclaración, y no se puede medir si preguntar sirvió de algo. */
+let desdeQue = 'escrita';
+
 async function consultar(q, accion, filtro, limite, agrupar, nivel) {
+  desdeQue = (accion || nivel) ? 'eleccion'
+           : agrupar !== undefined ? 'reagrupar'
+           : filtro ? 'acotar'
+           : q === ultima ? 'repetida' : 'escrita';
   // una consulta NUEVA olvida lo decidido; un reajuste lo conserva
   if (q !== ultima) { accionActual = null; nivelActual = null; }
   if (accion !== undefined && accion !== null) accionActual = accion;
@@ -992,7 +1001,8 @@ async function consultar(q, accion, filtro, limite, agrupar, nivel) {
                              filtro: filtro || undefined,
                              eleccion: eleccionActual() || undefined,
                              agrupar: agrupadoActual || undefined,
-                             nivel: nivelActual || undefined }),
+                             nivel: nivelActual || undefined,
+                             sesion: SESION, desde: desdeQue }),
     });
     const d = await r.json();
     if (!r.ok || d.ok === false) {
