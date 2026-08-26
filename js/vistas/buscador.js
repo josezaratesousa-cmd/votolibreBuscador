@@ -119,6 +119,14 @@ export function montar() {
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
+    // elegir una lectura equivale a repetir la pregunta con la accion fijada
+    const op = e.target.closest('[data-amb-op]');
+    if (op) { consultar(ultima, op.dataset.ambOp); return; }
+    const ic = e.target.closest('[data-ir-cargo]');
+    if (ic) {
+      irACargo(CARGO_DE[ic.dataset.irCargo]).then(() => consultar(ultima));
+      return;
+    }
     const ag = e.target.closest('[data-agrupar]');
     if (ag) {
       const k = ag.dataset.agrupar;
@@ -518,6 +526,42 @@ function pintar(d) {
   // dejar creer que son iguales.
   if (d.modo === 'semejanza') { pintarSemejanza(!!d.porcentual); return; }
 
+  // Un candidato que no compite en el cargo activo: antes se perdia la
+  // condicion en silencio y salia una lista que parecia correcta.
+  if (d.modo === 'candidato_ausente') {
+    const f = d.faltante || {};
+    const CARGO = { 'PA2024': 'Presidencial', 'PA2024-ALCALDE': 'Alcaldía',
+                    'PA2024-REPRESENTANTE': 'Representante' };
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>${esc(f.nombre)} no se presenta en este proceso</h4>
+        <p>Estás consultando <b>${esc(CARGO[eleccionActual()] || '')}</b>, y ahí
+           las candidaturas son partidos, no personas.</p>
+        <button data-ir-cargo="${esc(f.esta_en)}">Buscarlo en
+          ${esc(CARGO[f.esta_en] || f.esta_en)}</button>
+      </div>`;
+    return;
+  }
+
+  // Ambigüedad de interpretación: la pregunta admite dos respuestas
+  // correctas y opuestas. Se ofrecen las dos en vez de elegir en silencio.
+  if (d.modo === 'ambigua' && d.ambigua && d.ambigua.opciones) {
+    const a = d.ambigua;
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>${esc(a.pregunta)}</h4>
+        <p class="fino">Tu pregunta admite dos lecturas y dan resultados
+           distintos.</p>
+        <div class="bs-opciones">
+          ${a.opciones.map(o => `
+            <button data-amb-op="${esc(o.accion)}">
+              <b>${esc(o.titulo)}</b><span>${esc(o.detalle)}</span>
+            </button>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
   if (d.modo === 'no_entendido') {
     cuerpo.innerHTML = `
       <div class="bs-tira baja"><span class="eti">No encontré</span>
@@ -674,6 +718,9 @@ const ELECCION = {
   REPRESENTANTE: 'PA2024-REPRESENTANTE',
 };
 const eleccionActual = () => ELECCION[estado.cargo] || null;
+/* del identificador de eleccion al cargo, para poder cambiar de proceso */
+const CARGO_DE = Object.fromEntries(
+  Object.entries(ELECCION).map(([k, v]) => [v, k]));
 
 async function consultar(q, accion, filtro, limite, agrupar) {
   q = (q || '').trim();
