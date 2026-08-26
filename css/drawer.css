@@ -105,5 +105,7 @@
   }
   .dw-acciones{top:10px;right:10px;gap:8px}
   .dw-exp{padding:7px 12px;font-size:11px}
-  .dw-cifras{grid-template-columns:1fr 1fr;gap:8px}
+  /* es flex, no grid: en dos columnas se ve todo sin desplazarse */
+  .dw-cifras{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .dw-cifras .dwc{flex:1 1 calc(50% - 4px);min-width:0}
 }
