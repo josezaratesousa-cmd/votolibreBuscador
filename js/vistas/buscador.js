@@ -533,7 +533,7 @@ function filaUnidad(r, metrica) {
         // cierto -- ese centro lo gano Mulino y una de sus mesas el PRD --
         // pero se leia al reves.
         ? (r.coincidencias
-            ? ` · el ${(NIVEL[r.nivel] || 'grupo').toLowerCase()} lo ganó
+            ? ` · ${GENERO[r.nivel] || 'el grupo lo'} ganó
                 ${esc(r.ganador)} ${f1(r.pct_ganador)}%`
             : ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%`)
         : ''}</div>
@@ -785,6 +785,13 @@ const ELECCION = {
   ALCALDE: 'PA2024-ALCALDE',
   REPRESENTANTE: 'PA2024-REPRESENTANTE',
 };
+/* "el provincia lo ganó" chirriaba: cada nivel tiene su género y su
+   pronombre, y no hay forma de derivarlos de una sola plantilla. */
+const GENERO = {
+  1: 'la provincia la', 2: 'el distrito lo', 3: 'el corregimiento lo',
+  4: 'el centro lo', 5: 'la mesa la',
+};
+
 const eleccionActual = () => ELECCION[estado.cargo] || null;
 /* del identificador de eleccion al cargo, para poder cambiar de proceso */
 const CARGO_DE = Object.fromEntries(
