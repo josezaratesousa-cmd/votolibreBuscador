@@ -813,7 +813,12 @@ function pintar(d) {
          <button class="bs-todas" data-todas>Agregar todos</button>
          <button class="bs-elegir" data-reemplazar
                  title="Vacía la selección actual y deja solo estos">Reemplazar todos</button>
-         <span class="bs-nota">${hay ? `Ya hay ${hay} en la selección` : 'Selección vacía'}</span>
+         <!-- "Selección vacía" no informaba de nada: los botones de al lado
+              ya dicen que no hay nada seleccionado, y en una pantalla recién
+              respondida el aviso se leía como si algo hubiera fallado. Solo
+              se dice cuando SÍ hay algo, que es lo que conviene saber antes
+              de pulsar "reemplazar". -->
+         ${hay ? `<span class="bs-nota">Ya hay ${hay} en la selección</span>` : ''}
        </div>`;
 
   // Cuantos CUMPLEN, no cuantos se ven: en observacion electoral no es lo
