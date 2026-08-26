@@ -769,3 +769,24 @@
   margin:2px 0 9px;font-size:12px;line-height:1.55;color:var(--text3);
 }
 .bs-ayuda .sub b{color:var(--text2);font-weight:600}
+
+/* La pregunta del nivel: pastillas con su conteo. El número dice qué
+   granularidad se está pidiendo -- entre 701 corregimientos y 7.572 actas
+   la diferencia no es de matiz. */
+.cv-sub{
+  margin:13px 0 7px;font-family:var(--font-b);font-size:9.5px;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--text3);
+}
+.cv-niveles{display:flex;flex-wrap:wrap;gap:6px}
+.cv-niveles button{
+  display:flex;align-items:baseline;gap:6px;cursor:pointer;
+  font-size:12.5px;padding:7px 13px;border-radius:20px;
+  background:var(--bg2);border:1px solid var(--border);color:var(--text2);
+  transition:border-color .18s,background .18s,color .18s;
+}
+.cv-niveles button span{font-family:var(--font-b);font-size:10px;opacity:.5}
+.cv-niveles button:hover{border-color:var(--yellow-d);color:var(--text)}
+.cv-niveles button.on{
+  border-color:var(--yellow);color:var(--text);
+  background:color-mix(in srgb,var(--yellow) 13%,var(--bg2));
+}

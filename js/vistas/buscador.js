@@ -169,6 +169,8 @@ export function montar() {
     }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     // elegir una lectura equivale a repetir la pregunta con la accion fijada
+    const nvl = e.target.closest('[data-nivel]');
+    if (nvl) { elegirNivel(nvl); return; }
     const lectura = e.target.closest('[data-amb-op]');
     if (lectura) { elegirLectura(lectura); return; }
     const ic = e.target.closest('[data-ir-cargo]');
@@ -729,8 +731,8 @@ function pintar(d) {
   // el sistema no ha fallado, esta preguntando. La barra de busqueda se
   // pliega mientras dura -- con dos sitios donde escribir no se sabria cual
   // manda -- y la consulta pasa a ser la burbuja de arriba.
-  if (d.modo === 'ambigua' && d.ambigua && d.ambigua.opciones) {
-    pintarConversacion(d.ambigua);
+  if (d.modo === 'ambigua' && (d.ambigua || d.nivel_opciones)) {
+    pintarConversacion(d.ambigua, d.nivel_opciones);
     return;
   }
 
@@ -920,6 +922,11 @@ async function mostrarConjunto() {
 
 
 let filtroActual = null, agrupadoActual = null;
+/* Lo que el usuario ya decidio en la conversacion. Sin recordarlo, cambiar
+   la agrupacion o el umbral relanzaba la consulta ORIGINAL -- ambigua otra
+   vez -- y devolvia al chat a preguntar lo mismo que ya se habia
+   contestado. */
+let accionActual = null, nivelActual = null;
 
 /** La eleccion que corresponde al cargo activo. */
 const ELECCION = {
@@ -939,7 +946,11 @@ const eleccionActual = () => ELECCION[estado.cargo] || null;
 const CARGO_DE = Object.fromEntries(
   Object.entries(ELECCION).map(([k, v]) => [v, k]));
 
-async function consultar(q, accion, filtro, limite, agrupar) {
+async function consultar(q, accion, filtro, limite, agrupar, nivel) {
+  // una consulta NUEVA olvida lo decidido; un reajuste lo conserva
+  if (q !== ultima) { accionActual = null; nivelActual = null; }
+  if (accion !== undefined && accion !== null) accionActual = accion;
+  if (nivel  !== undefined && nivel  !== null) nivelActual  = nivel;
   q = (q || '').trim();
   // Una pregunta NUEVA empieza de cero: el criterio de agrupación y el
   // acotado son ajustes sobre un resultado concreto, no preferencias del
@@ -961,10 +972,12 @@ async function consultar(q, accion, filtro, limite, agrupar) {
   try {
     const r = await fetch('api/buscar.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q, limite: limite || 12, accion: accion || undefined,
+      body: JSON.stringify({ q, limite: limite || 12,
+                             accion: accionActual || undefined,
                              filtro: filtro || undefined,
                              eleccion: eleccionActual() || undefined,
-                             agrupar: agrupadoActual || undefined }),
+                             agrupar: agrupadoActual || undefined,
+                             nivel: nivelActual || undefined }),
     });
     const d = await r.json();
     if (!r.ok || d.ok === false) {
@@ -1238,10 +1251,11 @@ function explicar(d) {
    esto" y una conversación dice "no te he entendido del todo", que es lo
    que de verdad está pasando.
    ─────────────────────────────────────────────────────────────── */
-function pintarConversacion(amb) {
+function pintarConversacion(amb, niveles) {
   // la barra se pliega: mientras el sistema pregunta, el único sitio donde
   // actuar son las opciones
   caja.classList.add('conversando');
+  const dos = amb && niveles;         // faltan las dos cosas
 
   cuerpo.innerHTML = `
     <div class="cv">
@@ -1249,9 +1263,14 @@ function pintarConversacion(amb) {
       <div class="cv-mio">
         <div class="cv-av" aria-hidden="true">V</div>
         <div class="cv-txt">
-          <p class="cv-q">${esc(amb.pregunta)}</p>
-          <p class="cv-ayuda">Toca una para ver la lista completa</p>
-          <div class="cv-ops">
+          <p class="cv-q">${dos
+            ? 'Necesito dos cosas para responderte bien.'
+            : esc((amb && amb.pregunta) || '¿A qué nivel lo quieres ver?')}</p>
+          <p class="cv-ayuda">${dos ? 'Elige una de cada fila'
+            : amb ? 'Toca una para ver la lista completa'
+            : 'Cambia mucho el resultado: una mesa puede tener 50% de nulos y su provincia el 3%'}</p>
+          ${dos ? `<p class="cv-sub">${esc(amb.pregunta)}</p>` : ''}
+          <div class="cv-ops" ${amb ? '' : 'hidden'}>
             ${amb.opciones.map((o, i) => `
               <button class="cv-op" data-amb-op="${esc(o.accion)}"
                       data-op-idx="${i}">
@@ -1264,6 +1283,13 @@ function pintarConversacion(amb) {
                 </span>
               </button>`).join('')}
           </div>
+          ${niveles ? `
+            ${dos ? '<p class="cv-sub">A qué nivel</p>' : ''}
+            <div class="cv-niveles">
+              ${niveles.map(n => `
+                <button data-nivel="${n.nivel}">${esc(n.titulo)}
+                  <span>${esc(n.cuantas)}</span></button>`).join('')}
+            </div>` : ''}
         </div>
       </div>
     </div>`;
@@ -1271,7 +1297,7 @@ function pintarConversacion(amb) {
   // El anticipo llega despues: se pide en segundo plano para que la
   // pregunta aparezca al instante. Elegir viendo las dos primeras filas de
   // cada lectura es mucho mas facil que imaginarlas.
-  anticipar(amb);
+  if (amb) anticipar(amb);
 }
 
 async function anticipar(amb) {
@@ -1348,15 +1374,42 @@ function cifraDe(f, accion) {
  * cambiar de pantalla ocurren a la vez y no queda claro qué se eligió. Se
  * confirma primero y se navega después.
  */
+/* Las dos mitades de la duda se resuelven por separado. Cuando faltan
+   ambas, elegir una no lanza nada: se marca y se espera a la otra --
+   preguntar dos cosas y responder a la primera seria ignorar la segunda. */
+let nivelElegido = null, lecturaElegida = null;
+
 function elegirLectura(boton) {
-  const ops = cuerpo.querySelectorAll('.cv-op');
+  cuerpo.querySelectorAll('.cv-op').forEach(o => o.classList.remove('elegida'));
   boton.classList.add('elegida');
-  ops.forEach(o => { if (o !== boton) o.classList.add('descartada'); });
+  lecturaElegida = boton.dataset.ambOp;
+  quizaLanzar(boton);
+}
+
+function elegirNivel(boton) {
+  cuerpo.querySelectorAll('[data-nivel]').forEach(b => b.classList.remove('on'));
+  boton.classList.add('on');
+  nivelElegido = +boton.dataset.nivel;
+  quizaLanzar(boton);
+}
+
+/** ¿Ya está todo elegido? Entonces se cierra la conversación. */
+function quizaLanzar(ultimoBoton) {
+  const hayOps = cuerpo.querySelector('.cv-ops:not([hidden]) .cv-op');
+  const hayNiv = cuerpo.querySelector('[data-nivel]');
+  if (hayOps && !lecturaElegida) return;
+  if (hayNiv && nivelElegido === null) return;
+
+  // la no elegida se retira: hace visible qué se decidió
+  cuerpo.querySelectorAll('.cv-op').forEach(o => {
+    if (!o.classList.contains('elegida')) o.classList.add('descartada');
+  });
 
   const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const accion = lecturaElegida, nivel = nivelElegido;
+  lecturaElegida = null; nivelElegido = null;
   setTimeout(() => {
-    // la barra vuelve: se sale de la conversación y se entra en resultados
     caja.classList.remove('conversando');
-    consultar(ultima, boton.dataset.ambOp);
+    consultar(ultima, accion, undefined, undefined, undefined, nivel);
   }, rapido ? 0 : 520);
 }
