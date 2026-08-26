@@ -661,3 +661,85 @@
 @media(max-width:640px){
   .bs-ayuda-x{position:static;display:block;width:100%;margin-bottom:12px;padding:9px}
 }
+
+/* ── conversación ────────────────────────────────────────────────
+   El panel deja de ser una lista y se convierte en un intercambio. La
+   barra de búsqueda se pliega: mientras el sistema pregunta, el único sitio
+   donde actuar son las opciones -- con dos campos activos no se sabría cuál
+   manda.
+   ─────────────────────────────────────────────────────────────── */
+.bs-caja.conversando .bs-entrada{
+  max-height:0;padding-top:0;padding-bottom:0;
+  opacity:0;border-bottom-width:0;overflow:hidden;
+}
+.bs-entrada{
+  max-height:120px;
+  transition:max-height .3s cubic-bezier(.4,0,.2,1),padding .3s,opacity .22s;
+}
+
+.cv{padding:16px 20px 20px;animation:cv-entra .34s cubic-bezier(.4,0,.2,1)}
+@keyframes cv-entra{from{opacity:0;transform:translateY(18px)}}
+
+/* la pregunta del usuario, arriba y a la derecha: es lo que dijo */
+.cv-tuyo{display:flex;justify-content:flex-end;margin-bottom:14px}
+.cv-tuyo span{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:14px 14px 3px 14px;padding:7px 13px;
+  font-size:13px;max-width:80%;
+}
+
+.cv-mio{display:flex;gap:10px;align-items:flex-start}
+.cv-av{
+  flex:none;width:24px;height:24px;border-radius:50%;margin-top:1px;
+  background:var(--yellow);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-b);font-size:11px;font-weight:700;
+}
+.cv-txt{flex:1;min-width:0}
+.cv-q{margin:0 0 3px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.cv-q b{font-weight:600}
+.cv-ayuda{margin:0;font-size:11.5px;color:var(--text3)}
+
+/* Las dos salidas. Se leen como una elección -- círculo de selección, no
+   botón de acción -- porque el sistema está preguntando, no ofreciendo. */
+.cv-ops{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.cv-op{
+  display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;
+  padding:11px 13px;border-radius:11px;
+  background:var(--bg2);border:1px solid var(--border);
+  transition:border-color .18s,background .18s,transform .42s cubic-bezier(.4,0,.2,1),opacity .3s;
+}
+.cv-op:hover{border-color:var(--yellow-d);background:var(--bg3)}
+.cv-op-t{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--text)}
+.cv-op-d{font-size:11.5px;line-height:1.45;color:var(--text3);padding-left:21px}
+
+/* el círculo: vacío hasta que se elige */
+.cv-mark{
+  flex:none;width:14px;height:14px;border-radius:50%;
+  border:1.5px solid var(--border2);position:relative;
+  transition:border-color .18s;
+}
+.cv-op:hover .cv-mark{border-color:var(--yellow-d)}
+.cv-op.elegida .cv-mark{border-color:var(--yellow);background:var(--yellow)}
+.cv-op.elegida .cv-mark::after{
+  content:"";position:absolute;left:4px;top:1px;width:3.5px;height:7px;
+  border-right:2px solid var(--bg);border-bottom:2px solid var(--bg);
+  transform:rotate(42deg);
+}
+
+/* al elegir: la escogida se afirma, la otra se retira. Ese medio segundo es
+   lo que hace que la decisión se registre antes de cambiar de pantalla. */
+.cv-op.elegida{border-color:var(--yellow);transform:scale(1.03)}
+.cv-op.descartada{opacity:0;transform:scale(.92);pointer-events:none}
+
+@media(max-width:640px){
+  /* en teléfono la barra no se pliega: el panel ya ocupa la pantalla y el
+     campo vive en la cabecera de la aplicación, visualmente separado */
+  .bs-caja.conversando .bs-entrada{max-height:120px;opacity:1;padding:8px 10px}
+  .cv{padding:14px 12px 18px}
+  .cv-ops{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .cv{animation:none}
+  .cv-op{transition:none}
+}

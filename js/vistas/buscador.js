@@ -170,7 +170,7 @@ export function montar() {
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     // elegir una lectura equivale a repetir la pregunta con la accion fijada
     const lectura = e.target.closest('[data-amb-op]');
-    if (lectura) { consultar(ultima, lectura.dataset.ambOp); return; }
+    if (lectura) { elegirLectura(lectura); return; }
     const ic = e.target.closest('[data-ir-cargo]');
     if (ic) {
       irACargo(CARGO_DE[ic.dataset.irCargo]).then(() => consultar(ultima));
@@ -663,20 +663,12 @@ function pintar(d) {
 
   // Ambigüedad de interpretación: la pregunta admite dos respuestas
   // correctas y opuestas. Se ofrecen las dos en vez de elegir en silencio.
+  // Una duda de interpretacion se plantea CONVERSANDO, no con un formulario:
+  // el sistema no ha fallado, esta preguntando. La barra de busqueda se
+  // pliega mientras dura -- con dos sitios donde escribir no se sabria cual
+  // manda -- y la consulta pasa a ser la burbuja de arriba.
   if (d.modo === 'ambigua' && d.ambigua && d.ambigua.opciones) {
-    const a = d.ambigua;
-    cuerpo.innerHTML = `
-      <div class="bs-vacio respuesta">
-        <h4>${esc(a.pregunta)}</h4>
-        <p class="fino">Tu pregunta admite dos lecturas y dan resultados
-           distintos.</p>
-        <div class="bs-opciones">
-          ${a.opciones.map(o => `
-            <button data-amb-op="${esc(o.accion)}">
-              <b>${esc(o.titulo)}</b><span>${esc(o.detalle)}</span>
-            </button>`).join('')}
-        </div>
-      </div>`;
+    pintarConversacion(d.ambigua);
     return;
   }
 
@@ -1175,4 +1167,59 @@ function explicar(d) {
     así que el filtro busca esa candidatura.`);
 
   return { frase: partes.join(' '), notas };
+}
+
+/* ── conversación ────────────────────────────────────────────────
+   Cuando la pregunta admite dos lecturas, el panel deja de ser una lista y
+   se convierte en un intercambio: tu frase arriba, la duda debajo y las dos
+   salidas. La diferencia no es estética -- un formulario dice "rellena
+   esto" y una conversación dice "no te he entendido del todo", que es lo
+   que de verdad está pasando.
+   ─────────────────────────────────────────────────────────────── */
+function pintarConversacion(amb) {
+  // la barra se pliega: mientras el sistema pregunta, el único sitio donde
+  // actuar son las opciones
+  caja.classList.add('conversando');
+
+  cuerpo.innerHTML = `
+    <div class="cv">
+      <div class="cv-tuyo"><span>${esc(ultima)}</span></div>
+      <div class="cv-mio">
+        <div class="cv-av" aria-hidden="true">V</div>
+        <div class="cv-txt">
+          <p class="cv-q">${esc(amb.pregunta)}</p>
+          <p class="cv-ayuda">Toca una para ver la lista completa</p>
+          <div class="cv-ops">
+            ${amb.opciones.map(o => `
+              <button class="cv-op" data-amb-op="${esc(o.accion)}">
+                <span class="cv-op-t">
+                  <i class="cv-mark" aria-hidden="true"></i>${esc(o.titulo)}
+                </span>
+                <span class="cv-op-d">${esc(o.detalle)}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/**
+ * Elegir una lectura: se marca, la otra se va, y la elegida da paso a su
+ * lista.
+ *
+ * El medio segundo antes de consultar no es un adorno: sin él, marcar y
+ * cambiar de pantalla ocurren a la vez y no queda claro qué se eligió. Se
+ * confirma primero y se navega después.
+ */
+function elegirLectura(boton) {
+  const ops = cuerpo.querySelectorAll('.cv-op');
+  boton.classList.add('elegida');
+  ops.forEach(o => { if (o !== boton) o.classList.add('descartada'); });
+
+  const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    // la barra vuelve: se sale de la conversación y se entra en resultados
+    caja.classList.remove('conversando');
+    consultar(ultima, boton.dataset.ambOp);
+  }, rapido ? 0 : 520);
 }
