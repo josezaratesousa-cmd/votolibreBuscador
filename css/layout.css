@@ -318,6 +318,9 @@ body.max-mapa,body.max-bloom{overflow:hidden}
    ───────────────────────────────────────────────────────────────── */
 @media(max-width:640px){
   /* con selección: el resumen de arriba sobra, lo que importa es la lista */
+  /* con seleccion hecha el mapa se aparta: ocupaba 42vh por encima de la
+     lista y habia que desplazarse para ver lo que se acababa de agregar */
+  body.hay-seleccion #mapa{display:none}
   body.hay-seleccion #stats,
   body.hay-seleccion .dist-head,
   body.hay-seleccion #lista,

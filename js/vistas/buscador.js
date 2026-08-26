@@ -729,6 +729,17 @@ function pintar(d) {
  */
 async function mostrarConjunto() {
   if (!C.cuantos()) return;
+
+  // En telefono la barra lateral queda por DEBAJO del mapa al apilarse, asi
+  // que tras agregar no se veia la seleccion sino lo que hubiera arriba: la
+  // accion parecia no haber hecho nada. Se lleva la vista al panel.
+  if (matchMedia('(max-width:640px)').matches) {
+    requestAnimationFrame(() => {
+      const caja = document.querySelector('.cj');
+      if (caja) caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   await C.completarVectores();   // deja las cifras listas para cuando se pida
 }
 
