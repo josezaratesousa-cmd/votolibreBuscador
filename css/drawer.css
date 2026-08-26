@@ -3,7 +3,7 @@
    ============================================================ */
 .scrim{
   position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;
-  pointer-events:none;transition:opacity .35s;z-index:40;
+  pointer-events:none;transition:opacity .35s;z-index:94;
 }
 .scrim.on{opacity:1;pointer-events:auto}
 
@@ -12,7 +12,11 @@
      y con overflow:hidden quedaba recortada */
   overflow:visible;
   position:fixed;top:0;right:0;height:100%;width:var(--ancho-drawer);max-width:92vw;
-  background:var(--bg2);border-left:1px solid var(--border2);z-index:41;
+  /* Por encima del buscador (80): el detalle se abre DESDE los resultados,
+     asi que debe taparlos. En 41 quedaba detras y pulsar "ver resultados"
+     parecia no hacer nada -- en escritorio se intuia por los bordes, en
+     telefono no se veia absolutamente nada. */
+  background:var(--bg2);border-left:1px solid var(--border2);z-index:95;
   transform:translateX(100%);transition:transform var(--transicion);
   display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(0,0,0,.28);
 }
@@ -95,11 +99,7 @@
    dejaban las cifras cortadas. Y la ✕ se agranda, porque es la única
    salida -- el gesto de atrás del navegador cierra la aplicación entera. */
 @media(max-width:640px){
-  /* Por encima del buscador (z-index 80): el detalle se abre DESDE el panel
-     de resultados, asi que tiene que taparlo. Debajo, se abria y no se veia
-     nada -- parecia que pulsar un resultado no hacia nada. */
-  .drawer{width:100vw;max-width:100vw;border-left:none;z-index:95}
-  .scrim{z-index:94}
+  .drawer{width:100vw;max-width:100vw;border-left:none}
   .dw-head{padding:14px 14px 12px}
   .dw-head h2{font-size:18px}
   .dw-body{padding:14px 14px 40px}

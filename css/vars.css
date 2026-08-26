@@ -56,3 +56,22 @@ html.dark{
   --asc:#7BA4F5;
   --enlace:rgba(255,255,255,.10);
 }
+
+/* ── Orden de capas ───────────────────────────────────────────────
+   Cada panel se abre DESDE el anterior y debe taparlo, asi que la escala
+   sigue el recorrido del usuario y no el orden en que se programaron:
+
+     30  cabecera
+     39  pantalla de carga
+     50  menus del bloom
+     60  botones flotantes de volver (telefono)
+     80  buscador          <- se abre desde cualquier sitio
+     90  panel lateral del buscador
+     94  velo del detalle
+     95  detalle           <- se abre desde los resultados
+    110  exportador        <- se abre desde el detalle
+   9999  tooltips y menus contextuales
+
+   Un panel por debajo del que lo invoca se abre y no se ve: parece que
+   pulsar no hace nada. Paso con el detalle en 41 bajo el buscador en 80.
+   ───────────────────────────────────────────────────────────────── */

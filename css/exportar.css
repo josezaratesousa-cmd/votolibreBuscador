@@ -2,7 +2,9 @@
    Exportar la selección
    ============================================================ */
 .ex-velo{
-  position:fixed;inset:0;z-index:95;display:none;
+  /* 110: el exportador se abre desde el detalle, que esta en 95. Empatados,
+     el orden dependia de cual apareciera antes en el HTML. */
+  position:fixed;inset:0;z-index:110;display:none;
   align-items:center;justify-content:center;padding:20px;
   background:rgba(20,26,33,.5);
 }
