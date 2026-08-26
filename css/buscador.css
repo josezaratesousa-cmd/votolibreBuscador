@@ -443,9 +443,19 @@
   .bs-entrada{display:none}
   .bs-hist{display:none}             /* las frecuentes ocupan media pantalla */
   .bs-info{display:none}             /* la ayuda cabe mal y hay poco sitio */
-  .bs-todas,.bs-vermas{display:none} /* traer cientos de filas con el dedo
-                                        es un error caro de deshacer */
   .bs-hist-cab{display:none}
+
+  /* Agregar / reemplazar todos: en una tira propia, a lo ancho y con area
+     suficiente para el dedo. Los habia ocultado por miedo a un toque
+     accidental, pero son la forma rapida de llevar una busqueda al grafo. */
+  .bs-acciones{gap:6px}
+  .bs-acciones .bs-todas,
+  .bs-acciones .bs-elegir{
+    flex:1 1 calc(50% - 3px);min-width:0;height:34px;border-radius:8px;
+    font-size:12.5px;white-space:nowrap;padding:0 8px;
+  }
+  .bs-nota{flex:1 1 100%;order:3;font-size:11.5px}
+  .bs-vermas{height:32px;border-radius:8px;font-size:12.5px}
 
   /* la tira de acciones y el conteo, apilados */
   .bs-acciones,.bs-grupo{flex-wrap:wrap;gap:6px;padding:9px 12px}
