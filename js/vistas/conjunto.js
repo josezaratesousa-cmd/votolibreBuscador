@@ -10,7 +10,7 @@ import { navegar, seleccionar, marcar, estado, suscribir, nodo } from '../nucleo
 import * as B from './bloom.js';
 import * as EX from './exportar.js';
 import * as G from '../nucleo/grafo_conjunto.js';
-import { fmt, f1, esc } from '../nucleo/util.js';
+import { evento, fmt, f1, esc } from '../nucleo/util.js';
 
 const NIVEL = ['', 'Provincia', 'Distrito', 'Corregimiento', 'Centro', 'Mesa'];
 
@@ -228,6 +228,7 @@ function modoGrafo(activo) {
 }
 
 async function verConjunto(extendido) {
+  evento('grafo', extendido ? 'extendido' : 'resumido');
   modoGrafo(true);
   const raiz = G.construir();
   if (!raiz) return;

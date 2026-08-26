@@ -66,3 +66,20 @@ export const SESION = (() => {
   (self.crypto || {}).getRandomValues?.(a);
   return [...a].map(x => x.toString(16).padStart(2, '0')).join('');
 })();
+
+/**
+ * Apunta una acción que no provoca búsqueda.
+ *
+ * Nunca bloquea ni espera: si falla, se pierde ese dato y no pasa nada. Un
+ * registro que puede estropear la experiencia no vale lo que mide.
+ */
+export function evento(tipo, detalle) {
+  try {
+    fetch('api/evento.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, sesion: SESION, detalle }),
+      keepalive: true,      // sobrevive si se cierra la pestaña
+    }).catch(() => {});
+  } catch { /* da igual */ }
+}

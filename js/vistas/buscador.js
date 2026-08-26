@@ -13,7 +13,7 @@
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
 import { estado, nodo, navegar, seleccionar, suscribir } from '../nucleo/estado.js';
-import { fmt, f1, esc, empatados, SESION } from '../nucleo/util.js';
+import { fmt, f1, esc, empatados, SESION, evento } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 
@@ -64,6 +64,9 @@ export function montar() {
     // dejaba atrapado al usuario, que perdia sus resultados por consultarla.
     ayudaVolver = cuerpo.innerHTML;
     cuerpo.innerHTML = AYUDA;
+    // quien abre la ayuda no supo que preguntar; si luego reformula, es que
+    // le hizo falta -- y eso no se ve mirando solo las busquedas
+    evento('info', ultima || null);
   };
 
   // El panel NO se cierra al pulsar fuera ni con Escape: solo con la ✕.
@@ -126,6 +129,7 @@ export function montar() {
       return;
     }
     if (e.target.closest('[data-todas]')) {
+      evento('agregado_todos', String(ultimos.length));
       C.agregar(ultimos, ultima);
       cerrar();
       mostrarConjunto();
@@ -146,6 +150,7 @@ export function montar() {
     const ver = e.target.closest('[data-ver]');
     if (ver) {
       e.stopPropagation();
+      evento('detalle');
       const id = ver.dataset.ver;
       // los centros y mesas de una busqueda no existen como nodo hasta que
       // se arma el grafo: sin esto el detalle se cerraria al instante
@@ -194,6 +199,7 @@ export function montar() {
     const ej = e.target.closest('[data-ejemplo]');
     if (ej) {
       ayudaVolver = null;      // se va a otra consulta: ya no hay a donde volver
+      evento('info_ejemplo', ej.dataset.ejemplo);
       entrada.value = ej.dataset.ejemplo;
       // Una consulta guardada pertenece al proceso en que se hizo: "distritos
       // donde ganó X" significa otra cosa en presidencial que en alcaldía.

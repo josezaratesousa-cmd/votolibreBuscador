@@ -14,7 +14,7 @@ const ELECCION = {
   ALCALDE: 'PA2024-ALCALDE',
   REPRESENTANTE: 'PA2024-REPRESENTANTE',
 };
-import { esc } from '../nucleo/util.js';
+import { esc, evento } from '../nucleo/util.js';
 
 let indice = null, cargando = null;
 let ultimo = null;      // el registro que se esta mostrando
@@ -141,6 +141,9 @@ export async function abrir(geoId) {
   geoActual = geoId;
   const trxid = trxidDe(geoId);
   if (!trxid) return;
+  // cuanta gente comprueba de verdad el registro: es el dato que dice si la
+  // atestacion sirve a alguien o solo queda bien en la demo
+  evento('blockchain', geoId);
   const panel = document.getElementById('drawer');
   const zona = zonaDe(panel);
   panel.classList.add('con-bk');
