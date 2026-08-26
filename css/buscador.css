@@ -472,7 +472,7 @@
   }
   .bs-niv{min-width:0;order:1}                 /* la etiqueta, sin 80px fijos */
   .bs-fila .der{order:2;margin-left:auto;text-align:right}
-  .bs-fila .med,.bs-txt{order:3;flex:1 1 100%;min-width:0}
+  .bs-fila .med,.bs-txt{order:4;flex:1 1 100%;min-width:0}
   .bs-fila .nom{font-size:14px;line-height:1.3}
   .bs-fila .rut,.bs-fila .c{
     font-size:11.5px;line-height:1.35;
@@ -480,7 +480,10 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
     overflow:hidden;
   }
-  .bs-mas{order:4;flex:1 1 100%;height:32px;border-radius:8px;margin-top:2px}
+  /* El + junto a la cifra, no como barra a lo ancho: ocupaba una linea
+     entera por resultado y pesaba mas que el dato. 32px de lado siguen
+     siendo area suficiente para el dedo. */
+  .bs-mas{order:3;flex:none;width:32px;height:32px;border-radius:8px}
   .bs-hist{padding:8px 12px 0;--filas:2}
   .bs-grupos,.bs-vacio.respuesta{padding:10px 12px}
   .bs-pareja-rep{padding:8px 12px 6px}
