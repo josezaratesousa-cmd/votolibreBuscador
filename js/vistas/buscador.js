@@ -585,6 +585,23 @@ function pintar(d) {
     return;
   }
 
+  // Una sigla que no existe en ningun cargo: antes se ignoraba y salia el
+  // ranking general, doce filas que no responden a lo preguntado y lo
+  // parecen. Es el fallo mas peligroso porque no se nota.
+  if (d.modo === 'sigla_desconocida') {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>No hay ninguna candidatura llamada “${esc(d.sigla)}”</h4>
+        <p>En presidencial las candidaturas son <b>Mulino, Lombana, Torrijos,
+           Roux, Carrizo</b> y <b>Zulay</b>; en alcaldía y representante son
+           partidos: <b>PRD, R.M., C.D., MOLIRENA, MOCA, PAN, POPULAR</b>.</p>
+        <p class="fino">También valen los nombres completos y las formas
+           largas: “Realizando Metas”, “Cambio Democrático”, “José Raúl
+           Mulino”.</p>
+      </div>`;
+    return;
+  }
+
   if (d.modo === 'candidato_ausente') {
     const f = d.faltante || {};
     const CARGO = { 'PA2024': 'Presidencial', 'PA2024-ALCALDE': 'Alcaldía',
