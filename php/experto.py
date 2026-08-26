@@ -79,6 +79,11 @@ def estructural(u):
     """
     if (u.get('padron') or 0) == 0:
         return 'sin padrón asignado: es un centro de voto especial'
+    if (u.get('votantes') or 0) > (u.get('padron') or 0) > 0:
+        # sus cifras internas cuadran: lo que no cuadra es el padron
+        # publicado, que no recoge a los votantes especiales
+        return ('votó más gente de la registrada en su padrón, algo habitual '
+                'donde hay votantes especiales')
     tipo = u.get('tipo') or ''
     if tipo in ('carcel', 'salud', 'militar'):
         return {'carcel': 'está en un centro penitenciario',

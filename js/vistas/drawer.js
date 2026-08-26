@@ -117,8 +117,18 @@ export function pintar() {
         `<b>${desfase > 0 ? 'Hay ' + fmt(desfase) + ' votos más que votantes'
                           : 'Faltan ' + fmt(-desfase) + ' votos respecto a los votantes'}
          registrados:</b> ${fmt(suma)} frente a ${fmt(n.em)}.`;
-      return centros || aviso
-        ? `<div class="nota">${centros} ${aviso}</div>` : '';
+      // Votó más gente de la registrada en el padrón. NO es un descuadre del
+      // acta -- sus cifras internas cuadran -- sino que el padrón publicado
+      // por mesa no recoge a los votantes especiales: traslados, personal
+      // electoral. En centros pequeños eso dispara el porcentaje.
+      const exceso = n.el > 0 && n.em > n.el
+        ? `<b>Votaron ${fmt(n.em - n.el)} personas más de las registradas</b>
+           en el padrón de esta mesa (${fmt(n.em)} sobre ${fmt(n.el)}). El
+           padrón publicado no incluye a los votantes especiales, y en centros
+           pequeños esa diferencia pesa mucho.`
+        : '';
+      return centros || aviso || exceso
+        ? `<div class="nota">${centros} ${aviso} ${exceso}</div>` : '';
     })()}`;
 
   panel.classList.add('on');
