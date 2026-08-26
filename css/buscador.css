@@ -89,7 +89,7 @@
 
 .bs-vacio{padding:24px 20px 28px}
 .bs-vacio h4{margin:0 0 5px;font-size:16px;font-weight:600}
-.bs-vacio p{margin:0 0 15px;font-size:13.5px;color:var(--text2);line-height:1.55}
+.bs-vacio p{margin:0 0 15px;font-size:14.5px;color:var(--text2);line-height:1.55}
 .bs-ejem{display:flex;flex-direction:column;gap:7px}
 .bs-ejem button{
   text-align:left;background:var(--bg3);border:1px solid transparent;border-radius:8px;
@@ -122,7 +122,7 @@
 .bs-acciones{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:11px 20px;background:var(--bg3);border-bottom:1px solid var(--border);
-  font-size:13.5px;color:var(--text2);
+  font-size:14.5px;color:var(--text2);
 }
 .bs-acciones.larga{color:var(--text3);font-size:12.5px;line-height:1.5}
 .bs-acciones button{
@@ -191,7 +191,7 @@
   font-size:13px;line-height:1.6;color:var(--text3);
 }
 .bs-acotar button{
-  font-family:var(--font-b);font-size:11.5px;cursor:pointer;
+  font-family:var(--font-b);font-size:13px;cursor:pointer;
   background:var(--bg2);border:1px solid var(--border);color:var(--text2);
   border-radius:20px;padding:4px 11px;
 }
@@ -396,7 +396,7 @@
 .bs-vacio.respuesta h4{
   margin:0 0 8px;font-size:15px;font-weight:600;color:var(--text);
 }
-.bs-vacio.respuesta p{margin:0 0 9px;font-size:13.5px;line-height:1.6;color:var(--text2)}
+.bs-vacio.respuesta p{margin:0 0 9px;font-size:14.5px;line-height:1.6;color:var(--text2)}
 .bs-vacio.respuesta p.fino{font-size:12.5px;color:var(--text3)}
 
 /* Parejas con el mismo reparto: las dos mesas juntas bajo su reparto, que
@@ -474,7 +474,7 @@
     flex:1 1 calc(50% - 3px);min-width:0;height:34px;border-radius:8px;
     font-size:12.5px;white-space:nowrap;padding:0 8px;
   }
-  .bs-nota{flex:1 1 100%;order:3;font-size:11.5px}
+  .bs-nota{flex:1 1 100%;order:3;font-size:13px}
   .bs-vermas{height:32px;border-radius:8px;font-size:12.5px}
 
   /* la tira de acciones y el conteo, apilados */
@@ -530,7 +530,7 @@
      pero escondia justo el final -- la provincia -- que es lo que situa el
      resultado. Se envuelve en las lineas que haga falta. */
   .bs-fila .rut,.bs-fila .c{
-    font-size:11.5px;line-height:1.4;
+    font-size:13px;line-height:1.4;
     white-space:normal;overflow:visible;text-overflow:clip;
     word-break:break-word;
   }
@@ -618,7 +618,7 @@
 .bs-expl-cuerpo p{margin:0;font-size:12.5px;line-height:1.6;color:var(--text2)}
 .bs-expl-cuerpo p b{color:var(--text)}
 .bs-expl-cuerpo p.fino{
-  color:var(--text3);font-size:11.5px;
+  color:var(--text3);font-size:13px;
   margin-top:9px;padding-top:9px;border-top:1px solid var(--border);
 }
 
@@ -689,8 +689,8 @@
 .cv-tuyo{display:flex;justify-content:flex-end;margin-bottom:14px}
 .cv-tuyo span{
   background:var(--bg3);border:1px solid var(--border);
-  border-radius:14px 14px 3px 14px;padding:7px 13px;
-  font-size:13px;max-width:80%;
+  border-radius:14px 14px 3px 14px;padding:8px 14px;
+  font-size:14px;max-width:80%;
 }
 
 .cv-mio{display:flex;gap:10px;align-items:flex-start}
@@ -701,9 +701,9 @@
   font-family:var(--font-b);font-size:11px;font-weight:700;
 }
 .cv-txt{flex:1;min-width:0}
-.cv-q{margin:0 0 3px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.cv-q{margin:0 0 4px;font-size:15.5px;line-height:1.55;color:var(--text)}
 .cv-q b{font-weight:600}
-.cv-ayuda{margin:0;font-size:11.5px;color:var(--text3)}
+.cv-ayuda{margin:0;font-size:13px;color:var(--text3)}
 
 /* Las dos salidas. Se leen como una elección -- círculo de selección, no
    botón de acción -- porque el sistema está preguntando, no ofreciendo. */
@@ -715,8 +715,10 @@
   transition:border-color .18s,background .18s,transform .42s cubic-bezier(.4,0,.2,1),opacity .3s;
 }
 .cv-op:hover{border-color:var(--yellow-d);background:var(--bg3)}
-.cv-op-t{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--text)}
-.cv-op-d{font-size:11.5px;line-height:1.45;color:var(--text3);padding-left:21px}
+/* El titulo de la opcion manda sobre su explicacion: al mismo tamaño se
+   leian como un bloque y habia que releer para saber cual era cual. */
+.cv-op-t{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:600;color:var(--text)}
+.cv-op-d{font-size:13px;line-height:1.5;color:var(--text2);padding-left:22px}
 
 /* el círculo: vacío hasta que se elige */
 .cv-mark{
