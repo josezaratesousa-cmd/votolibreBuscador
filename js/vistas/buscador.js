@@ -673,19 +673,26 @@ function pintar(d) {
   if (p.tipo) cond.unshift('tipo: ' + esc(p.tipo));
   const cab = `<div class="bs-tira"><span class="eti">Voy a</span>
       <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>
-      ${cond.length ? `<div class="bs-cond"><span class="eti">Filtrando</span>${
-        cond.map(c => `<span class="bs-chip">${c}</span>`).join('')}</div>` : ''}
       ${(() => {
-        // La explicación completa, plegada: una línea siempre visible y el
-        // resto bajo "ver más". Explicar bien no debe costar media pantalla.
+        // La explicacion va EN la misma fila que los chips, ya visible y
+        // recortada: al pie y plegada nadie sospechaba que estaba ahi, y una
+        // explicacion que hay que descubrir no explica nada.
         const ex = explicar(d);
-        if (!ex.frase) return '';
-        return `<details class="bs-expl">
-          <summary><span>${esc(ex.frase)}</span></summary>
-          ${ex.notas.map(n => `<p>${n}</p>`).join('')}
-          <p class="fino">Si no es lo que buscabas, prueba a nombrar el nivel
-             (“distritos”, “actas”) o el lugar en la propia pregunta.</p>
-        </details>`;
+        if (!cond.length && !ex.frase) return '';
+        return `<div class="bs-cond">
+          <span class="eti">Filtrando</span>
+          ${cond.map(c => `<span class="bs-chip">${c}</span>`).join('')}
+          ${ex.frase ? `
+            <details class="bs-expl">
+              <summary><span class="fr">${esc(ex.frase)}</span></summary>
+              <div class="bs-expl-cuerpo">
+                ${ex.notas.map(n => `<p>${n}</p>`).join('')}
+                <p class="fino">Si no es lo que buscabas, prueba a nombrar el
+                   nivel (“distritos”, “actas”) o el lugar en la propia
+                   pregunta.</p>
+              </div>
+            </details>` : ''}
+        </div>`;
       })()}`;
 
   if (d.modo === 'preguntar') {

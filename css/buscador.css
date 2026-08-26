@@ -575,47 +575,52 @@
   font-size:12px;font-weight:600;color:var(--yellow);letter-spacing:.02em;
 }
 
-/* Lo que se entendió, en una frase.
-   Va en su propia caja para que se lea como un desplegable y no como un pie
-   de página: sin borde ni fondo pasaba por texto suelto y nadie lo abría. */
-.bs-expl{
-  margin:2px 20px 12px;border:1px solid var(--border);border-radius:9px;
-  background:var(--bg2);overflow:hidden;
-}
+/* Lo que se entendió, en la misma linea que los filtros.
+   Ya visible y recortada: al pie y plegada nadie sospechaba que estaba ahi,
+   y una explicacion que hay que descubrir no explica nada. */
+.bs-cond{align-items:center}
+.bs-expl{flex:1 1 260px;min-width:0}
 .bs-expl summary{
-  cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;
-  padding:10px 13px;font-size:12.5px;line-height:1.45;color:var(--text2);
+  cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:8px;min-width:0;
+  font-size:12px;line-height:1.4;color:var(--text3);
 }
 .bs-expl summary::-webkit-details-marker{display:none}
-
-/* el chevron gira al abrir: es lo que dice que hay algo debajo */
+/* separador: la frase no es otro chip, es otra cosa */
 .bs-expl summary::before{
-  content:'';flex:none;width:6px;height:6px;margin-left:2px;
+  content:'';flex:none;width:1px;height:15px;background:var(--border);
+  margin-right:2px;
+}
+.bs-expl summary .fr{
+  flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* el chevron gira: es lo que dice que hay mas */
+.bs-expl summary::after{
+  content:'';flex:none;width:6px;height:6px;margin-right:2px;
   border-right:1.6px solid var(--yellow-d);
   border-bottom:1.6px solid var(--yellow-d);
-  transform:rotate(-45deg);transition:transform .18s;
+  transform:rotate(45deg) translateY(-2px);transition:transform .18s;
 }
-.bs-expl[open] summary::before{transform:rotate(45deg)}
-.bs-expl summary span{
-  flex:1;min-width:0;
-  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
-  overflow:hidden;
-}
-.bs-expl[open] summary span{-webkit-line-clamp:unset;overflow:visible}
-.bs-expl summary:hover{background:var(--bg3);color:var(--text)}
-.bs-expl[open] summary{border-bottom:1px solid var(--border)}
+.bs-expl[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.bs-expl summary:hover{color:var(--text)}
+.bs-expl[open] summary .fr{white-space:normal;overflow:visible}
 
-.bs-expl p{
-  margin:0;padding:11px 14px 0 14px;
-  font-size:12.5px;line-height:1.6;color:var(--text2);
+.bs-expl-cuerpo{
+  margin:9px 0 2px;padding:11px 13px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
 }
-.bs-expl p:last-child{padding-bottom:13px}
-.bs-expl p.fino{
+.bs-expl-cuerpo p{margin:0;font-size:12.5px;line-height:1.6;color:var(--text2)}
+.bs-expl-cuerpo p b{color:var(--text)}
+.bs-expl-cuerpo p.fino{
   color:var(--text3);font-size:11.5px;
-  margin-top:9px;padding-top:10px;border-top:1px solid var(--border);
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--border);
 }
-.bs-expl p b{color:var(--text)}
+
 @media(max-width:640px){
-  .bs-expl{margin:2px 12px 10px}
-  .bs-expl summary{padding:9px 11px}
+  /* en 360px la frase se quedaria en cuatro palabras: baja a su propia
+     linea, donde cabe entera */
+  .bs-expl{flex:1 1 100%}
+  .bs-expl summary::before{display:none}
+  .bs-expl summary{padding-top:2px}
 }
