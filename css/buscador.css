@@ -449,11 +449,12 @@
     border-bottom:1px solid var(--border);
   }
   .bs-entrada svg,.bs-entrada input,.bs-entrada .bs-limpiar{display:none}
+  /* la consulta entera, en las lineas que necesite */
   .bs-entrada .bs-lee{display:block;
-    flex:1;min-width:0;font-size:13px;color:var(--text2);
-    align-self:center;padding-right:10px;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    flex:1;min-width:0;font-size:13px;line-height:1.35;color:var(--text2);
+    align-self:center;padding-right:10px;white-space:normal;
   }
+  .bs-entrada{align-items:center}
   .bs-cerrar{width:36px;height:36px;font-size:15px;border-radius:9px;flex:none}
   .bs-hist{display:none}             /* las frecuentes ocupan media pantalla */
   .bs-info{display:none}             /* la ayuda cabe mal y hay poco sitio */
@@ -520,12 +521,18 @@
   .bs-fila .der{order:2;margin-left:auto;text-align:right}
   .bs-fila .med,.bs-txt{order:4;flex:1 1 100%;min-width:0}
   .bs-fila .nom{font-size:14px;line-height:1.3}
+  /* La ruta completa, sin recortar: cortarla a dos lineas ahorraba sitio
+     pero escondia justo el final -- la provincia -- que es lo que situa el
+     resultado. Se envuelve en las lineas que haga falta. */
   .bs-fila .rut,.bs-fila .c{
-    font-size:11.5px;line-height:1.35;
-    /* dos lineas como maximo: la ruta completa ocupaba cuatro */
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-    overflow:hidden;
+    font-size:11.5px;line-height:1.4;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    word-break:break-word;
   }
+  .bs-fila .nom{white-space:normal;overflow:visible}
+  /* los nombres de los grupos tampoco: en un reparto por corregimiento,
+     "SAN MIGUELITO" y "SAN MIGUEL ARCANGEL" se cortaban igual */
+  .bs-grupo-f .n{white-space:normal;overflow:visible;text-overflow:clip}
   /* El + junto a la cifra, no como barra a lo ancho: ocupaba una linea
      entera por resultado y pesaba mas que el dato. 32px de lado siguen
      siendo area suficiente para el dedo. */
