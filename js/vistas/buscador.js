@@ -552,6 +552,26 @@ function pintar(d) {
 
   // Un candidato que no compite en el cargo activo: antes se perdia la
   // condicion en silencio y salia una lista que parecia correcta.
+  // Cero resultados con un candidato reconocido no es una averia: es la
+  // respuesta. Carrizo -- la alianza PRD-MOLIRENA -- ganó 69 mesas y ningún
+  // distrito. Sin decirlo, una lista vacía parece un fallo del buscador.
+  if (d.vacio_explicado) {
+    const v = d.vacio_explicado;
+    const NIV = {1: 'provincia', 2: 'distrito', 3: 'corregimiento',
+                 4: 'centro', 5: 'mesa'};
+    const donde = NIV[v.nivel] || 'unidad';
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>${esc(v.candidatura)} no ganó en ningún ${esc(donde)}</h4>
+        ${v.partido ? `<p class="fino">${esc(v.partido)} se presentó a la
+          presidencia dentro de la candidatura de
+          <b>${esc(v.candidatura)}</b>.</p>` : ''}
+        <p>Puede haber ganado en unidades más pequeñas: prueba con
+           <b>actas donde ganó ${esc(v.partido || v.candidatura)}</b>.</p>
+      </div>`;
+    return;
+  }
+
   if (d.modo === 'candidato_ausente') {
     const f = d.faltante || {};
     const CARGO = { 'PA2024': 'Presidencial', 'PA2024-ALCALDE': 'Alcaldía',
