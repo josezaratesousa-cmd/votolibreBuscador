@@ -88,3 +88,47 @@ export function vaciar() {
    selección de trabajo, es la necesidad de acotar la búsqueda. */
 export const CHICO  = 8;
 export const GRANDE = 60;
+
+/**
+ * Cifras agregadas de LO SELECCIONADO, sin depender del grafo.
+ *
+ * El agregado vivía en el nodo raíz, que solo existe después de graficar:
+ * hasta entonces el panel caía al total nacional y enseñaba las cifras del
+ * país como si fueran las de la búsqueda. Aquí se suman las unidades
+ * elegidas y punto.
+ *
+ * Se suman solo las HOJAS de la selección -- si alguien añade un distrito y
+ * también una de sus mesas, esa mesa contaría dos veces.
+ */
+export function totales() {
+  const us = lista();
+  if (!us.length) return null;
+
+  const ids = new Set(us.map(u => u.geo_id));
+  const hojas = us.filter(u => {
+    const t = String(u.geo_id).split('#')[0];
+    // ¿alguno de sus ascendientes está también seleccionado?
+    const partes = t.split('.')[0].split('-');
+    for (let i = 1; i < partes.length; i++) {
+      if (ids.has(partes.slice(0, i).join('-'))) return false;
+    }
+    if (t.includes('.') && ids.has(t.split('.')[0])) return false;
+    if (String(u.geo_id).includes('#') && ids.has(t)) return false;
+    return true;
+  });
+
+  const suma = (f) => hojas.reduce((a, u) => a + (Number(f(u)) || 0), 0);
+  const n = hojas[0] || {};
+  const vec = (n.vec || []).map((_, i) =>
+    hojas.reduce((a, u) => a + ((u.vec || [])[i] || 0), 0));
+
+  const el = suma(u => u.padron ?? u.el);
+  const em = suma(u => u.votantes ?? u.em);
+  return {
+    id: 'SEL', nombre: origen || 'Selección', nivel: 0,
+    el, em, vec,
+    bl: suma(u => u.blancos ?? u.bl),
+    nl: suma(u => u.nulos ?? u.nl),
+    unidades: hojas.length,
+  };
+}

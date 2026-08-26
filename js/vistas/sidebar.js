@@ -34,7 +34,11 @@ export function pintar() {
   // y bastaba entrar a una unidad para que el panel dejara de hablar del
   // conjunto sin avisar; el detalle de una unidad suelta ya lo da el panel
   // lateral derecho.
-  const raizSel = C.cuantos() ? nodo(G.RAIZ) : null;
+  // El nodo raiz del grafo solo existe DESPUES de graficar: hasta entonces
+  // el panel caia al total nacional y mostraba las cifras del pais como si
+  // fueran las de la busqueda. C.totales() las calcula de la seleccion
+  // misma, se haya graficado o no.
+  const raizSel = C.cuantos() ? (nodo(G.RAIZ) || C.totales()) : null;
   const n = raizSel || nodo(estado.actual);
   if (!n) return;
   raiz.querySelector('#sbIso').textContent = n.id === 'PA' ? 'PA' : n.id;
