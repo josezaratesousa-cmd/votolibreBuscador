@@ -558,3 +558,13 @@
 /* El denominador, mas discreto que la cifra: "3 de 3" se lee de un vistazo
    sin que el total compita con lo que se busco. */
 .bs-fila .der .dt{font-size:11px;font-weight:400;color:var(--text3)}
+
+/* Salir de la agrupación: estaba pero no se veía. Dos caminos al mismo
+   sitio -- la ✕ del botón activo y el enlace del encabezado -- porque
+   quedarse atrapado en una vista es peor que un botón de más. */
+.bs-agrupar button.on .qx{font-size:9px;opacity:.75;margin-left:2px}
+.bs-grupos-cab .quitar{
+  cursor:pointer;color:var(--yellow-d);font-weight:500;
+  border-bottom:1px solid transparent;
+}
+.bs-grupos-cab .quitar:hover{border-bottom-color:var(--yellow-d)}

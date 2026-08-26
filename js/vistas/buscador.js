@@ -716,16 +716,24 @@ function pintar(d) {
                     [4, 'centro'], ['circuito', 'circuito'], ['tipo', 'tipo']]
     .filter(([k]) => typeof k !== 'number'
                      || k < (agr != null ? 5 : nivelMin));
-  const chips = opciones.map(([k, nm]) =>
-    `<button data-agrupar="${k}" class="${String(agr) === String(k) ? 'on' : ''}"
-     >${nm}</button>`).join('');
+  // Desagrupar ya funcionaba -- pulsar el activo lo quita -- pero nada lo
+  // decia: se veia un boton encendido y ninguna salida evidente. Ahora el
+  // activo lleva una ✕ y lo anuncia.
+  const chips = opciones.map(([k, nm]) => {
+    const on = String(agr) === String(k);
+    return `<button data-agrupar="${k}" class="${on ? 'on' : ''}"
+      title="${on ? 'Quitar la agrupación' : 'Agrupar por ' + nm}"
+      >${nm}${on ? ' <span class="qx">&#10005;</span>' : ''}</button>`;
+  }).join('');
 
   const bloqueGrupos = (n || gr.length) ? `
     <div class="bs-grupos">
       <div class="bs-grupos-cab">
         <span>${agr != null && d.coincidencias_totales
           ? `${fmt(d.coincidencias_totales)} coincidencias repartidas en ${
-             fmt(d.total)} ${esc(NOMBRE_NIVEL[agr] || '')}s`
+             fmt(d.total)} ${esc(NOMBRE_NIVEL[agr] || '')}s
+             <b class="quitar" data-agrupar="${esc(String(agr))}"
+                >· ver sin agrupar</b>`
           : 'Ver agrupado por'}</span>
         <span class="bs-agrupar">${chips}</span>
       </div>
