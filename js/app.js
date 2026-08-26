@@ -47,6 +47,12 @@ async function iniciar() {
   bloom.montar($('#bloom'));
   drawer.montar($('#drawer'), $('#scrim'));
 
+  // Al cambiar la SELECCION habia que repintar tambien la barra lateral: sin
+  // esto sus cifras se quedaban en las del pais aunque el panel de seleccion
+  // ya mostrara las actas elegidas. Se agregaban tres mesas y arriba seguian
+  // los 1,9 millones de votantes de Panama entero.
+  Conj.suscribir(() => sidebar.pintar());
+
   suscribir(evento => {
     if (evento === 'marca') {          // resaltar sin abrir el detalle
       sidebar.pintar();
