@@ -743,3 +743,22 @@
   .cv{animation:none}
   .cv-op{transition:none}
 }
+
+/* El anticipo: las dos primeras filas de cada lectura. Elegir viendo lo que
+   sale es mucho más fácil que imaginarlo, y en un caso como “mejor” la
+   diferencia entre las dos listas es lo que explica la pregunta. */
+.cv-op-prev{
+  display:block;margin-top:9px;padding-top:9px;
+  border-top:1px solid var(--border);
+  font-family:var(--font-b);font-size:10.5px;line-height:1.7;color:var(--text3);
+  animation:pv-entra .3s ease-out;
+}
+@keyframes pv-entra{from{opacity:0}}
+.cv-op-prev .pv{display:flex;gap:8px;align-items:baseline}
+.cv-op-prev .pv-n{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.cv-op-prev .pv-v{flex:none;color:var(--text2)}
+.cv-op-prev .pv-mas{display:block;color:var(--border2);margin-top:1px}
+.cv-op-prev .cargando{opacity:.55}
+@media(prefers-reduced-motion:reduce){.cv-op-prev{animation:none}}

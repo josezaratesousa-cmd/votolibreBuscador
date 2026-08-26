@@ -1190,17 +1190,74 @@ function pintarConversacion(amb) {
           <p class="cv-q">${esc(amb.pregunta)}</p>
           <p class="cv-ayuda">Toca una para ver la lista completa</p>
           <div class="cv-ops">
-            ${amb.opciones.map(o => `
-              <button class="cv-op" data-amb-op="${esc(o.accion)}">
+            ${amb.opciones.map((o, i) => `
+              <button class="cv-op" data-amb-op="${esc(o.accion)}"
+                      data-op-idx="${i}">
                 <span class="cv-op-t">
                   <i class="cv-mark" aria-hidden="true"></i>${esc(o.titulo)}
                 </span>
                 <span class="cv-op-d">${esc(o.detalle)}</span>
+                <span class="cv-op-prev" data-prev="${i}">
+                  <span class="cargando">buscando…</span>
+                </span>
               </button>`).join('')}
           </div>
         </div>
       </div>
     </div>`;
+
+  // El anticipo llega despues: se pide en segundo plano para que la
+  // pregunta aparezca al instante. Elegir viendo las dos primeras filas de
+  // cada lectura es mucho mas facil que imaginarlas.
+  anticipar(amb);
+}
+
+async function anticipar(amb) {
+  const laConsulta = ultima;
+  amb.opciones.forEach(async (o, i) => {
+    let filas = [];
+    try {
+      const r = await fetch('api/buscar.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: laConsulta, limite: 2, accion: o.accion,
+                               eleccion: eleccionActual() || undefined }),
+      });
+      const d = await r.json();
+      filas = d.resultados || [];
+    } catch { filas = []; }
+
+    // si el usuario ya eligio o cambio de consulta, esto ya no importa
+    const hueco = cuerpo.querySelector(`[data-prev="${i}"]`);
+    if (!hueco || laConsulta !== ultima) return;
+
+    if (!filas.length) { hueco.remove(); return; }
+    // la cifra que se enseña es la de ESA lectura: en "por votos" el
+    // porcentaje no distingue nada, y al reves igual
+    hueco.innerHTML = filas.map(f => `
+      <span class="pv">
+        <span class="pv-n">${esc(f.nombre)}</span>
+        <span class="pv-v">${esc(cifraDe(f, o.accion))}</span>
+      </span>`).join('') + '<span class="pv-mas">y más…</span>';
+  });
+}
+
+/** La cifra que distingue a esa fila SEGÚN la lectura elegida. */
+const CIFRA_DE = {
+  ganador: f => f1(f.pct_ganador) + '%',
+  mas_votantes: f => fmt(f.votantes),
+  menos_votantes: f => fmt(f.votantes),
+  participacion_alta: f => f1(f.participacion) + '%',
+  participacion_baja: f => f1(f.participacion) + '%',
+  perdida_votos: f => f1(f.pct_perdido) + '%',
+  renido: f => f1(f.margen) + ' pts',
+};
+
+function cifraDe(f, accion) {
+  const fn = CIFRA_DE[accion];
+  if (fn) { try { return fn(f); } catch { /* sigue abajo */ } }
+  if (f.votantes) return fmt(f.votantes);
+  return '';
 }
 
 /**
