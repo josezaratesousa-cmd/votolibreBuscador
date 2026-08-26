@@ -557,6 +557,11 @@ function bonito(v) {
 function cortes(valores, asc) {
   const v = valores.filter(x => typeof x === 'number').sort((a, b) => a - b);
   if (v.length < 3) return [];
+  // Sin recorrido no hay nada que acotar: si las doce filas van de 7.079 a
+  // 10.358 -- el mayor no llega a metro y medio del menor -- cualquier corte
+  // parte la lista casi por la mitad y no responde a ninguna pregunta. Los
+  // cortes solo ayudan cuando los valores se reparten de verdad.
+  if (v[v.length - 1] < v[0] * 3) return [];
   // tres posiciones del recorrido; con `asc` interesan los bajos
   const pos = asc ? [.25, .5, .75] : [.75, .5, .25];
   const brutos = pos.map(p => v[Math.min(v.length - 1, Math.floor(p * v.length))]);
@@ -574,7 +579,12 @@ function barraAcotar(d) {
   if (yaHay) return '';
 
   const asc = sentido === 'asc';
-  const cs = cortes(ultimos.map(r => r[campo]), asc);
+  // Solo las filas del MISMO nivel que se está viendo: mezclar provincias y
+  // centros daba cortes de 145.500 para una lista de centros, donde el mayor
+  // tiene 10.358 -- un umbral que no filtra nada o lo filtra todo.
+  const nivelVisto = ultimos.length ? ultimos[0].nivel : null;
+  const cs = cortes(ultimos.filter(r => r.nivel === nivelVisto)
+                           .map(r => r[campo]), asc);
   if (!cs.length) return '';
   const op = asc ? '<' : '>';
   const u = UNIDAD_CAMPO[campo] || '';
