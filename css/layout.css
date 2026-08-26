@@ -355,3 +355,11 @@ body.max-mapa,body.max-bloom{overflow:hidden}
     box-shadow:0 6px 20px rgba(0,0,0,.28);
   }
 }
+
+/* La version publicada: discreta, pero a la vista. */
+.version{
+  font-family:var(--font-b);font-size:9px;color:var(--text3);
+  letter-spacing:.04em;opacity:.6;align-self:center;
+}
+.version:hover{opacity:1}
+@media(max-width:640px){.version{display:none}}

@@ -541,7 +541,9 @@ function filaUnidad(r, metrica) {
         ? (emp
             // no "gana Mulino": con los mismos votos, quien sale primero lo
             // hace por su posicion en la lista de candidaturas, no por votos
-            ? ` · <b>empatan ${esc(emp.join(' y '))}</b> con
+            ? ` · <b>empatan ${esc(emp.length > 2
+                  ? emp.slice(0, -1).join(', ') + ' y ' + emp[emp.length - 1]
+                  : emp.join(' y '))}</b> con
                 ${fmt(Math.max(...(r.vec || [0])))} votos`
           : r.coincidencias
             ? ` · ${GENERO[r.nivel] || 'el grupo lo'} ganó
@@ -672,7 +674,19 @@ function pintar(d) {
   const cab = `<div class="bs-tira"><span class="eti">Voy a</span>
       <span class="lee">${esc(i.titulo || '')}</span>${medidor(i.score || 0)}</div>
       ${cond.length ? `<div class="bs-cond"><span class="eti">Filtrando</span>${
-        cond.map(c => `<span class="bs-chip">${c}</span>`).join('')}</div>` : ''}`;
+        cond.map(c => `<span class="bs-chip">${c}</span>`).join('')}</div>` : ''}
+      ${(() => {
+        // La explicación completa, plegada: una línea siempre visible y el
+        // resto bajo "ver más". Explicar bien no debe costar media pantalla.
+        const ex = explicar(d);
+        if (!ex.frase) return '';
+        return `<details class="bs-expl">
+          <summary><span>${esc(ex.frase)}</span></summary>
+          ${ex.notas.map(n => `<p>${n}</p>`).join('')}
+          <p class="fino">Si no es lo que buscabas, prueba a nombrar el nivel
+             (“distritos”, “actas”) o el lugar en la propia pregunta.</p>
+        </details>`;
+      })()}`;
 
   if (d.modo === 'preguntar') {
     // Sin resultados debajo: enseñarlos antes de que el usuario elija da por
@@ -1060,4 +1074,55 @@ export function montarMovil() {
     if (lee) lee.textContent = q;
     consultar(q);
   });
+}
+
+/* ── qué se entendió, en una frase ────────────────────────────────
+   Los chips resumen bien pero no explican: "gano R.M." es correcto y aun
+   así no dice que R.M. es el partido de Mulino ni que se va a ordenar por
+   margen. Se redacta en prosa, se muestra la primera línea y el resto se
+   despliega -- explicar no debe costar media pantalla.
+   ─────────────────────────────────────────────────────────────── */
+const NOMBRE_NIV = {1: 'provincias', 2: 'distritos', 3: 'corregimientos',
+                    4: 'centros de votación', 5: 'actas'};
+
+const CONCEPTOS_TXT = {
+  'margen|asc': 'de las más reñidas a las más holgadas',
+  'margen|desc': 'de las más holgadas a las más reñidas',
+  'participacion|asc': 'de menor a mayor participación',
+  'participacion|desc': 'de mayor a menor participación',
+  'pct_perdido|desc': 'por proporción de nulos y blancos',
+  'pct_perdido|asc': 'de menos a más nulos y blancos',
+};
+
+function explicar(d) {
+  const p = d.pistas || {}, partes = [];
+  const niv = (p.niveles || [])[0];
+
+  partes.push(`Busco ${NOMBRE_NIV[niv] || 'unidades'}${
+    p.ambito ? ` de ${p.ambito.nombre}` : ' de todo el país'}`);
+
+  if (p.tipo) partes.push(`en centros de tipo ${p.tipo}`);
+  if (p.circuito) partes.push(`del circuito ${p.circuito}`);
+
+  (p.condiciones || []).forEach((c, i) => {
+    partes.push((i ? (c.union ? 'o ' : 'y ') : '') + 'donde ' + c.texto);
+  });
+
+  const o = d.orden || (p.concepto ? p.concepto : null);
+  if (o) {
+    const txt = CONCEPTOS_TXT[`${o[0]}|${o[1]}`];
+    partes.push(txt ? `y las ordeno ${txt}`
+                    : `y las ordeno por ${String(o[0]).replace('_', ' ')}`);
+  }
+  if (d.agrupado_por) partes.push(`agrupadas por ${
+    (NOMBRE_NIV[d.agrupado_por] || d.agrupado_por).replace(/s$/, '')}`);
+
+  // Lo que NO se ve en los chips: por qué el filtro dice un nombre distinto
+  // del que se escribió.
+  const notas = [];
+  if (p.alianza) notas.push(`<b>${esc(p.alianza.partido)}</b> se presentó a la
+    presidencia dentro de la candidatura de <b>${esc(p.alianza.candidatura)}</b>,
+    así que el filtro busca esa candidatura.`);
+
+  return { frase: partes.join(' '), notas };
 }
