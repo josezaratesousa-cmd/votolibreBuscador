@@ -554,3 +554,7 @@
 @media(max-width:640px){
   .bs-ver{order:3;width:32px;height:32px;font-size:14px}
 }
+
+/* El denominador, mas discreto que la cifra: "3 de 3" se lee de un vistazo
+   sin que el total compita con lo que se busco. */
+.bs-fila .der .dt{font-size:11px;font-weight:400;color:var(--text3)}

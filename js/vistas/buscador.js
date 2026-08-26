@@ -511,9 +511,13 @@ function filaUnidad(r, metrica) {
   // Al agrupar, el dato por el que se muestra esa unidad es CUANTAS
   // coincidencias aporta, no su propia metrica: se pidieron actas y esto es
   // el distrito que las contiene.
+  // "1 de sus actas" no dice nada: 3 de 3 es el centro entero y 1 de 12 es
+  // una rareza. El denominador es lo que convierte el numero en un dato.
+  const cuantas = (NIVEL[(estado.nivelPedido || 5)] || 'unidades').toLowerCase();
   const val = r.coincidencias
-    ? `<div class="a">${fmt(r.coincidencias)}</div>
-       <div class="b">de sus actas</div>`
+    ? `<div class="a">${fmt(r.coincidencias)}${
+         r.de_total ? ` <span class="dt">de ${fmt(r.de_total)}</span>` : ''}</div>
+       <div class="b">${r.de_total ? 'actas' : 'de sus actas'}</div>`
     : metrica && r[metrica] !== undefined
       ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
          <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
