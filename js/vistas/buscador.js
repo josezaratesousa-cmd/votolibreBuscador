@@ -120,8 +120,8 @@ export function montar() {
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     // elegir una lectura equivale a repetir la pregunta con la accion fijada
-    const op = e.target.closest('[data-amb-op]');
-    if (op) { consultar(ultima, op.dataset.ambOp); return; }
+    const lectura = e.target.closest('[data-amb-op]');
+    if (lectura) { consultar(ultima, lectura.dataset.ambOp); return; }
     const ic = e.target.closest('[data-ir-cargo]');
     if (ic) {
       irACargo(CARGO_DE[ic.dataset.irCargo]).then(() => consultar(ultima));

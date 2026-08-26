@@ -420,3 +420,39 @@
 .bs-opciones button:hover{border-color:var(--yellow-d);background:var(--bg3)}
 .bs-opciones b{display:block;font-size:14px;color:var(--text);margin-bottom:2px}
 .bs-opciones span{font-size:12.5px;color:var(--text3)}
+
+/* ── móvil ───────────────────────────────────────────────────────
+   El panel estaba pensado para 880px de ancho y en un teléfono se salía de
+   la pantalla: no se veía ni el campo de búsqueda. Aquí ocupa todo el alto
+   disponible y las filas se apilan. */
+@media(max-width:640px){
+  .bs-velo{padding:0;align-items:stretch}
+  .bs-caja,.bs-caja.escrito{
+    position:static;transform:none;   /* el centrado por transform estorba
+                                         cuando ocupa la pantalla entera */
+    left:auto;top:0;width:100%;max-width:100%;max-height:100%;height:100%;
+    border-radius:0;border-left:none;border-right:none;
+  }
+  .bs-cab{padding:10px 12px;gap:8px}
+  .bs-cab input{font-size:16px}      /* 16px evita que iOS haga zoom al escribir */
+  .bs-ir{padding:0 12px}
+  .bs-info{display:none}             /* la ayuda cabe mal y hay poco sitio */
+
+  /* la tira de acciones y el conteo, apilados */
+  .bs-acciones,.bs-grupo{flex-wrap:wrap;gap:6px;padding:9px 12px}
+  .bs-acotar{flex-wrap:wrap;padding:9px 12px}
+  .bs-agrupar{flex-wrap:wrap}
+
+  /* cada resultado: nivel arriba, cifra abajo a la derecha */
+  .bs-fila{
+    grid-template-columns:1fr auto;grid-template-areas:"niv niv" "txt val" "b b";
+    gap:4px 10px;padding:10px 12px;
+  }
+  .bs-niv{grid-area:niv;justify-self:start}
+  .bs-txt{grid-area:txt;min-width:0}
+  .bs-val{grid-area:val;text-align:right}
+  .bs-mas{grid-area:b;width:100%;height:34px;border-radius:8px}
+  .bs-hist{padding:8px 12px 0;--filas:2}
+  .bs-grupos,.bs-vacio.respuesta{padding:10px 12px}
+  .bs-pareja-rep{padding:8px 12px 6px}
+}
