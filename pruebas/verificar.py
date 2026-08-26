@@ -30,6 +30,15 @@ def revisar(item, d):
     p = d.get('pistas') or {}
     esp = item.get('esp') or {}
 
+    # Preguntar es una respuesta valida cuando la consulta admite dos
+    # lecturas: exigir resultados ahi premiaria al sistema por elegir una en
+    # silencio.
+    if d.get('modo') in ('ambigua', 'candidato_ausente'):
+        if esp.get('ambigua_ok'):
+            return fallos
+        fallos.append(f'pregunta en vez de responder ({d.get("modo")})')
+        return fallos
+
     if item['fam'] == 'fuera':
         if d.get('modo') != 'no_entendido':
             fallos.append(f'deberia decir que no lo sabe, y dijo {d.get("modo")}')

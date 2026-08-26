@@ -292,7 +292,9 @@
   {
    "q": "donde se pierden votos",
    "fam": "perdidos",
-   "esp": {}
+   "esp": {
+    "ambigua_ok": true
+   }
   },
   {
    "q": "corregimientos con mas del 10% de nulos",
@@ -345,7 +347,8 @@
    "q": "provincias con mas votos desperdiciados",
    "fam": "perdidos",
    "esp": {
-    "nivel": 1
+    "nivel": 1,
+    "ambigua_ok": true
    }
   },
   {

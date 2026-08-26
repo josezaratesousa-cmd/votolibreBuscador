@@ -248,3 +248,23 @@ body.max-mapa,body.max-bloom{overflow:hidden}
 .cj-menu .cj-sep{height:1px;background:var(--border);margin:4px 6px}
 .cj-fila.cargando{opacity:.55;pointer-events:none}
 .cj-fila.cargando .nom::after{content:" · desplegando…";font-family:var(--font-b);font-size:9px;color:var(--yellow-d)}
+
+/* ── teléfono ─────────────────────────────────────────────────────
+   A 960px la app ya se apila, pero el mapa y el bloom conservaban alturas
+   pensadas para escritorio y el contenido quedaba fuera de la pantalla. */
+@media(max-width:640px){
+  :root{--ancho-drawer:100vw}
+  /* la columna vuelve a desplazarse: el reparto en dos paneles no aplica
+     cuando van uno debajo de otro */
+  .contenido{overflow-y:auto;height:auto}
+  #mapa{height:42vh!important;min-height:230px;flex:none}
+  #bloom{min-height:58vh}
+  .sb-title h1{font-size:22px}
+  .sb-head{padding:14px 14px 11px}
+  .stat{padding:9px 10px}
+  .stat .n{font-size:16px}
+  .divisor{display:none}          /* no se arrastra con el dedo */
+  /* el panel de detalle, a pantalla completa */
+  .drawer{width:100vw;max-width:100vw}
+  .drawer.con-bk{grid-template-columns:minmax(0,1fr)}
+}
