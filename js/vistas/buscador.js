@@ -63,13 +63,30 @@ export function montar() {
     cuerpo.innerHTML = AYUDA;
   };
 
-  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  // El panel NO se cierra al pulsar fuera ni con Escape: solo con la ✕.
+  // Perder una busqueda con doce resultados y su seleccion a medias por un
+  // toque descuidado al margen es un accidente caro -- y en telefono, donde
+  // el velo ocupa toda la pantalla, pasaba constantemente.
+  velo.addEventListener('click', e => {
+    if (e.target === velo) {
+      // se acusa recibo del toque para que no parezca que no responde
+      caja.classList.remove('avisa');
+      void caja.offsetWidth;          // reinicia la animacion
+      caja.classList.add('avisa');
+      setTimeout(() => caja.classList.remove('avisa'), 400);
+    }
+  });
   // Se busca al pulsar Enter, no al teclear. Con debounce salian resultados
   // de consultas a medio escribir ("provincias donde gana Mu") y el usuario
   // veia respuestas que no habia pedido; ademas cada pausa costaba una
   // llamada a la GPU.
   entrada.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { cerrar(); return; }
+    // Escape limpia el campo en vez de cerrar: es la tecla del arrepentido
+    // al escribir, no la de tirar el trabajo hecho
+    if (e.key === 'Escape') {
+      if (entrada.value) { entrada.value = ''; entrada.focus(); }
+      return;
+    }
     if (e.key === 'Enter')  { consultar(entrada.value); }
   });
   // mientras se escribe solo se limpia lo anterior: dejar en pantalla el

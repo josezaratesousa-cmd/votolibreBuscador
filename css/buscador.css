@@ -624,3 +624,26 @@
   .bs-expl summary::before{display:none}
   .bs-expl summary{padding-top:2px}
 }
+
+/* Toque fuera del panel: no cierra, pero acusa recibo. Sin respuesta parece
+   que la aplicación se ha colgado; con ella queda claro que el cierre está
+   en la ✕ y no en cualquier sitio. */
+@keyframes bs-avisa{
+  0%,100%{transform:translateX(-50%) translateY(0)}
+  25%{transform:translateX(-50%) translateY(0) translateX(-5px)}
+  75%{transform:translateX(-50%) translateY(0) translateX(5px)}
+}
+.bs-caja.avisa{animation:bs-avisa .28s ease-in-out}
+.bs-caja.avisa .bs-cerrar{
+  border-color:var(--yellow);color:var(--yellow);
+  transition:border-color .2s,color .2s;
+}
+@media(max-width:640px){
+  /* en telefono la caja no esta centrada por transform: se sacude sin el */
+  @keyframes bs-avisa{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    75%{transform:translateX(5px)}
+  }
+}
+@media(prefers-reduced-motion:reduce){.bs-caja.avisa{animation:none}}
