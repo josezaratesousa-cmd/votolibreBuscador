@@ -60,6 +60,9 @@ export function montar() {
 
   velo.querySelector('#bsInfo').onclick = () => {
     caja.classList.add('escrito');
+    // Se guarda lo que habia: la ayuda ocupaba el cuerpo entero sin salida y
+    // dejaba atrapado al usuario, que perdia sus resultados por consultarla.
+    ayudaVolver = cuerpo.innerHTML;
     cuerpo.innerHTML = AYUDA;
   };
 
@@ -157,6 +160,13 @@ export function montar() {
       // usuario en el mapa, sin sus resultados.
       return;
     }
+    // volver de la ayuda a donde se estaba
+    if (e.target.closest('[data-cerrar-ayuda]')) {
+      cuerpo.innerHTML = ayudaVolver || '';
+      if (!ayudaVolver) caja.classList.remove('escrito');
+      ayudaVolver = null;
+      return;
+    }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     // elegir una lectura equivale a repetir la pregunta con la accion fijada
     const lectura = e.target.closest('[data-amb-op]');
@@ -181,6 +191,7 @@ export function montar() {
                         agrupadoActual); return; }
     const ej = e.target.closest('[data-ejemplo]');
     if (ej) {
+      ayudaVolver = null;      // se va a otra consulta: ya no hay a donde volver
       entrada.value = ej.dataset.ejemplo;
       // Una consulta guardada pertenece al proceso en que se hizo: "distritos
       // donde ganó X" significa otra cosa en presidencial que en alcaldía.
@@ -320,8 +331,11 @@ function pintarPanelHistorial() {
    esta pantalla, el usuario prueba dos frases y se queda con la idea de
    que es un buscador de nombres.
    ─────────────────────────────────────────────────────────────── */
+let ayudaVolver = null;      // lo que habia antes de abrir la ayuda
+
 const AYUDA = `
 <div class="bs-ayuda">
+  <button class="bs-ayuda-x" data-cerrar-ayuda>&#10005; Cerrar</button>
   <p>Escribe como hablarías. El buscador saca de la frase lo que ya viene
      dicho —qué nivel, qué candidato, qué cifra, qué zona— y ordena el
      resultado por eso. Se pueden combinar.</p>

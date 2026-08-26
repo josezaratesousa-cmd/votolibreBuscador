@@ -647,3 +647,17 @@
   }
 }
 @media(prefers-reduced-motion:reduce){.bs-caja.avisa{animation:none}}
+
+/* Salir de la ayuda. Ocupaba el cuerpo entero sin ninguna salida: quien la
+   abría perdía sus resultados por haber consultado cómo preguntar. */
+.bs-ayuda{position:relative}
+.bs-ayuda-x{
+  position:absolute;top:0;right:0;cursor:pointer;
+  font-family:var(--font-b);font-size:10px;letter-spacing:.08em;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text3);
+  border-radius:20px;padding:5px 12px;
+}
+.bs-ayuda-x:hover{border-color:var(--yellow-d);color:var(--text)}
+@media(max-width:640px){
+  .bs-ayuda-x{position:static;display:block;width:100%;margin-bottom:12px;padding:9px}
+}
