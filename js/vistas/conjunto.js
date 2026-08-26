@@ -158,6 +158,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
  * una dejaba las otras dos al lado y el grafo nunca era de una unidad.
  */
 async function verUnidad(id, extendido) {
+  modoGrafo(true);      // tambien al graficar una sola unidad
   const fila = caja.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (fila && extendido) fila.classList.add('cargando');
   B.mostrarCargador(true, extendido ? 'Desplegando hasta mesa…' : 'Construyendo el grafo…');
@@ -191,7 +192,37 @@ async function verUnidad(id, extendido) {
 
 
 /** El botón amarillo: el ámbito es la selección entera. */
+/* ── modo grafo en telefono ──────────────────────────────────────
+   Graficar lleva a pantalla completa, porque un grafo en el hueco que queda
+   bajo la lista no se lee. Y con un boton para volver: sin el, la unica
+   salida seria el gesto de atras del navegador, que cierra la aplicacion.
+   ─────────────────────────────────────────────────────────────── */
+const esTelefono = () => matchMedia('(max-width:640px)').matches;
+
+function botonVolver() {
+  let b = document.getElementById('volverLista');
+  if (b) return b;
+  b = document.createElement('button');
+  b.id = 'volverLista';
+  b.className = 'volver-lista';
+  b.innerHTML = '<span>&#8592;</span> Volver al resultado';
+  b.onclick = () => {
+    document.body.classList.remove('viendo-grafo');
+    pintar();
+  };
+  document.body.appendChild(b);
+  return b;
+}
+
+function modoGrafo(activo) {
+  if (!esTelefono()) return;
+  document.body.classList.toggle('viendo-grafo', activo);
+  botonVolver();
+  if (activo) scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 async function verConjunto(extendido) {
+  modoGrafo(true);
   const raiz = G.construir();
   if (!raiz) return;
   abierta = null;            // se ve el conjunto entero: ninguna fila destaca
@@ -223,6 +254,12 @@ export function pintar() {
 
   const us = C.lista();
   const tot = us.reduce((s, u) => s + (u.votantes || 0), 0);
+
+  // En telefono, con seleccion hecha, la barra lateral se queda SOLO con la
+  // lista y su boton de graficar: las cifras y las barras del agregado
+  // empujaban lo accionable fuera de la pantalla.
+  document.body.classList.toggle('hay-seleccion', n > 0);
+  if (n === 0) document.body.classList.remove('viendo-grafo');
 
   caja.innerHTML = `
     <div class="cj-cab">

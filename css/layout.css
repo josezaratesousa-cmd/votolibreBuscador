@@ -307,3 +307,33 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   }
   .bs-movil:focus-within{border-color:var(--yellow-d)}
 }
+
+#volverLista{display:none}
+
+/* ── flujo del teléfono ───────────────────────────────────────────
+   Con una búsqueda hecha, el teléfono muestra SOLO la selección y su botón
+   de graficar: las cifras y las barras del resultado agregado no caben y
+   empujan lo accionable fuera de la pantalla. Al graficar se ve el grafo a
+   pantalla completa con vuelta atrás.
+   ───────────────────────────────────────────────────────────────── */
+@media(max-width:640px){
+  /* con selección: el resumen de arriba sobra, lo que importa es la lista */
+  body.hay-seleccion #stats,
+  body.hay-seleccion .dist-head,
+  body.hay-seleccion #lista,
+  body.hay-seleccion .pie-fuente,
+  body.hay-seleccion .sb-head .migas{display:none}
+
+  /* graficando: el bloom ocupa todo y la barra lateral se aparta */
+  body.viendo-grafo .sidebar{display:none}
+  body.viendo-grafo #mapa{display:none}
+  body.viendo-grafo #bloom{min-height:calc(100vh - 108px)}
+  #volverLista{display:none}
+  body.viendo-grafo #volverLista{
+    display:flex;align-items:center;gap:7px;
+    position:fixed;left:12px;bottom:14px;z-index:60;
+    background:var(--bg2);border:1px solid var(--yellow-d);color:var(--text);
+    border-radius:22px;padding:9px 16px;font-size:13px;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.28);
+  }
+}
