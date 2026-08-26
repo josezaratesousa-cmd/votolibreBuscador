@@ -513,7 +513,7 @@ function filaUnidad(r, metrica) {
   // el distrito que las contiene.
   const val = r.coincidencias
     ? `<div class="a">${fmt(r.coincidencias)}</div>
-       <div class="b">peor ${f1(r.peor)}%</div>`
+       <div class="b">de sus actas</div>`
     : metrica && r[metrica] !== undefined
       ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
          <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
@@ -523,7 +523,16 @@ function filaUnidad(r, metrica) {
     <div class="med">
       <div class="nom">${esc(r.nombre)}</div>
       <div class="rut">${esc(r.contexto || '')}${r.ganador
-        ? ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%` : ''}</div>
+        // En una fila AGRUPADA el ganador es el del grupo, no el de las
+        // actas que cumplen: en "actas donde gano PRD" agrupado por centro
+        // salia "gana Mulino" y parecia que el filtro habia fallado. Era
+        // cierto -- ese centro lo gano Mulino y una de sus mesas el PRD --
+        // pero se leia al reves.
+        ? (r.coincidencias
+            ? ` · el ${(NIVEL[r.nivel] || 'grupo').toLowerCase()} lo ganó
+                ${esc(r.ganador)} ${f1(r.pct_ganador)}%`
+            : ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%`)
+        : ''}</div>
     </div>
     <div class="der">${val}</div>
     <button class="bs-ver" data-ver="${esc(r.geo_id)}"
