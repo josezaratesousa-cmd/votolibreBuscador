@@ -35,6 +35,7 @@
 .bs-entrada input::placeholder{color:var(--text3)}
 /* Cerrar con un boton, no con una pastilla "esc": la pastilla parecia un
    atajo informativo y nadie la pulsaba. */
+.bs-lee{display:none}          /* solo en telefono */
 .bs-cerrar{
   flex:none;width:30px;height:30px;border-radius:8px;cursor:pointer;
   background:none;border:1px solid var(--border);color:var(--text3);
@@ -439,8 +440,21 @@
     border-radius:0;border-left:none;border-right:none;
   }
   /* La entrada de texto vive en la cabecera, no aquí: el panel es solo
-     resultados. Duplicar el campo confundiría sobre cuál escribir. */
-  .bs-entrada{display:none}
+     resultados. Duplicar el campo confundiría sobre cuál escribir.
+     Pero la ✕ SÍ se queda: era el unico modo de cerrar y se fue con ella,
+     dejando el panel sin salida salvo el gesto de atras del navegador, que
+     cierra la aplicacion entera. */
+  .bs-entrada{
+    display:flex;padding:8px 10px;gap:0;
+    border-bottom:1px solid var(--border);
+  }
+  .bs-entrada svg,.bs-entrada input,.bs-entrada .bs-limpiar{display:none}
+  .bs-entrada .bs-lee{display:block;
+    flex:1;min-width:0;font-size:13px;color:var(--text2);
+    align-self:center;padding-right:10px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bs-cerrar{width:36px;height:36px;font-size:15px;border-radius:9px;flex:none}
   .bs-hist{display:none}             /* las frecuentes ocupan media pantalla */
   .bs-info{display:none}             /* la ayuda cabe mal y hay poco sitio */
   .bs-hist-cab{display:none}

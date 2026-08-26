@@ -42,6 +42,9 @@ export function montar() {
         <button class="bs-ir" id="bsIr" title="Buscar (Enter)">Buscar</button>
         <button class="bs-info" id="bsInfo" aria-label="Qué se puede preguntar"
                 title="Qué se puede preguntar">i</button>
+        <!-- solo visible en telefono: alli el campo se oculta y sin esto
+             no se sabria de que consulta son los resultados -->
+        <span class="bs-lee" id="bsLee"></span>
         <button class="bs-cerrar" id="bsCerrar" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>
       </div>
       <div class="bs-cuerpo" id="bsCuerpo"></div>
@@ -963,6 +966,8 @@ export function montarMovil() {
     abrir();                       // el panel de resultados, sin caja de texto
     const entrada = document.getElementById('bsInput');
     if (entrada) entrada.value = q;
+    const lee = document.getElementById('bsLee');
+    if (lee) lee.textContent = q;
     consultar(q);
   });
 }
