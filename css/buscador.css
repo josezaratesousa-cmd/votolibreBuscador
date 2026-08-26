@@ -466,10 +466,32 @@
 
   /* La fila es FLEX, no grid: los grid-area anteriores no hacian nada y
      todo seguia apretandose en una linea de 360px. Se apila de verdad. */
+  /* Cada resultado, como tarjeta separada. Apiladas en tres lineas y sin
+     borde no se sabia donde acababa una y empezaba la siguiente: el nombre
+     de un resultado parecia la ruta del anterior. */
+  .bs-cuerpo{padding:8px 10px;display:flex;flex-direction:column;gap:8px}
   .bs-fila{
-    flex-wrap:wrap;gap:5px 9px;padding:11px 12px;align-items:flex-start;
-    border-left-width:2px;
+    flex-wrap:wrap;gap:5px 9px;padding:10px 11px;align-items:flex-start;
+    background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+    border-left-width:3px;border-left-color:var(--border);
   }
+  .bs-fila:hover,.bs-fila:active{border-left-color:var(--yellow)}
+
+  /* Lo que NO es un resultado se distingue de las tarjetas: cabeceras de
+     grupo y tiras de accion van a ras, sin caja. */
+  .bs-grupo,.bs-acciones,.bs-acotar,.bs-tira{
+    margin:0 -10px;border-radius:0;
+  }
+  .bs-grupo{
+    background:none;border:none;border-bottom:1px solid var(--border);
+    padding:6px 12px 7px;
+  }
+  .bs-pareja{
+    background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+    padding:0 0 8px;margin:0;
+  }
+  .bs-pareja .bs-fila{border:none;border-radius:0;background:none}
+  .bs-pareja .bs-fila + .bs-fila{border-top:1px solid var(--border)}
   .bs-niv{min-width:0;order:1}                 /* la etiqueta, sin 80px fijos */
   .bs-fila .der{order:2;margin-left:auto;text-align:right}
   .bs-fila .med,.bs-txt{order:4;flex:1 1 100%;min-width:0}
