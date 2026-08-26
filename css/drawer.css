@@ -95,7 +95,11 @@
    dejaban las cifras cortadas. Y la ✕ se agranda, porque es la única
    salida -- el gesto de atrás del navegador cierra la aplicación entera. */
 @media(max-width:640px){
-  .drawer{width:100vw;max-width:100vw;border-left:none}
+  /* Por encima del buscador (z-index 80): el detalle se abre DESDE el panel
+     de resultados, asi que tiene que taparlo. Debajo, se abria y no se veia
+     nada -- parecia que pulsar un resultado no hacia nada. */
+  .drawer{width:100vw;max-width:100vw;border-left:none;z-index:95}
+  .scrim{z-index:94}
   .dw-head{padding:14px 14px 12px}
   .dw-head h2{font-size:18px}
   .dw-body{padding:14px 14px 40px}

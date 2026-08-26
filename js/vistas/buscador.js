@@ -135,6 +135,9 @@ export function montar() {
         G.construir();
       }
       seleccionar(id);
+      // El buscador se queda abierto DEBAJO: al cerrar el detalle se vuelve
+      // a la lista, que es de donde se venia. Cerrarlo aqui dejaria al
+      // usuario en el mapa, sin sus resultados.
       return;
     }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
