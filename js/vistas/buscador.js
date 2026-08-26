@@ -1286,7 +1286,7 @@ function pintarConversacion(amb, niveles) {
             : 'Cambia mucho el resultado: una mesa puede tener 50% de nulos y su provincia el 3%'}</p>
           ${dos ? `<p class="cv-sub">${esc(amb.pregunta)}</p>` : ''}
           <div class="cv-ops" ${amb ? '' : 'hidden'}>
-            ${amb.opciones.map((o, i) => `
+            ${(amb ? amb.opciones : []).map((o, i) => `
               <button class="cv-op" data-amb-op="${esc(o.accion)}"
                       data-op-idx="${i}">
                 <span class="cv-op-t">
@@ -1316,6 +1316,7 @@ function pintarConversacion(amb, niveles) {
 }
 
 async function anticipar(amb) {
+  if (!amb || !amb.opciones) return;      // solo se preguntó el nivel
   const laConsulta = ultima;
   amb.opciones.forEach(async (o, i) => {
     let filas = [];
