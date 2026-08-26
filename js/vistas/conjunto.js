@@ -81,6 +81,9 @@ function abrirMenuConjunto(ev) {
     <button data-acc="con"><i>⊖</i>Grafo resumido<em>${C.cuantos()} nodos</em></button>
     <button data-acc="exp"><i>⊕</i>Grafo extendido<em>hasta mesa</em></button>
     <div class="cj-sep"></div>
+    ${esTelefono() ? `
+      <button data-acc="cifras"><i>▤</i>Ver resultados<em>cifras y distribución</em></button>
+      <div class="cj-sep"></div>` : ''}
     <button data-acc="exportar"><i>↧</i>Exportar datos<em>JSON o CSV</em></button>`;
   m.addEventListener('click', e => {
     e.stopPropagation();
@@ -88,6 +91,9 @@ function abrirMenuConjunto(ev) {
     if (!b) return;
     cerrarMenu();
     if (b.dataset.acc === 'exportar') { EX.abrir(); return; }
+    // En telefono las cifras del agregado se ocultan para dejar sitio a la
+    // lista; esto las trae de vuelta bajo peticion, con su vuelta atras.
+    if (b.dataset.acc === 'cifras') { modoCifras(true); return; }
     verConjunto(b.dataset.acc === 'exp');
   });
   colocar(m, ev);
@@ -302,4 +308,22 @@ export function pintar() {
     caja.classList.add('cj-nuevo');
     caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+}
+
+/* Cifras del agregado bajo petición (teléfono).
+   Se ocultan por defecto porque empujan la lista fuera de la pantalla, pero
+   siguen siendo el resumen de lo que se ha seleccionado: no pueden quedar
+   inaccesibles, solo fuera del camino. */
+function modoCifras(activo) {
+  document.body.classList.toggle('viendo-cifras', activo);
+  let b = document.getElementById('volverCifras');
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'volverCifras';
+    b.className = 'volver-lista';
+    b.innerHTML = '<span>&#8592;</span> Volver a la lista';
+    b.onclick = () => modoCifras(false);
+    document.body.appendChild(b);
+  }
+  if (activo) scrollTo({ top: 0, behavior: 'smooth' });
 }
