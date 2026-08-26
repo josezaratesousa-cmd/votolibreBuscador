@@ -27,3 +27,24 @@ export const easeInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 
  * colgarlos de ahí; se contempla el caso nativo por si se reactivara.
  */
 export const capaFlotante = () => document.fullscreenElement || document.body;
+
+
+/**
+ * ¿Quiénes empatan en primer lugar? Devuelve sus nombres, o null.
+ *
+ * Con margen 0 no gana nadie: el "ganador" que sale es simplemente el
+ * primero del orden de candidaturas, un artefacto del formato. Decir "gana
+ * Mulino 30,3%" cuando Lombana tiene los mismos 50 votos es afirmar algo
+ * que los datos no dicen.
+ *
+ * Hay 75 mesas asi, y dos con empate a TRES bandas -- por eso se devuelven
+ * todos los que igualan, no se asume que sean dos.
+ */
+export function empatados(vec, grupos) {
+  if (!vec || !vec.length) return null;
+  const max = Math.max(...vec);
+  if (max <= 0) return null;
+  const quienes = [];
+  vec.forEach((v, i) => { if (v === max) quienes.push((grupos || [])[i] || `#${i}`); });
+  return quienes.length > 1 ? quienes : null;
+}

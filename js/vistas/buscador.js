@@ -13,7 +13,7 @@
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
 import { estado, nodo, navegar, seleccionar, suscribir } from '../nucleo/estado.js';
-import { fmt, f1, esc } from '../nucleo/util.js';
+import { fmt, f1, esc, empatados } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
 
@@ -514,10 +514,16 @@ function filaUnidad(r, metrica) {
   // "1 de sus actas" no dice nada: 3 de 3 es el centro entero y 1 de 12 es
   // una rareza. El denominador es lo que convierte el numero en un dato.
   const cuantas = (NIVEL[(estado.nivelPedido || 5)] || 'unidades').toLowerCase();
+  // Margen 0 no es un margen minusculo: es que nadie gano. Mostrar "0,0%
+  // margen" parece un error de calculo cuando es justo el hallazgo.
+  const emp = empatados(r.vec, (estado.grupos || []).map(g => g.nombre));
   const val = r.coincidencias
     ? `<div class="a">${fmt(r.coincidencias)}${
          r.de_total ? ` <span class="dt">de ${fmt(r.de_total)}</span>` : ''}</div>
        <div class="b">${r.de_total ? 'actas' : 'de sus actas'}</div>`
+    : emp && metrica === 'margen'
+      ? `<div class="a emp">Empate</div>
+         <div class="b">${emp.length} candidaturas</div>`
     : metrica && r[metrica] !== undefined
       ? `<div class="a">${indef ? 'n/d' : (esPct ? f1(r[metrica]) + '%' : fmt(r[metrica]))}</div>
          <div class="b">${esc(metrica.replace('pct_', '% ').replace('_', ' '))}</div>`
@@ -532,7 +538,12 @@ function filaUnidad(r, metrica) {
         // salia "gana Mulino" y parecia que el filtro habia fallado. Era
         // cierto -- ese centro lo gano Mulino y una de sus mesas el PRD --
         // pero se leia al reves.
-        ? (r.coincidencias
+        ? (emp
+            // no "gana Mulino": con los mismos votos, quien sale primero lo
+            // hace por su posicion en la lista de candidaturas, no por votos
+            ? ` · <b>empatan ${esc(emp.join(' y '))}</b> con
+                ${fmt(Math.max(...(r.vec || [0])))} votos`
+          : r.coincidencias
             ? ` · ${GENERO[r.nivel] || 'el grupo lo'} ganó
                 ${esc(r.ganador)} ${f1(r.pct_ganador)}%`
             : ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%`)

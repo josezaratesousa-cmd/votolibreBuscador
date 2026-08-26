@@ -568,3 +568,9 @@
   border-bottom:1px solid transparent;
 }
 .bs-grupos-cab .quitar:hover{border-bottom-color:var(--yellow-d)}
+
+/* Un empate no es un margen pequeño: es que nadie ganó. Se marca como
+   hallazgo, no como una cifra más. */
+.bs-fila .der .a.emp{
+  font-size:12px;font-weight:600;color:var(--yellow);letter-spacing:.02em;
+}
