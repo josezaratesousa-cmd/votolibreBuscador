@@ -90,3 +90,20 @@
   border-radius:20px;padding:4px 10px;
 }
 .dw-exp:hover{border-color:var(--yellow-d);color:var(--text);background:var(--bg3)}
+
+/* En teléfono el detalle ocupa la pantalla: 400px sobre 360 disponibles
+   dejaban las cifras cortadas. Y la ✕ se agranda, porque es la única
+   salida -- el gesto de atrás del navegador cierra la aplicación entera. */
+@media(max-width:640px){
+  .drawer{width:100vw;max-width:100vw;border-left:none}
+  .dw-head{padding:14px 14px 12px}
+  .dw-head h2{font-size:18px}
+  .dw-body{padding:14px 14px 40px}
+  .dw-close{
+    width:40px;height:40px;font-size:17px;border-radius:11px;
+    background:var(--bg3);border:1px solid var(--border);
+  }
+  .dw-acciones{top:10px;right:10px;gap:8px}
+  .dw-exp{padding:7px 12px;font-size:11px}
+  .dw-cifras{grid-template-columns:1fr 1fr;gap:8px}
+}

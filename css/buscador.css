@@ -520,3 +520,16 @@
   .bs-grupos,.bs-vacio.respuesta{padding:10px 12px}
   .bs-pareja-rep{padding:8px 12px 6px}
 }
+
+/* Ver los resultados de una unidad, junto al + de agregarla. Son dos cosas
+   distintas y hasta ahora solo estaba la segunda: para mirar una fila había
+   que agregarla primero, que es un rodeo y ensucia la selección. */
+.bs-ver{
+  flex:none;width:26px;height:26px;border-radius:7px;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  font-size:12px;line-height:1;
+}
+.bs-ver:hover{border-color:var(--yellow-d);color:var(--text);background:var(--bg2)}
+@media(max-width:640px){
+  .bs-ver{order:3;width:32px;height:32px;font-size:14px}
+}

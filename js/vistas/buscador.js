@@ -118,6 +118,22 @@ export function montar() {
     if (e.target.closest('[data-vermas]')) { panelHistorial(); return; }
     const olv = e.target.closest('[data-olvidar]');
     if (olv) { olvidar(olv.dataset.olvidar); inicio(); return; }
+    // Ver los resultados de ESA unidad, no del total: se abre su panel de
+    // detalle y la fila no navega, que es lo que hace el resto de la fila.
+    const ver = e.target.closest('[data-ver]');
+    if (ver) {
+      e.stopPropagation();
+      const id = ver.dataset.ver;
+      // los centros y mesas de una busqueda no existen como nodo hasta que
+      // se arma el grafo: sin esto el detalle se cerraria al instante
+      if (!nodo(id)) {
+        const u = (ultimos || []).find(x => x.geo_id === id);
+        if (u) C.agregar([u], C.consulta());
+        G.construir();
+      }
+      seleccionar(id);
+      return;
+    }
     if (e.target.closest('[data-semej-pct]')) { pintarSemejanza(true); return; }
     // elegir una lectura equivale a repetir la pregunta con la accion fijada
     const lectura = e.target.closest('[data-amb-op]');
@@ -504,6 +520,8 @@ function filaUnidad(r, metrica) {
         ? ` · gana ${esc(r.ganador)} ${f1(r.pct_ganador)}%` : ''}</div>
     </div>
     <div class="der">${val}</div>
+    <button class="bs-ver" data-ver="${esc(r.geo_id)}"
+            title="Ver los resultados de esta unidad">&#9636;</button>
     ${C.tiene(r.geo_id)
       ? `<button class="bs-mas ya" data-del="${esc(r.geo_id)}"
                  title="Quitar de la selección"><span class="v">✓</span><span class="x">✕</span></button>`
