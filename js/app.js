@@ -71,6 +71,7 @@ async function iniciar() {
   // panel el bloom debe remedir su contenedor
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
+  buscador.montarMovil();   // el campo de la cabecera, solo visible en teléfono
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
   Conj.suscribir(() => {
     // Cambiar la selección invalida el grafo que hubiera dibujado: sus nodos

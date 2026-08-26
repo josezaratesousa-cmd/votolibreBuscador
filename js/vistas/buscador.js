@@ -926,3 +926,25 @@ function pintarParejas(d) {
     ganador: '', participacion: 0, validos: u.validos, vec: u.vec,
   })));
 }
+
+/* ── búsqueda desde la cabecera (teléfono) ───────────────────────
+   En un teléfono, abrir un modal a pantalla completa para escribir dos
+   palabras es un paso de más: el campo vive en la cabecera y los resultados
+   se muestran en el panel de siempre, ya abierto.
+   ─────────────────────────────────────────────────────────────── */
+export function montarMovil() {
+  const form = document.getElementById('bsMovil');
+  const campo = document.getElementById('bsMovilInput');
+  if (!form || !campo) return;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = campo.value.trim();
+    if (!q) return;
+    campo.blur();                  // baja el teclado para ver el resultado
+    abrir();                       // el panel de resultados, sin caja de texto
+    const entrada = document.getElementById('bsInput');
+    if (entrada) entrada.value = q;
+    consultar(q);
+  });
+}

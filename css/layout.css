@@ -286,3 +286,24 @@ body.max-mapa,body.max-bloom{overflow:hidden}
   .drawer{width:100vw;max-width:100vw}
   .drawer.con-bk{grid-template-columns:minmax(0,1fr)}
 }
+
+/* El campo de búsqueda del teléfono: solo existe ahí. */
+.bs-movil{display:none}
+@media(max-width:640px){
+  .bs-movil{
+    order:5;display:flex;width:100%;gap:0;
+    border:1px solid var(--border);border-radius:9px;background:var(--bg3);
+    overflow:hidden;
+  }
+  .bs-movil input{
+    flex:1;min-width:0;border:none;background:none;color:var(--text);
+    /* 16px: por debajo, iOS hace zoom al enfocar el campo */
+    font-family:var(--font-a);font-size:16px;padding:9px 12px;outline:none;
+  }
+  .bs-movil input::placeholder{color:var(--text3)}
+  .bs-movil button{
+    flex:none;border:none;background:none;cursor:pointer;
+    padding:0 13px;font-size:15px;color:var(--text2);
+  }
+  .bs-movil:focus-within{border-color:var(--yellow-d)}
+}

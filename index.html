@@ -41,6 +41,15 @@
     <button class="abtn" id="btnBuscar" title="Buscar (Ctrl+K)">🔍 <span class="rot">Buscar</span></button>
     <button class="abtn" id="btnTema" aria-label="Cambiar a modo oscuro">🌙</button>
   </div>
+  <!-- Campo de busqueda propio del telefono: alli el modal a pantalla
+       completa es un paso de mas para escribir dos palabras. En escritorio
+       esta oculto y manda el buscador completo. -->
+  <form class="bs-movil" id="bsMovil" role="search">
+    <input type="search" id="bsMovilInput" autocomplete="off"
+           placeholder="Buscar mesas, distritos, resultados…"
+           aria-label="Buscar">
+    <button type="submit" aria-label="Buscar">🔍</button>
+  </form>
 </div>
 
 <div class="app">
