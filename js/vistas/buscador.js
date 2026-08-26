@@ -1090,8 +1090,20 @@ const CONCEPTOS_TXT = {
   'margen|desc': 'de las más holgadas a las más reñidas',
   'participacion|asc': 'de menor a mayor participación',
   'participacion|desc': 'de mayor a menor participación',
-  'pct_perdido|desc': 'por proporción de nulos y blancos',
+  'pct_perdido|desc': 'de más a menos nulos y blancos',
   'pct_perdido|asc': 'de menos a más nulos y blancos',
+  // "pct ganador" es el nombre de una columna, no algo que se pueda leer
+  'pct_ganador|desc': 'de mayor a menor ventaja del ganador',
+  'pct_ganador|asc': 'de menor a mayor ventaja del ganador',
+  'votantes|desc': 'de más a menos votantes',
+  'votantes|asc': 'de menos a más votantes',
+  'padron|desc': 'de mayor a menor padrón',
+  'padron|asc': 'de menor a mayor padrón',
+  'validos|desc': 'de más a menos votos válidos',
+  'validos|asc': 'de menos a más votos válidos',
+  'nulos|desc': 'de más a menos nulos',
+  'blancos|desc': 'de más a menos votos en blanco',
+  'votos_ganador|desc': 'de más a menos votos del ganador',
 };
 
 function explicar(d) {
@@ -1112,7 +1124,7 @@ function explicar(d) {
   if (o) {
     const txt = CONCEPTOS_TXT[`${o[0]}|${o[1]}`];
     partes.push(txt ? `y las ordeno ${txt}`
-                    : `y las ordeno por ${String(o[0]).replace('_', ' ')}`);
+                    : `y las ordeno por ${String(o[0]).replace(/_/g, ' ')}`);
   }
   if (d.agrupado_por) partes.push(`agrupadas por ${
     (NOMBRE_NIV[d.agrupado_por] || d.agrupado_por).replace(/s$/, '')}`);

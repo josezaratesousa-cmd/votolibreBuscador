@@ -575,26 +575,47 @@
   font-size:12px;font-weight:600;color:var(--yellow);letter-spacing:.02em;
 }
 
-/* Lo que se entendió, en una frase. Una línea visible y el resto plegado:
-   la explicación importa, pero no puede ocupar más que los resultados. */
-.bs-expl{padding:0 20px 8px}
+/* Lo que se entendió, en una frase.
+   Va en su propia caja para que se lea como un desplegable y no como un pie
+   de página: sin borde ni fondo pasaba por texto suelto y nadie lo abría. */
+.bs-expl{
+  margin:2px 20px 12px;border:1px solid var(--border);border-radius:9px;
+  background:var(--bg2);overflow:hidden;
+}
 .bs-expl summary{
-  cursor:pointer;list-style:none;display:flex;align-items:flex-start;gap:7px;
-  font-size:12.5px;line-height:1.45;color:var(--text3);
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;
+  padding:10px 13px;font-size:12.5px;line-height:1.45;color:var(--text2);
 }
 .bs-expl summary::-webkit-details-marker{display:none}
-.bs-expl summary::before{content:"?";
-  flex:none;width:15px;height:15px;border-radius:50%;margin-top:1px;
-  background:var(--bg4);color:var(--text3);
-  font-family:var(--font-b);font-size:9.5px;line-height:15px;text-align:center;
+
+/* el chevron gira al abrir: es lo que dice que hay algo debajo */
+.bs-expl summary::before{
+  content:'';flex:none;width:6px;height:6px;margin-left:2px;
+  border-right:1.6px solid var(--yellow-d);
+  border-bottom:1.6px solid var(--yellow-d);
+  transform:rotate(-45deg);transition:transform .18s;
 }
+.bs-expl[open] summary::before{transform:rotate(45deg)}
 .bs-expl summary span{
   flex:1;min-width:0;
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
   overflow:hidden;
 }
 .bs-expl[open] summary span{-webkit-line-clamp:unset;overflow:visible}
-.bs-expl summary:hover{color:var(--text2)}
-.bs-expl p{margin:7px 0 0 22px;font-size:12.5px;line-height:1.5;color:var(--text2)}
-.bs-expl p.fino{color:var(--text3);font-size:11.5px}
-@media(max-width:640px){.bs-expl{padding:0 12px 8px}}
+.bs-expl summary:hover{background:var(--bg3);color:var(--text)}
+.bs-expl[open] summary{border-bottom:1px solid var(--border)}
+
+.bs-expl p{
+  margin:0;padding:11px 14px 0 14px;
+  font-size:12.5px;line-height:1.6;color:var(--text2);
+}
+.bs-expl p:last-child{padding-bottom:13px}
+.bs-expl p.fino{
+  color:var(--text3);font-size:11.5px;
+  margin-top:9px;padding-top:10px;border-top:1px solid var(--border);
+}
+.bs-expl p b{color:var(--text)}
+@media(max-width:640px){
+  .bs-expl{margin:2px 12px 10px}
+  .bs-expl summary{padding:9px 11px}
+}
