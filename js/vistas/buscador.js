@@ -382,6 +382,47 @@ const AYUDA = `
     <button data-ejemplo="dónde se pierden votos">se pierden votos</button>
   </div>
 
+  <h5>Comportamiento fuera de lo normal</h5>
+  <p class="sub">Un experto compara cada mesa con <b>aquello con lo que es
+     comparable</b> —las demás mesas de su centro, de su corregimiento, de su
+     provincia— y señala las que se apartan. No es lo mismo que “las mesas con
+     más nulos del país”: una mesa con 9% de nulos donde sus 77 vecinas están
+     al 1,4% no aparece en ningún ranking nacional, y es la que hay que
+     mirar. Las que tienen explicación conocida —cárceles, hospitales, centros
+     sin padrón— quedan fuera de la lista.</p>
+  <div class="ej">
+    <button data-ejemplo="qué mesas se comportaron distinto a su entorno">se salen de su entorno</button>
+    <button data-ejemplo="mesas de Chiriquí que se comportaron distinto a su entorno">acotado a una provincia</button>
+    <button data-ejemplo="dónde se concentran las anomalías">dónde se concentran</button>
+  </div>
+
+  <h5>Actas iguales entre sí</h5>
+  <p class="sub">Al voto exacto no coincide ninguna de las 7.572, y eso ya es
+     una respuesta. Redondeando al punto porcentual salen cinco parejas.</p>
+  <div class="ej">
+    <button data-ejemplo="actas que tengan el mismo resultado">mismo resultado</button>
+    <button data-ejemplo="actas donde los resultados son iguales porcentualmente">mismo porcentaje</button>
+  </div>
+
+  <h5>Por partido, no solo por candidato</h5>
+  <p class="sub">En presidencial las candidaturas llevan el apellido, pero
+     detrás hay alianzas: el PRD y MOLIRENA fueron con Carrizo, R.M. con
+     Mulino, C.D. y el Panameñista con Roux. Puedes preguntar por cualquiera
+     de los dos nombres.</p>
+  <div class="ej">
+    <button data-ejemplo="actas donde ganó el PRD">el PRD</button>
+    <button data-ejemplo="actas donde ganó R.M.">R.M.</button>
+    <button data-ejemplo="distritos donde ganó José Raúl Mulino">nombre completo</button>
+  </div>
+
+  <h5>Por circuito electoral</h5>
+  <p class="sub">Es la división con la que se reparten los escaños, y no
+     coincide con distrito ni corregimiento.</p>
+  <div class="ej">
+    <button data-ejemplo="mesas del circuito 8-6">un circuito</button>
+    <button data-ejemplo="actas agrupadas por circuito">agrupadas por circuito</button>
+  </div>
+
   <h5>Por tipo de local</h5>
   <div class="ej">
     <button data-ejemplo="centros de votación en penales">cárceles</button>
@@ -397,10 +438,31 @@ const AYUDA = `
     <button data-ejemplo="escuelas de Veraguas donde Mulino ganó con más de 50%">lugar + candidato + %</button>
   </div>
 
+  <h5>Cuando la pregunta tiene dos respuestas</h5>
+  <p class="sub">Algunas frases admiten dos lecturas correctas y opuestas. En
+     vez de elegir una en silencio, el buscador <b>pregunta</b>: te enseña las
+     dos con sus primeros resultados para que decidas viendo. Pasa con
+     “<b>mejor</b>” —¿en porcentaje o en votos?—, con “<b>se pierden
+     votos</b>” —¿anulados o gente que no fue?—, con “<b>agrupar</b>”
+     —¿repartir o buscar dónde se concentra?— y con “<b>ciudades</b>”, que en
+     Panamá no son una división electoral.</p>
+  <div class="ej">
+    <button data-ejemplo="dónde le fue mejor a Mulino">dónde le fue mejor</button>
+    <button data-ejemplo="dónde se pierden votos">se pierden votos</button>
+    <button data-ejemplo="ciudades con menos votos">ciudades</button>
+  </div>
+
+  <h5>Cada acta está en blockchain</h5>
+  <p class="sub">Las 22.382 actas de los tres procesos están registradas en
+     redes públicas. Al abrir cualquiera verás una pestaña que descarga el
+     acta publicada en IPFS, recalcula su hash y comprueba que no ha
+     cambiado —con enlaces a LNET, Rollux e IPFS para verificarlo por tu
+     cuenta, sin fiarte de nosotros.</p>
+
   <p class="fino">No pasa nada si escribes con faltas o sin tildes. Lo que no
-     está en los datos —financiación, encuestas, biografías— se dice en vez
-     de inventarse: la fuente son los resultados oficiales del Tribunal
-     Electoral, y nada más.</p>
+     está en los datos —financiación, encuestas, biografías, hora de
+     instalación de las mesas— se dice en vez de inventarse: la fuente son
+     los resultados oficiales del Tribunal Electoral, y nada más.</p>
 </div>`;
 
 /* ── historial ──────────────────────────────────────────────────

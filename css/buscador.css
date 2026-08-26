@@ -762,3 +762,10 @@
 .cv-op-prev .pv-mas{display:block;color:var(--border2);margin-top:1px}
 .cv-op-prev .cargando{opacity:.55}
 @media(prefers-reduced-motion:reduce){.cv-op-prev{animation:none}}
+
+/* Las explicaciones de cada apartado de la ayuda: lo que el buscador hace
+   por dentro no se adivina de un ejemplo suelto. */
+.bs-ayuda .sub{
+  margin:2px 0 9px;font-size:12px;line-height:1.55;color:var(--text3);
+}
+.bs-ayuda .sub b{color:var(--text2);font-weight:600}
