@@ -26,7 +26,10 @@ function aplicar(t, btn) {
   document.body.classList.remove('light', 'dark');
   document.body.classList.add(t);   // espejo, por compatibilidad
   if (btn) {
-    btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    // El icono ya NO se escribe por JS: los dos SVG (sol y luna) viven en
+    // el marcado desde siempre, y el CSS alterna cual se ve segun la clase
+    // de <html> -- asi no hay que reescribir el boton en cada cambio de
+    // tema, y el icono es vectorizado en vez de un emoji.
     btn.setAttribute('aria-label', t === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
   }
 }

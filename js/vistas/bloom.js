@@ -312,11 +312,17 @@ function pintarMigas(raiz) {
   if (c[0] && c[0].esBusqueda) {
     // el conjunto no pertenece a la jerarquia territorial: se muestra la
     // consulta que lo genero y una salida explicita al mapa
+    // el mismo trazo de lupa que el resto de la interfaz, no el emoji --
+    // se ve distinto segun el sistema operativo y no encaja con el resto
+    const LUPA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" '
+      + 'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+      + 'stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px">'
+      + '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>';
     migas.innerHTML =
       `<button data-ir="PA">Panamá</button><span class="sep">›</span>` +
       c.map((n, i) => i === c.length - 1
-        ? `<span class="actual">🔍 ${esc(n.nombre)}</span>`
-        : `<button data-ir="${n.id}">🔍 ${esc(n.nombre)}</button><span class="sep">›</span>`
+        ? `<span class="actual">${LUPA} ${esc(n.nombre)}</span>`
+        : `<button data-ir="${n.id}">${LUPA} ${esc(n.nombre)}</button><span class="sep">›</span>`
       ).join('');
     return;
   }

@@ -363,3 +363,19 @@ body.max-mapa,body.max-bloom{overflow:hidden}
 }
 .version:hover{opacity:1}
 @media(max-width:640px){.version{display:none}}
+
+/* Iconos vectorizados del boton de tema: los dos SVG viven siempre en el
+   marcado, el CSS solo alterna cual se ve segun el tema activo -- evita
+   reescribir el boton por JS en cada cambio y usa trazos en vez de un
+   emoji, que se ve distinto en cada sistema operativo. */
+#btnTema{display:flex;align-items:center;justify-content:center}
+#btnTema svg{display:none}
+html.light #btnTema .ic-luna{display:block}
+html.dark  #btnTema .ic-sol{display:block}
+
+/* El icono de lupa comparte trazo con el resto de la interfaz -- antes era
+   un emoji de lupa que se veia distinto segun el sistema operativo. */
+#btnBuscar svg,
+.bs-caja button[type="submit"] svg{
+  flex:none;vertical-align:-3px;
+}
