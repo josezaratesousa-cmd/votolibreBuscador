@@ -361,6 +361,19 @@ let ayudaVolver = null;      // lo que habia antes de abrir la ayuda
 const AYUDA = `
 <div class="bs-ayuda">
   <button class="bs-ayuda-x" data-cerrar-ayuda>&#10005; Cerrar</button>
+
+  <p class="uso-intro">Escriba la pregunta como se le ocurra formularla. El
+     sistema identifica en la frase qué filtrar, cómo ordenar y qué mostrar,
+     sin necesidad de comandos ni de una sintaxis particular.</p>
+  <div class="ej">
+    <button data-ejemplo="distritos donde ganó Mulino">distritos donde ganó Mulino</button>
+    <button data-ejemplo="centros con más de 5000 votantes">centros con más de 5000 votantes</button>
+    <button data-ejemplo="distritos con más nulos">distritos con más nulos</button>
+    <button data-ejemplo="actas en penales">actas en penales</button>
+  </div>
+
+  <div class="bs-ayuda-sep"><span>Referencia completa</span></div>
+
   <p>La consulta puede escribirse en lenguaje natural. El buscador extrae de
      la frase lo que ya está indicado —nivel, candidato, cifra, lugar— y
      ordena el resultado en función de ello. Estos elementos pueden

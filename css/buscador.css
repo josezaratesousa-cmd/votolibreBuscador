@@ -817,3 +817,24 @@
   border-color:var(--yellow);color:var(--text);
   background:color-mix(in srgb,var(--yellow) 13%,var(--bg2));
 }
+
+/* La introduccion de "Uso": un poco mas grande que el resto del texto de
+   la ayuda, para que se lea primero sin necesidad de buscarla. */
+.bs-ayuda p.uso-intro{
+  font-size:15px;line-height:1.6;color:var(--text);margin:2px 0 14px;
+}
+
+/* Separador entre el uso rapido y la referencia completa. Con etiqueta,
+   no solo una linea: quien ya vio el ejemplo que necesitaba sabe que
+   puede parar de leer aqui. */
+.bs-ayuda-sep{
+  display:flex;align-items:center;gap:11px;
+  margin:22px 0 16px;color:var(--text3);
+}
+.bs-ayuda-sep::before,.bs-ayuda-sep::after{
+  content:"";flex:1;height:1px;background:var(--border);
+}
+.bs-ayuda-sep span{
+  font-family:var(--font-b);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;white-space:nowrap;
+}
