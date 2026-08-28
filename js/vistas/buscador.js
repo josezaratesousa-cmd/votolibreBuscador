@@ -1277,6 +1277,13 @@ async function pintarComportamiento(acot) {
     return;
   }
 
+  // El registro de historial normal (mas abajo, junto al fetch principal)
+  // solo dispara si d.resultados trae algo -- y este modo NUNCA llega por
+  // ahi: pintarComportamiento() hace su propio fetch a experto.php aparte,
+  // asi que "mesas raras" nunca se guardaba en el historial pese a dar
+  // resultados reales. Se registra aqui mismo, con el total ya disponible.
+  recordar(ultima, d.total);
+
   // se guardan como resultados normales para que "Agregar todos" y el "+"
   // funcionen igual que en cualquier otra busqueda
   ultimos = d.unidades.map(u => ({
@@ -1361,6 +1368,7 @@ async function pintarSemejanza(porcentual) {
 
   // sin porcentajes de por medio, la respuesta es que no hay ninguna
   if (!porcentual) {
+    recordar(ultima, 0);
     cuerpo.innerHTML = `
       <div class="bs-vacio respuesta">
         <h4>Ninguna acta repite el resultado de otra</h4>
@@ -1379,6 +1387,11 @@ async function pintarSemejanza(porcentual) {
 }
 
 function pintarParejas(d) {
+  // Mismo caso que el modo comportamiento: esta funcion pinta la respuesta
+  // de un fetch propio (semejanza.php), fuera del punto donde el flujo
+  // principal registra el historial -- sin esto, "actas iguales" nunca
+  // quedaba guardado pese a dar una respuesta real.
+  recordar(ultima, d.total_grupos || 0);
   if (!d.total_grupos) {
     cuerpo.innerHTML = `
       <div class="bs-vacio respuesta">
