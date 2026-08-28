@@ -432,14 +432,17 @@ code{
 
 <section id="implementacion">
   <h1>Cómo funciona por dentro</h1>
-  <p class="lead">El sistema no envía cada pregunta a un modelo de
-     lenguaje para que genere una respuesta token a token. Ese enfoque es
-     computacionalmente costoso y su costo crece con la longitud de la
-     respuesta multiplicado por el número de consultas simultáneas —
-     inviable a la escala de un servicio público. En su lugar, cada
-     pregunta se reduce a un vector de 1024 números mediante un modelo de
-     embeddings, y la respuesta se decide comparando ese vector contra un
-     conjunto ya calculado, no generando texto nuevo.</p>
+  <p class="lead">Cada pregunta se convierte en un <b>vector de 1024
+     números</b> mediante un modelo de embeddings, y la respuesta se
+     decide comparando ese vector contra un conjunto ya calculado de
+     antemano — no generando texto nuevo. El resultado de esa comparación
+     determina qué se está preguntando y con qué filtrarlo.</p>
+  <p class="lead">La alternativa habitual —enviar la pregunta a un modelo
+     de lenguaje para que redacte la respuesta token a token— se descartó
+     por costo: ese enfoque escala de forma lineal con la longitud de la
+     respuesta y con el número de consultas simultáneas, y resulta
+     inviable a la escala de un servicio público con miles de personas
+     consultando resultados electorales en tiempo real.</p>
 
   <h2>Arquitectura de dos fases</h2>
   <div class="diagrama" data-mermaid>
@@ -576,6 +579,21 @@ document.getElementById('btnTema').addEventListener('click', () => {
   try { localStorage.setItem(CLAVE_TEMA, siguiente); } catch {}
 });
 
+let _mermaidDibujado = false;
+function dibujarMermaid() {
+  // Mermaid necesita MEDIR el contenedor para calcular el tamaño del SVG.
+  // Al cargar, la seccion "implementacion" esta con display:none (solo
+  // "uso" arranca visible) -- llamar a mermaid.run() ahi da un elemento
+  // sin dimensiones y el diagrama no aparece. Se difiere hasta que la
+  // pestaña se active de verdad, y solo se dibuja una vez.
+  if (_mermaidDibujado || !window.mermaid) return;
+  const nodos = document.querySelectorAll('[data-mermaid]');
+  if (!nodos.length) return;
+  mermaid.initialize({ startOnLoad: false, theme: 'base' });
+  mermaid.run({ nodes: nodos });
+  _mermaidDibujado = true;
+}
+
 document.querySelectorAll('nav.lateral button[data-sec]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('nav.lateral button[data-sec]').forEach(b => b.classList.remove('on'));
@@ -583,12 +601,9 @@ document.querySelectorAll('nav.lateral button[data-sec]').forEach(btn => {
     btn.classList.add('on');
     document.getElementById(btn.dataset.sec).classList.add('on');
     window.scrollTo(0, 0);
+    if (btn.dataset.sec === 'implementacion') dibujarMermaid();
   });
 });
-if (window.mermaid) {
-  mermaid.initialize({ startOnLoad: false, theme: 'base' });
-  mermaid.run({ nodes: document.querySelectorAll('[data-mermaid]') });
-}
 </script>
 </body>
 </html>
