@@ -361,9 +361,10 @@ let ayudaVolver = null;      // lo que habia antes de abrir la ayuda
 const AYUDA = `
 <div class="bs-ayuda">
   <button class="bs-ayuda-x" data-cerrar-ayuda>&#10005; Cerrar</button>
-  <p>Escribe como hablarías. El buscador saca de la frase lo que ya viene
-     dicho —qué nivel, qué candidato, qué cifra, qué zona— y ordena el
-     resultado por eso. Se pueden combinar.</p>
+  <p>La consulta puede escribirse en lenguaje natural. El buscador extrae de
+     la frase lo que ya está indicado —nivel, candidato, cifra, lugar— y
+     ordena el resultado en función de ello. Estos elementos pueden
+     combinarse.</p>
 
   <h5>Por nivel</h5>
   <div class="ej">
@@ -399,7 +400,7 @@ const AYUDA = `
     <button data-ejemplo="centros donde el ganador superó el 60%">% del ganador</button>
   </div>
 
-  <h5>Sin poner cifras</h5>
+  <h5>Sin especificar cifras</h5>
   <div class="ej">
     <button data-ejemplo="provincias donde se da casi un empate">casi un empate</button>
     <button data-ejemplo="distritos donde arrasó alguien">arrasó</button>
@@ -408,32 +409,34 @@ const AYUDA = `
   </div>
 
   <h5>Comportamiento fuera de lo normal</h5>
-  <p class="sub">Un experto compara cada mesa con <b>aquello con lo que es
+  <p class="sub">El sistema compara cada mesa con <b>aquello con lo que es
      comparable</b> —las demás mesas de su centro, de su corregimiento, de su
-     provincia— y señala las que se apartan. No es lo mismo que “las mesas con
-     más nulos del país”: una mesa con 9% de nulos donde sus 77 vecinas están
-     al 1,4% no aparece en ningún ranking nacional, y es la que hay que
-     mirar. Las que tienen explicación conocida —cárceles, hospitales, centros
-     sin padrón— quedan fuera de la lista.</p>
+     provincia— y señala las que se apartan. No equivale a "las mesas con
+     más nulos del país": una mesa con 9% de nulos donde sus 77 vecinas
+     registran 1,4% no figura en ningún ranking nacional, y es la que
+     conviene examinar. Las que cuentan con una explicación conocida
+     —cárceles, hospitales, centros sin padrón— quedan excluidas de la
+     lista.</p>
   <div class="ej">
-    <button data-ejemplo="qué mesas se comportaron distinto a su entorno">se salen de su entorno</button>
+    <button data-ejemplo="qué mesas se comportaron distinto a su entorno">se aparta de su entorno</button>
     <button data-ejemplo="mesas de Chiriquí que se comportaron distinto a su entorno">acotado a una provincia</button>
     <button data-ejemplo="dónde se concentran las anomalías">dónde se concentran</button>
   </div>
 
-  <h5>Actas iguales entre sí</h5>
-  <p class="sub">Al voto exacto no coincide ninguna de las 7.572, y eso ya es
-     una respuesta. Redondeando al punto porcentual salen cinco parejas.</p>
+  <h5>Actas con resultados idénticos</h5>
+  <p class="sub">Al voto exacto, ninguna de las 7.572 coincide con otra, y
+     esa ausencia de coincidencias es en sí una respuesta. Redondeando al
+     punto porcentual se identifican cinco parejas.</p>
   <div class="ej">
     <button data-ejemplo="actas que tengan el mismo resultado">mismo resultado</button>
     <button data-ejemplo="actas donde los resultados son iguales porcentualmente">mismo porcentaje</button>
   </div>
 
   <h5>Por partido, no solo por candidato</h5>
-  <p class="sub">En presidencial las candidaturas llevan el apellido, pero
-     detrás hay alianzas: el PRD y MOLIRENA fueron con Carrizo, R.M. con
-     Mulino, C.D. y el Panameñista con Roux. Puedes preguntar por cualquiera
-     de los dos nombres.</p>
+  <p class="sub">En la elección presidencial, las candidaturas se identifican
+     por apellido, pero detrás hay alianzas: el PRD y MOLIRENA respaldaron a
+     Carrizo, R.M. a Mulino, y C.D. junto al Panameñista a Roux. La consulta
+     admite cualquiera de los dos nombres.</p>
   <div class="ej">
     <button data-ejemplo="actas donde ganó el PRD">el PRD</button>
     <button data-ejemplo="actas donde ganó R.M.">R.M.</button>
@@ -441,7 +444,7 @@ const AYUDA = `
   </div>
 
   <h5>Por circuito electoral</h5>
-  <p class="sub">Es la división con la que se reparten los escaños, y no
+  <p class="sub">Es la división utilizada para repartir los escaños, y no
      coincide con distrito ni corregimiento.</p>
   <div class="ej">
     <button data-ejemplo="mesas del circuito 8-6">un circuito</button>
@@ -456,38 +459,71 @@ const AYUDA = `
     <button data-ejemplo="votación en casas comunales">casas comunales</button>
   </div>
 
-  <h5>Combinando varias cosas</h5>
+  <h5>Combinando varios criterios</h5>
   <div class="ej">
     <button data-ejemplo="colegios de Arraiján con más de 3000 votantes">lugar + nivel + cifra</button>
     <button data-ejemplo="centros donde Mulino sacó 0 votos y Zulay no ganó">dos condiciones</button>
     <button data-ejemplo="escuelas de Veraguas donde Mulino ganó con más de 50%">lugar + candidato + %</button>
   </div>
 
-  <h5>Cuando la pregunta tiene dos respuestas</h5>
-  <p class="sub">Algunas frases admiten dos lecturas correctas y opuestas. En
-     vez de elegir una en silencio, el buscador <b>pregunta</b>: te enseña las
-     dos con sus primeros resultados para que decidas viendo. Pasa con
-     “<b>mejor</b>” —¿en porcentaje o en votos?—, con “<b>se pierden
-     votos</b>” —¿anulados o gente que no fue?—, con “<b>agrupar</b>”
-     —¿repartir o buscar dónde se concentra?— y con “<b>ciudades</b>”, que en
-     Panamá no son una división electoral.</p>
+  <h5>Cuando la pregunta admite más de una interpretación</h5>
+  <p class="sub">Algunas frases admiten dos lecturas igualmente válidas y
+     opuestas entre sí. En vez de elegir una de forma silenciosa, el sistema
+     <b>pregunta</b>: presenta ambas con sus primeros resultados para que la
+     decisión se tome con esa información. Ocurre con "<b>mejor</b>" —¿en
+     porcentaje o en votos?—, con "<b>se pierden votos</b>" —¿anulados o
+     ausentismo?—, con "<b>agrupar</b>" —¿repartir el resultado o localizar
+     dónde se concentra?— y con "<b>ciudades</b>", que no constituye una
+     división electoral en Panamá.</p>
   <div class="ej">
     <button data-ejemplo="dónde le fue mejor a Mulino">dónde le fue mejor</button>
     <button data-ejemplo="dónde se pierden votos">se pierden votos</button>
     <button data-ejemplo="ciudades con menos votos">ciudades</button>
   </div>
 
-  <h5>Cada acta está en blockchain</h5>
-  <p class="sub">Las 22.382 actas de los tres procesos están registradas en
-     redes públicas. Al abrir cualquiera verás una pestaña que descarga el
-     acta publicada en IPFS, recalcula su hash y comprueba que no ha
-     cambiado —con enlaces a LNET, Rollux e IPFS para verificarlo por tu
-     cuenta, sin fiarte de nosotros.</p>
+  <h5>Cuando falta especificar el nivel</h5>
+  <p class="sub">Ciertas consultas dejan sin resolver a qué nivel geográfico
+     se refiere el resultado —provincia, distrito, corregimiento, centro o
+     acta—, y esa elección puede cambiar por completo la respuesta. En esos
+     casos, el sistema solicita precisar el nivel antes de continuar.</p>
+  <div class="ej">
+    <button data-ejemplo="dónde hubo más ausentismo">sin nivel indicado</button>
+  </div>
 
-  <p class="fino">No pasa nada si escribes con faltas o sin tildes. Lo que no
-     está en los datos —financiación, encuestas, biografías, hora de
-     instalación de las mesas— se dice en vez de inventarse: la fuente son
-     los resultados oficiales del Tribunal Electoral, y nada más.</p>
+  <h5>"Panamá" como país o como provincia</h5>
+  <p class="sub">El nombre corresponde tanto al país en su totalidad como a
+     una de sus dieciséis provincias. Cuando una consulta lo utiliza sin
+     mayor precisión, el sistema solicita indicar a cuál de los dos se
+     refiere, salvo que la propia frase ya lo aclare —por ejemplo, al
+     mencionar "la provincia de Panamá".</p>
+  <div class="ej">
+    <button data-ejemplo="quién ganó en Panamá">quién ganó en Panamá</button>
+  </div>
+
+  <h5>Consultas que cruzan resultados con atributos personales</h5>
+  <p class="sub">Preguntas que relacionan el resultado electoral con
+     condición económica, raza, etnia, género o religión no se ejecutan como
+     una búsqueda ordinaria. El resultado de una zona no indica cómo votó
+     cada persona dentro de ella —es la llamada falacia ecológica—, y ese
+     tipo de cruce puede inducir a una conclusión equivocada sobre un grupo
+     de personas. El sistema explica esta limitación en lugar de producir un
+     resultado.</p>
+  <div class="ej">
+    <button data-ejemplo="cómo votó la gente de bajos recursos">bajos recursos</button>
+  </div>
+
+  <h5>Verificación en blockchain</h5>
+  <p class="sub">Las 22.382 actas correspondientes a los tres procesos
+     electorales están registradas en redes públicas. Al abrir cualquiera de
+     ellas, una pestaña permite descargar el acta publicada en IPFS,
+     recalcular su hash y comprobar que no ha sido modificada, con enlaces a
+     LNET, Rollux e IPFS para una verificación independiente.</p>
+
+  <p class="fino">La consulta admite errores de tipeo y omisión de tildes.
+     La información que no forma parte de los datos disponibles
+     —financiación de campaña, encuestas, biografías de candidatos, hora de
+     instalación de las mesas— se indica como tal en lugar de inferirse: la
+     única fuente son los resultados oficiales del Tribunal Electoral.</p>
 </div>`;
 
 /* ── historial ──────────────────────────────────────────────────
