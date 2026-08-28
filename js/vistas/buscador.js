@@ -545,7 +545,7 @@ function inicio() {
           <button data-ejemplo="${esc(x.q)}" data-cargo="${esc(x.cargo || '')}"
                   title="${esc(x.q)}">
             <em>${esc(CARGO_ETIQUETA[x.cargo] || 'Presidencial')}</em>
-            ${esc(cortar(x.q))}
+            <span class="bs-pill-q">${esc(x.q)}</span>
           </button>
           <button class="x" data-olvidar="${esc(x.q)}" title="Quitar">✕</button>
         </span>`).join('')}
@@ -787,15 +787,21 @@ function pintar(d) {
   // el mismo aviso una y otra vez sin llegar nunca al resultado. Un
   // bloqueo fijo no tiene ese problema -- no hay nada que perder entre un
   // clic y el siguiente porque no hay ningun clic que esperar.
+  // El bloqueo cubre cualquier atributo personal -- economico, racial,
+  // etnico, de genero, religioso -- no solo dinero. El mensaje se
+  // generaliza para no decir "nivel economico" cuando la pregunta fue
+  // sobre raza o religion, que seria tan impreciso como el propio cruce
+  // que se esta rechazando.
   if (d.modo === 'socioeconomico') {
     cuerpo.innerHTML = `
       <div class="bs-vacio respuesta">
         <h4>Ese cruce puede llevar a una conclusión falsa</h4>
         <p>El resultado electoral de una zona no dice cómo votó cada persona
            dentro de ella (falacia ecológica), así que no comparo resultados
-           con nivel económico.</p>
+           con atributos personales como nivel económico, raza, etnia,
+           género o religión.</p>
         <p class="fino">Prueba sin esa condición: por ejemplo “actas de
-           Colón” en vez de “cómo votan los pobres en Colón”.</p>
+           Colón” en vez de “cómo votó tal grupo en Colón”.</p>
       </div>`;
     return;
   }

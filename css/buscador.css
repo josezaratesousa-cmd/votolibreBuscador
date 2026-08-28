@@ -256,9 +256,13 @@
   border-bottom:1px solid transparent;padding:0;
 }
 .bs-vermas:hover{border-bottom-color:var(--yellow-d)}
-/* Tres filas exactas: la altura se calcula a partir del alto real de una
-   pastilla, no a ojo -- con 132px entraba media cuarta fila y se veia
-   cortada. Lo que no cabe esta en el panel lateral. */
+/* Tres filas exactas: 42px por pastilla (padding 11 + linea del cargo
+   13,75 + gap 1 + linea de la pregunta 16,25). Ese calculo solo es fiable
+   si CADA pastilla mide siempre 2 lineas -- por eso la pregunta se trunca
+   por ancho real (.bs-pill-q), no por cantidad de caracteres: recortar a
+   64 letras no bastaba, "Presidencial" arriba deja menos ancho del que 64
+   letras necesitan y la linea se envolvia a una tercera, quedando cortada
+   por este mismo limite. Lo que no cabe esta en el panel lateral. */
 .bs-hist{
   --alto-pastilla:42px;
   --filas:3;
@@ -334,6 +338,15 @@
 .bs-pill > button em{
   font-style:normal;font-family:var(--font-b);font-size:11px;
   letter-spacing:.11em;text-transform:uppercase;color:var(--yellow-d);
+}
+/* La pregunta va en su propio span, con truncado por ANCHO real y no por
+   cantidad de caracteres: recortar a 64 caracteres no bastaba, porque
+   "Presidencial" arriba deja menos ancho del que 64 letras necesitan, y la
+   linea se envolvia a una segunda -- convirtiendo la pastilla en 3 lineas
+   cuando el calculo de altura solo contaba con 2, y se veia cortada. */
+.bs-pill > button .bs-pill-q{
+  display:block;width:100%;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;
 }
 .bs-pill .x{align-self:stretch}
 
