@@ -82,6 +82,19 @@ code{
   font-family:var(--font-b);font-size:.9em;background:var(--bg3);
   padding:1px 6px;border-radius:4px;color:var(--yellow-d);
 }
+pre{
+  background:var(--bg);border:1px solid var(--border);border-radius:9px;
+  padding:14px 16px;margin:12px 0 18px;overflow-x:auto;
+}
+pre code{
+  background:none;padding:0;color:var(--text2);font-size:12.5px;
+  line-height:1.6;white-space:pre;
+}
+pre .cm{color:var(--text3)}
+pre .kw{color:#c586c0}
+pre .st{color:#ce9178}
+pre .fn{color:#dcdcaa}
+pre .nm{color:#b5cea8}
 
 /* preguntas y respuestas: TEXTO, no interactivo */
 .pr{
@@ -598,16 +611,66 @@ graph LR
        pregunta para decidir qué se está pidiendo, antes de tocar el
        índice de las 33.691 unidades.</p>
 
-    <h4>Cómo se resuelve una consulta contra el índice</h4>
+    <h4>Cómo se graba cada fila</h4>
+    <p>Por cada unidad electoral, el catálogo fuente aporta un
+       <code>texto</code> —la cadena que efectivamente se vectoriza— y un
+       <code>contexto</code> —la ruta jerárquica completa, para mostrar,
+       no para vectorizar—. Una fila real del catálogo, tal como llega
+       antes de indexarse:</p>
+    <pre><code>{
+  "geo_id":  "1-1-12.2315#98",
+  "padre_id":"1-1-12.2315",
+  "nivel":   5,
+  "nombre":  "Mesa 98",
+  "tipo":    "educativo",
+  "ganador": "Mulino",
+  "pct_ganador": 30,
+  "margen":  10.63,
+  "contexto":"ESC. LA GLORIA, LA GLORIA, CHANGUINOLA, BOCAS DEL TORO",
+  "texto":   "Mesa Mesa 98, en ESC. LA GLORIA, LA GLORIA,
+              CHANGUINOLA, BOCAS DEL TORO"
+}</code></pre>
+    <p>El campo <code>texto</code> se envía al modelo de embeddings y
+       vuelve como un vector de 1024 números en punto flotante,
+       normalizado a longitud 1 antes de guardarse:</p>
+    <pre><code>[ 0.0134, -0.0871, 0.0056, 0.0429, -0.0198, ...
+  <span class="cm"># 1024 valores en total</span> ]</code></pre>
+    <p>Ese vector se guarda en el campo <code>embedding</code> de la
+       colección Milvus, junto con el resto de la fila como <b>metadato
+       vinculado</b>: <code>geo_id</code>, <code>nivel</code>,
+       <code>tipo</code>, <code>circuito</code>, y las métricas
+       (<code>votantes</code>, <code>participacion</code>,
+       <code>pct_ganador</code>, <code>votos_g0..g11</code>,
+       <code>puesto_g0..g11</code>…). El vector decide <i>qué tan
+       parecida</i> es una fila a la pregunta; el metadato decide si esa
+       fila <i>cumple el filtro</i> exacto que la pregunta pedía. Son dos
+       mecanismos distintos operando sobre la misma fila.</p>
+
+    <h4>Cómo se localiza: HNSW y similitud coseno</h4>
     <p>El índice vectorial usa <b>HNSW</b> (<i>Hierarchical Navigable
        Small World</i>) con similitud <b>coseno</b> como métrica: una
        estructura de grafo en capas que permite encontrar los vecinos más
-       cercanos sin comparar contra las 33.691 filas una por una. En el
-       momento de la consulta, la pregunta ya convertida en vector
-       recorre ese grafo y devuelve sus vecinos más próximos en
-       milisegundos; los campos escalares acotan el resultado por rango
-       antes o después de esa búsqueda, según convenga a cada tipo de
-       filtro.</p>
+       cercanos sin comparar contra las 33.691 filas una por una. La
+       llamada real de búsqueda, con sus parámetros:</p>
+    <pre><code><span class="fn">col.search</span>(
+  data=[vector_de_la_pregunta],
+  anns_field=<span class="st">'embedding'</span>,
+  param={
+    <span class="st">'metric_type'</span>: <span class="st">'COSINE'</span>,
+    <span class="st">'params'</span>: {<span class="st">'ef'</span>: <span class="nm">max</span>(512, limite * 8)}
+  },
+  limit=limite * 5,
+  expr=<span class="st">'tipo == "carcel" and participacion &gt;= 0'</span>,
+  output_fields=CAMPOS
+)</code></pre>
+    <p><code>ef</code> controla cuántos nodos del grafo se visitan antes
+       de devolver una respuesta: más alto cuesta unos milisegundos
+       adicionales, pero evita falsos vacíos cuando el filtro (
+       <code>expr</code>) es restrictivo y el candidato correcto no
+       queda entre los primeros resultados por similitud pura. El
+       resultado de esa búsqueda combina las dos señales: el ranking por
+       parecido semántico del vector, acotado por el filtro exacto sobre
+       los campos escalares.</p>
   </details>
 
   <h3>Fase 2 — Clasificación de intención</h3>
@@ -634,6 +697,37 @@ graph LR
     <div class="marco"></div>
   </div>
 
+  <details class="expandir">
+    <summary>Ver más — el núcleo del clasificador</summary>
+    <p>Cada categoría de intención trae varias frases de ejemplo,
+       vectorizadas por adelantado en la Fase 1. El puntaje de una
+       categoría es el de su <b>mejor</b> ejemplo, no el promedio: una
+       categoría con siete frases variadas no debe salir penalizada
+       porque seis de ellas no se parezcan a la consulta.</p>
+    <pre><code><span class="kw">def</span> <span class="fn">clasificar</span>(vector_consulta, evitar=<span class="kw">None</span>):
+    q = np.array(vector_consulta, dtype=<span class="st">'float32'</span>)
+    q /= np.linalg.norm(q) + <span class="nm">1e-9</span>
+    sims = _M @ q  <span class="cm"># producto escalar contra TODAS las frases de ejemplo</span>
+
+    mejor = {}
+    <span class="kw">for</span> s, iid <span class="kw">in</span> <span class="fn">zip</span>(sims, _DE):
+        <span class="kw">if</span> evitar <span class="kw">and</span> iid <span class="kw">in</span> evitar:
+            <span class="kw">continue</span>
+        <span class="kw">if</span> s > mejor.get(iid, -<span class="nm">1</span>):
+            mejor[iid] = <span class="fn">float</span>(s)  <span class="cm"># se queda con el MEJOR ejemplo de cada categoria</span>
+
+    orden = <span class="fn">sorted</span>(mejor.items(), key=<span class="kw">lambda</span> x: -x[<span class="nm">1</span>])
+    (id1, s1), (id2, s2) = orden[<span class="nm">0</span>], orden[<span class="nm">1</span>]</code></pre>
+    <p><code>_M</code> es la matriz de todos los vectores de ejemplo ya
+       normalizados —una fila por frase—, y <code>_DE</code> es la lista
+       paralela con la categoría dueña de cada fila. Con vectores
+       normalizados, el producto escalar <b>es</b> la similitud coseno:
+       no hace falta calcular el ángulo explícitamente. La decisión final
+       compara <code>s1</code> contra dos umbrales fijos (<code>0,62</code>
+       con <code>0,05</code> de ventaja sobre <code>s2</code> para
+       ejecutar; <code>0,60</code> para preguntar) descritos arriba.</p>
+  </details>
+
   <h3>Extracción determinista de condiciones</h3>
   <p>Sobre la intención ya resuelta actúa un módulo aparte, ajeno al
      modelo de embeddings: expresiones regulares y reglas de texto
@@ -644,6 +738,35 @@ graph LR
      condiciones exactas— la que permite responder con precisión sin que
      un modelo de lenguaje razone sobre cada pregunta.</p>
 
+  <details class="expandir">
+    <summary>Ver más — un extractor real, con su regla y su motivo</summary>
+    <p>Cada regla documenta el caso concreto que la hizo necesaria. Un
+       fragmento real del extractor de umbrales numéricos, con el
+       comentario tal como vive en el código:</p>
+    <pre><code><span class="kw">def</span> <span class="fn">_umbral</span>(q: <span class="fn">str</span>) -> <span class="fn">dict</span> | <span class="kw">None</span>:
+    <span class="cm"># "6,000" es seis mil, no seis. Un separador seguido de</span>
+    <span class="cm"># EXACTAMENTE tres digitos es de millar; con una o dos</span>
+    <span class="cm"># cifras detras, es decimal. Sin esto "menos de 6,000</span>
+    <span class="cm"># votantes" se leia como "menos de 6".</span>
+    m = re.search(
+        <span class="st">r'(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,2})?)'</span>
+        <span class="st">r'\s*(%|por\s*ciento|porciento)?'</span>, q)
+    <span class="kw">if not</span> m:
+        <span class="kw">return None</span>
+    crudo = m.group(<span class="nm">1</span>)
+    <span class="kw">if</span> re.fullmatch(<span class="st">r'\d{1,3}(?:[.,]\d{3})+'</span>, crudo):
+        valor = <span class="fn">float</span>(re.sub(<span class="st">r'[.,]'</span>, <span class="st">''</span>, crudo))
+    <span class="kw">else</span>:
+        valor = <span class="fn">float</span>(crudo.replace(<span class="st">','</span>, <span class="st">'.'</span>))</code></pre>
+    <p>El comparador (<code>&gt;</code>, <code>&lt;</code>) se decide
+       aparte, buscando la palabra de comparación más cercana <i>antes</i>
+       del número en el texto. Reglas de este tipo —expresiones
+       regulares, no aprendizaje— cubren nivel geográfico, candidato,
+       conectores lógicos (<code>y</code>/<code>o</code>) y negación.
+       Cada regla nueva se añadió verificando un caso real que fallaba,
+       no de forma especulativa.</p>
+  </details>
+
   <h3>Sistema experto de comportamiento</h3>
   <p>Un tercer módulo, independiente de los dos anteriores, calcula para
      cada mesa un z-score contextual: su desviación frente al promedio de
@@ -651,6 +774,37 @@ graph LR
      según la distancia del universo de comparación. Las mesas con
      explicación estructural conocida —sin padrón, en cárceles u
      hospitales— quedan excluidas antes de priorizar.</p>
+
+  <details class="expandir">
+    <summary>Ver más — el cálculo del z-score contextual</summary>
+    <p>La idea central: una anomalía no es una desviación respecto al
+       país, es una desviación respecto a lo comparable. Comparar una
+       mesa contra las 2.265 de su provincia da un resultado casi
+       siempre normal —el grupo es tan grande que absorbe cualquier
+       diferencia—; comparar contra las mesas de su propio centro, no.</p>
+    <pre><code><span class="kw">def</span> <span class="fn">z_contextual</span>(unidades, campo, nivel):
+    grupos = defaultdict(<span class="fn">list</span>)
+    <span class="kw">for</span> u <span class="kw">in</span> unidades:
+        c = <span class="fn">ancestro</span>(u[<span class="st">'geo_id'</span>], nivel)
+        <span class="kw">if</span> c:
+            grupos[c].append(u)
+
+    <span class="kw">for</span> hs <span class="kw">in</span> grupos.values():
+        <span class="kw">if</span> <span class="fn">len</span>(hs) &lt; MIN_COMPARABLES:
+            <span class="kw">continue</span>
+        vals = [h[campo] <span class="kw">for</span> h <span class="kw">in</span> hs]
+        mu = st.mean(vals)
+        sd = st.pstdev(vals)
+        <span class="cm"># sin dispersion no hay anomalia posible: todas iguales</span>
+        <span class="kw">if</span> sd &lt; <span class="nm">0.5</span>:
+            <span class="kw">continue</span></code></pre>
+    <p>El cálculo se repite a tres niveles —centro, corregimiento,
+       provincia— con pesos decrecientes según la distancia (1,00 / 0,85
+       / 0,55), y se elige el universo más cercano que dé una señal
+       fuerte (<code>z ≥ 2,5</code>). Antes de priorizar, se descartan
+       las mesas con causa estructural conocida: sin padrón asignado, o
+       en cárceles, hospitales y unidades militares.</p>
+  </details>
 
   <h3>Costo computacional</h3>
   <p>Ninguna de las operaciones de la Fase 2 requiere GPU: la
