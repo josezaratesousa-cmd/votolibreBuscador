@@ -264,7 +264,11 @@
    letras necesitan y la linea se envolvia a una tercera, quedando cortada
    por este mismo limite. Lo que no cabe esta en el panel lateral. */
 .bs-hist{
-  --alto-pastilla:42px;
+  /* 44px, no 42: el boton interno mide 42 (padding 11 + dos lineas de
+     texto), pero .bs-pill le añade 1px de borde arriba y 1px abajo -- ese
+     borde quedaba fuera de la cuenta, y con 3 filas los 6px acumulados
+     recortaban la base de la tercera. */
+  --alto-pastilla:44px;
   --filas:3;
   display:flex;flex-wrap:wrap;gap:7px;padding:8px 24px 0;
   /* el hueco de abajo va en MARGIN: el padding entra dentro del max-height
