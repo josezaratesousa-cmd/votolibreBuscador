@@ -178,6 +178,21 @@ export function montar() {
     if (nvl) { elegirNivel(nvl); return; }
     const lectura = e.target.closest('[data-amb-op]');
     if (lectura) { elegirLectura(lectura); return; }
+    // "si"/"no" al riesgo economico: repetir la MISMA pregunta con la
+    // respuesta ya fijada, para que el backend siga al paso siguiente
+    // (pais_o_provincia si aplica, o el resultado real).
+    const riesgo = e.target.closest('[data-acepta-riesgo]');
+    if (riesgo) {
+      consultar(ultima, undefined, undefined, undefined, undefined,
+               undefined, riesgo.dataset.aceptaRiesgo === '1');
+      return;
+    }
+    const pop = e.target.closest('[data-pais-o-provincia]');
+    if (pop) {
+      consultar(ultima, undefined, undefined, undefined, undefined,
+               undefined, true, pop.dataset.paisOProvincia);
+      return;
+    }
     const ic = e.target.closest('[data-ir-cargo]');
     if (ic) {
       irACargo(CARGO_DE[ic.dataset.irCargo]).then(() => consultar(ultima));
@@ -763,6 +778,47 @@ function pintar(d) {
     return;
   }
 
+  // Cruce con condicion economica: se pregunta con dos botones, no se
+  // asume. El backend ahora SIEMPRE corta aqui hasta que llega
+  // acepta_riesgo=true -- ya no hay pintado directo "con_lugar" sin pasar
+  // por la pregunta.
+  if (d.modo === 'socioeconomico') {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>Ese cruce puede llevar a una conclusión falsa</h4>
+        <p>Entiendo que preguntas por votantes de cierto nivel económico
+           ${d.con_lugar ? 'de esa zona' : ''} — el resultado de una zona no
+           dice cómo votó cada persona dentro de ella (falacia ecológica).</p>
+        <p class="fino">¿Quieres verlo igual? Te muestro el resultado
+           electoral real, sin la etiqueta económica.</p>
+        <div class="bs-dos" style="padding:15px 0 0">
+          <button class="bs-opc" data-acepta-riesgo="1">
+            <div class="k">Ver igual</div><div class="t">Sí, muéstralo</div></button>
+          <button class="bs-opc" data-acepta-riesgo="0">
+            <div class="k">Cerrar</div><div class="t">No, busco otra cosa</div></button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Ambiguedad especifica de "Panama": nombra a la vez el pais y la
+  // provincia. Solo se llega aqui despues de aceptar el riesgo economico.
+  if (d.modo === 'pais_o_provincia') {
+    cuerpo.innerHTML = `
+      <div class="bs-vacio respuesta">
+        <h4>¿A qué te refieres con “Panamá”?</h4>
+        <p class="fino">El nombre es a la vez el país entero y una de sus
+           16 provincias.</p>
+        <div class="bs-dos" style="padding:15px 0 0">
+          <button class="bs-opc" data-pais-o-provincia="pais">
+            <div class="k">Nivel nacional</div><div class="t">País completo</div></button>
+          <button class="bs-opc" data-pais-o-provincia="provincia">
+            <div class="k">Un lugar</div><div class="t">Provincia de Panamá</div></button>
+        </div>
+      </div>`;
+    return;
+  }
+
   // Las condiciones extraídas se muestran junto a la intención: con dos o
   // tres restricciones a la vez, si el usuario no las ve no sabe cuáles se
   // aplicaron ni por qué faltan resultados.
@@ -948,6 +1004,10 @@ let filtroActual = null, agrupadoActual = null;
    vez -- y devolvia al chat a preguntar lo mismo que ya se habia
    contestado. */
 let accionActual = null, nivelActual = null;
+// Respuestas a las preguntas encadenadas del cruce economico: primero si
+// acepta el riesgo, despues -- solo si Panama es ambiguo -- si se refiere
+// al pais o a la provincia. Mismo patron que accionActual/nivelActual.
+let aceptaRiesgoActual = null, paisOProvinciaActual = null;
 
 /** La eleccion que corresponde al cargo activo. */
 const ELECCION = {
@@ -972,15 +1032,22 @@ const CARGO_DE = Object.fromEntries(
    aclaración, y no se puede medir si preguntar sirvió de algo. */
 let desdeQue = 'escrita';
 
-async function consultar(q, accion, filtro, limite, agrupar, nivel) {
-  desdeQue = (accion || nivel) ? 'eleccion'
+async function consultar(q, accion, filtro, limite, agrupar, nivel,
+                          aceptaRiesgo, paisOProvincia) {
+  desdeQue = (accion || nivel || aceptaRiesgo !== undefined || paisOProvincia)
+           ? 'eleccion'
            : agrupar !== undefined ? 'reagrupar'
            : filtro ? 'acotar'
            : q === ultima ? 'repetida' : 'escrita';
   // una consulta NUEVA olvida lo decidido; un reajuste lo conserva
-  if (q !== ultima) { accionActual = null; nivelActual = null; }
+  if (q !== ultima) {
+    accionActual = null; nivelActual = null;
+    aceptaRiesgoActual = null; paisOProvinciaActual = null;
+  }
   if (accion !== undefined && accion !== null) accionActual = accion;
   if (nivel  !== undefined && nivel  !== null) nivelActual  = nivel;
+  if (aceptaRiesgo !== undefined) aceptaRiesgoActual = aceptaRiesgo;
+  if (paisOProvincia !== undefined) paisOProvinciaActual = paisOProvincia;
   q = (q || '').trim();
   // Una pregunta NUEVA empieza de cero: el criterio de agrupación y el
   // acotado son ajustes sobre un resultado concreto, no preferencias del
@@ -1008,6 +1075,8 @@ async function consultar(q, accion, filtro, limite, agrupar, nivel) {
                              eleccion: eleccionActual() || undefined,
                              agrupar: agrupadoActual || undefined,
                              nivel: nivelActual || undefined,
+                             acepta_riesgo: aceptaRiesgoActual ?? undefined,
+                             pais_o_provincia: paisOProvinciaActual || undefined,
                              sesion: SESION, desde: desdeQue }),
     });
     const d = await r.json();

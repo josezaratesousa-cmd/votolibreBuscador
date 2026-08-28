@@ -34,8 +34,14 @@ if ($q === '') {
 
 $carga = ['q' => $q, 'eleccion' => 'PA2024',
           'limite' => min(200, max(1, (int)($cuerpo['limite'] ?? 12)))];
-foreach (['ambito', 'accion', 'filtro', 'eleccion', 'agrupar', 'decimales', 'nivel', 'sesion', 'desde'] as $opt) {
+foreach (['ambito', 'accion', 'filtro', 'eleccion', 'agrupar', 'decimales', 'nivel', 'sesion', 'desde', 'pais_o_provincia'] as $opt) {
     if (!empty($cuerpo[$opt])) $carga[$opt] = (string)$cuerpo[$opt];
+}
+// acepta_riesgo es booleano: !empty() descarta `false` como si no se
+// hubiera mandado, y aqui false es un valor valido y distinto de "aun no
+// respondido". Se reenvia aparte, comprobando que la clave EXISTA.
+if (array_key_exists('acepta_riesgo', $cuerpo)) {
+    $carga['acepta_riesgo'] = (bool)$cuerpo['acepta_riesgo'];
 }
 
 $ch = curl_init($ARGOS . '/api/unidades/preguntar');
