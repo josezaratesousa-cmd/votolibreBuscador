@@ -404,11 +404,18 @@
 /* Hallazgo del experto: la explicación ocupa el sitio de la métrica, porque
    es el dato. Un score no lo puede comprobar nadie; "13,16% cuando sus 60
    vecinas están en 2,1%" lo comprueba cualquiera. */
-.bs-fila.hallazgo{align-items:flex-start}
+/* El hallazgo del experto ahora es hermano de .bs-fila (que se reusa tal
+   cual del resto del buscador), no un hijo suyo -- antes vivia aparte con
+   su propio HTML a mano y le faltaban "Reemplazar todos" y el boton de
+   ver detalle (▤), que las demas listas si tienen. Se ajusta el margen
+   para que combine con la fila de arriba en vez de quedar pegado al
+   borde del panel. */
 .bs-hallazgo{
-  font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:3px;
+  font-size:12.5px;line-height:1.5;color:var(--text2);
+  margin:-4px 20px 10px 96px;cursor:pointer;
   border-left:2px solid var(--yellow-d);padding-left:9px;
 }
+.bs-hallazgo:hover{color:var(--text)}
 
 /* Una respuesta que dice "no hay ninguna" no es un vacío: se presenta como
    contenido, no como el aviso gris de "sin coincidencias". */

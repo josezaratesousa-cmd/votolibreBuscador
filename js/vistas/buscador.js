@@ -1279,7 +1279,8 @@ async function pintarComportamiento(acot) {
   // funcionen igual que en cualquier otra busqueda
   ultimos = d.unidades.map(u => ({
     geo_id: u.geo_id, nivel: 5, nombre: u.nombre,
-    contexto: u.contexto, ganador: '', participacion: 0,
+    contexto: u.contexto, ganador: '', pct_ganador: 0,
+    participacion: (u.valores || {}).participacion || 0, vec: [],
   }));
 
   // El corte del concepto se dice siempre: el usuario no eligio ese numero
@@ -1309,21 +1310,18 @@ async function pintarComportamiento(acot) {
   cuerpo.innerHTML = linea + bloqueGr + `
     <div class="bs-acciones">
       <button class="bs-todas" data-todas>Agregar todos</button>
+      <button class="bs-elegir" data-reemplazar
+              title="Vacía la selección actual y deja solo estos">Reemplazar todos</button>
       <span class="bs-nota">${d.total} mesas por revisar</span>
     </div>
     <div class="bs-grupo"><span><b>${d.total}</b> se apartan de su entorno${
       esc(donde)} · <span class="ord">las estructurales quedan fuera</span></span></div>
     ${d.unidades.map(u => `
-      <div class="bs-fila hallazgo" data-ir="${esc(u.geo_id)}">
-        <span class="bs-niv">Mesa</span>
-        <div class="bs-txt">
-          <div class="n">${esc(u.nombre)}</div>
-          <div class="c">${esc(u.contexto)}</div>
-          <div class="bs-hallazgo">${esc(u.explicacion)}</div>
-        </div>
-        <button class="bs-mas" data-add="${esc(u.geo_id)}"
-                title="Añadir a la selección">+</button>
-      </div>`).join('')}`;
+      ${filaUnidad({ geo_id: u.geo_id, nivel: 5, nombre: u.nombre,
+                     contexto: u.contexto, ganador: '', pct_ganador: 0,
+                     participacion: (u.valores || {}).participacion })}
+      <div class="bs-hallazgo" data-ir="${esc(u.geo_id)}">${esc(u.explicacion)}</div>
+    `).join('')}`;
 }
 
 /* ── actas con el mismo resultado ────────────────────────────────
