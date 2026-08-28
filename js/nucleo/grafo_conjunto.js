@@ -71,7 +71,14 @@ const indiceDe = nombre => {
   return i < 0 ? 0 : i;
 };
 
-function sintetico(u) {
+/**
+ * Exportada para "ver detalle" desde el buscador SIN seleccionar: antes,
+ * para poder pintar el detalle de una unidad que aun no era nodo, se
+ * llamaba a C.agregar(), que ademas de crear el nodo la sumaba a la
+ * seleccion -- pulsar "ver" (▤) agregaba a la seleccion igual que el "+",
+ * que es una accion distinta con su propio boton.
+ */
+export function sintetico(u) {
   return {
     id: u.geo_id, padre: null, nombre: u.nombre, nivel: u.nivel,
     el: u.padron || 0, em: u.votantes || 0,

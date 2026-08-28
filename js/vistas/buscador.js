@@ -159,11 +159,13 @@ export function montar() {
       evento('detalle');
       const id = ver.dataset.ver;
       // los centros y mesas de una busqueda no existen como nodo hasta que
-      // se arma el grafo: sin esto el detalle se cerraria al instante
+      // alguien los crea -- pero verlas no debe agregarlas a la seleccion,
+      // eso es lo que hace el "+". Antes se llamaba a C.agregar() solo para
+      // que el nodo existiera, y como efecto secundario quedaba
+      // seleccionada: "ver" (▤) sumaba a la seleccion igual que "+".
       if (!nodo(id)) {
         const u = (ultimos || []).find(x => x.geo_id === id);
-        if (u) C.agregar([u], C.consulta());
-        G.construir();
+        if (u) estado.nodos[id] = G.sintetico(u);
       }
       seleccionar(id);
       // El buscador se queda abierto DEBAJO: al cerrar el detalle se vuelve
