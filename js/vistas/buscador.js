@@ -545,10 +545,17 @@ const AYUDA = `
   <div class="bs-ayuda-sep"><span>Cómo funciona por dentro</span></div>
 
   <p>El sistema no envía cada pregunta a un modelo de lenguaje para que
-     genere una respuesta. Ese enfoque sería inviable con miles de consultas
-     simultáneas: generar texto token a token es lento y consume una
-     cantidad de cómputo considerable por cada palabra. En su lugar, el
-     proceso se divide en dos fases con costos muy distintos entre sí.</p>
+     genere una respuesta token a token. Esa vía es computacionalmente cara
+     y su costo crece de forma lineal con la longitud de la respuesta,
+     multiplicado por el número de consultas simultáneas — inviable a la
+     escala que exige un servicio público. En su lugar, cada pregunta se
+     reduce a <b>un vector de 1024 números</b> mediante un modelo de
+     embeddings (<code>bge-m3</code>), y la respuesta se decide comparando
+     ese vector contra un conjunto ya calculado, no generando texto nuevo.
+     El costo de responder pasa de ser proporcional al lenguaje a ser
+     proporcional al <b>álgebra lineal</b>: una multiplicación de matrices,
+     una operación en la que el hardware moderno es órdenes de magnitud más
+     eficiente.</p>
 
   <div class="bs-diagrama" data-mermaid>
 %%{init: {'theme':'base', 'themeVariables': {
@@ -580,13 +587,35 @@ graph LR
   style E fill:#f5f6f8,stroke:#dce0e6,color:#141a21
   </div>
 
-  <p class="sub">La Fase 1 ocurre por lotes, cuando cambian los datos o el
-     vocabulario reconocido: no tiene que responder a nadie en el momento,
-     así que puede tomarse su tiempo. La Fase 2 ocurre en cada pregunta y
-     nunca vuelve a usar la GPU para indexar nada nuevo — solo compara la
-     pregunta, ya convertida en vector, contra lo que la Fase 1 dejó
-     construido. Esa comparación es una multiplicación de matriz, una
-     operación de milisegundos, no una generación de texto.</p>
+  <p class="sub">En la <b>Fase 1</b>, cada unidad geográfica y cada frase
+     de ejemplo de intención se convierten en su vector mediante el mismo
+     modelo de embeddings, y se guardan indexados en Milvus. Es un proceso
+     por lotes: se ejecuta cuando cambian los datos o el vocabulario
+     reconocido, no tiene que responder a nadie en el momento y puede
+     tomarse el tiempo que haga falta. Es la única fase que usa GPU.</p>
+
+  <p class="sub">En la <b>Fase 2</b>, la pregunta se vectoriza una sola vez
+     y se compara contra ese índice mediante <b>similitud coseno</b>: el
+     coseno del ángulo entre dos vectores normalizados, que equivale a su
+     producto escalar. La categoría ganadora es la del ejemplo más cercano
+     —un vecino más próximo con k = 1—, no un promedio de categoría. La
+     puntuación se compara contra dos umbrales calibrados sobre el propio
+     corpus de preguntas: por encima de 0,62 y con al menos 0,05 de ventaja
+     sobre la segunda mejor coincidencia, la intención se ejecuta de forma
+     directa; entre 0,60 y ese umbral, el sistema pregunta antes de decidir
+     en lugar de arriesgar una interpretación débil. Ninguna de estas
+     operaciones requiere GPU: es una multiplicación de matrices de unas
+     pocas centenas de filas, resuelta en milisegundos sobre CPU.</p>
+
+  <p class="sub">Sobre la intención ya resuelta actúa un extractor
+     determinista, ajeno al modelo de embeddings: expresiones regulares y
+     reglas de texto identifican nivel, candidato, umbrales numéricos,
+     conectores lógicos y negaciones, y las traducen a una expresión de
+     filtrado sobre Milvus. Es la combinación de ambos mecanismos —
+     clasificación por vectores para la intención, extracción determinista
+     para las condiciones exactas— la que permite responder con precisión
+     sin necesidad de que un modelo de lenguaje razone sobre cada
+     pregunta.</p>
 </div>`;
 
 /* ── historial ──────────────────────────────────────────────────
@@ -1628,11 +1657,24 @@ function quizaLanzar(ultimoBoton) {
  * necesita que el nodo ya este en el DOM para medir el texto y calcular el
  * tamaño del SVG.
  */
-function dibujarDiagramas() {
+let _mermaidListo = false;
+
+async function dibujarDiagramas() {
   if (!window.mermaid) return;      // el CDN pudo no cargar aun
   const nodos = document.querySelectorAll('[data-mermaid]');
   if (!nodos.length) return;
+  // Mermaid arranca solo al cargar el script y busca ".mermaid" en el DOM
+  // en ESE instante -- mucho antes de que el panel de ayuda exista. Sin
+  // desactivar ese auto-arranque, la llamada manual de aqui abajo choca
+  // con el, y el diagrama se queda como texto plano sin ningun error
+  // visible. Se inicializa una sola vez, con el auto-arranque apagado.
+  if (!_mermaidListo) {
+    window.mermaid.initialize({ startOnLoad: false, theme: 'base' });
+    _mermaidListo = true;
+  }
   try {
-    window.mermaid.run({ nodes: nodos });
-  } catch { /* si falla, se queda el texto plano visible -- no rompe nada */ }
+    await window.mermaid.run({ nodes: nodos });
+  } catch (e) {
+    console.error('mermaid:', e);   // visible en consola para depurar
+  }
 }
