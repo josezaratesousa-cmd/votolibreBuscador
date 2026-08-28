@@ -189,8 +189,14 @@ export function montar() {
     }
     const pop = e.target.closest('[data-pais-o-provincia]');
     if (pop) {
+      // NO se fuerza el riesgo economico aqui: el backend pregunta pais o
+      // provincia SIEMPRE que aplique, no solo dentro del flujo economico
+      // ("como voto los presos" tambien pasa por aqui, y ahi no hay ningun
+      // riesgo que aceptar). Forzar true asumia una respuesta que nunca se
+      // pidio -- ese era el fallo que hacia reaparecer el aviso economico
+      // como si fuera un resultado.
       consultar(ultima, undefined, undefined, undefined, undefined,
-               undefined, true, pop.dataset.paisOProvincia);
+               undefined, undefined, pop.dataset.paisOProvincia);
       return;
     }
     const ic = e.target.closest('[data-ir-cargo]');
