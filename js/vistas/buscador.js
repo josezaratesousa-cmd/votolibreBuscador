@@ -54,7 +54,13 @@ export function montar() {
   entrada = velo.querySelector('#bsInput');
   cuerpo  = velo.querySelector('#bsCuerpo');
   botonIr = velo.querySelector('#bsIr');
-  velo.querySelector('#bsCerrar').onclick = cerrar;
+  // En modo incrustado (dentro de un iframe en la pagina de ayuda) el
+  // panel ocupa el iframe entero, sin nada detras que "cerrar" tenga
+  // sentido de mostrar. La X avisa a la pagina padre para que sea ELLA
+  // quien cierre el recuadro de prueba, en vez de vaciar este panel.
+  velo.querySelector('#bsCerrar').onclick = document.body.classList.contains('incrustado')
+    ? () => window.parent.postMessage({ tipo: 'vl-cerrar-prueba' }, location.origin)
+    : cerrar;
   botonLimpiar = velo.querySelector('#bsLimpiar');
   botonLimpiar.onclick = () => { entrada.value = ''; entrada.focus(); reposo(); };
 

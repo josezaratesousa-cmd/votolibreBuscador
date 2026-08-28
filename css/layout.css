@@ -379,3 +379,40 @@ html.dark  #btnTema .ic-sol{display:block}
 .bs-caja button[type="submit"] svg{
   flex:none;vertical-align:-3px;
 }
+
+/* ── modo incrustado ──────────────────────────────────────────────
+   Se activa con ?incrustado=1 en la URL: la pagina de ayuda carga esta
+   app en un iframe solo para mostrar un resultado de ejemplo. Se oculta
+   todo el chrome de la aplicacion -- cabecera, mapa, panel lateral -- y
+   el panel del buscador pasa a ocupar el iframe entero, siempre visible
+   y sin velo, como si fuera la pagina completa.
+   ─────────────────────────────────────────────────────────────── */
+body.incrustado .topbar,
+body.incrustado .app{display:none}
+body.incrustado .bs-velo{
+  position:static;background:none;display:block;
+  width:100%;height:100vh;
+  /* .bs-velo arranca en opacity:0;pointer-events:none y solo se activa
+     con la clase .on (via JS, al abrir). En incrustado no hay velo que
+     mostrar/ocultar -- el panel debe verse siempre, sea cual sea el
+     estado de esa clase. */
+  opacity:1 !important;pointer-events:auto !important;
+}
+body.incrustado .bs-caja{
+  position:static;top:0;left:0;transform:none !important;
+  width:100%;height:100vh;max-width:none;max-height:none;
+  border-radius:0;box-shadow:none;margin:0;
+}
+/* la entrada (donde se escribe) no aporta nada en modo lectura: la
+   pregunta ya viene resuelta por la URL */
+body.incrustado .bs-entrada{display:none}
+
+/* En modo incrustado, la fila de resultados es solo lectura: sin
+   agregar (+), sin quitar de la seleccion, sin ver detalle (▤), sin la
+   barra de "Agregar todos / Reemplazar todos". Es la misma pinta de
+   siempre, pero sin ninguna accion que dependa de la app completa. */
+body.incrustado .bs-ver,
+body.incrustado .bs-mas,
+body.incrustado .bs-acciones,
+body.incrustado .bs-hist,
+body.incrustado .bs-hist-cab{display:none !important}

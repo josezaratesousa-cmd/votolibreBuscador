@@ -81,7 +81,14 @@ async function iniciar() {
   // La pagina de ayuda pasa la pregunta por la URL (?q=...) e incrusta
   // esta pagina en un iframe: al cargar, se abre el buscador YA con esa
   // consulta resuelta, mostrando el renderizador real -- no una copia.
-  const _q = new URLSearchParams(location.search).get('q');
+  const _params = new URLSearchParams(location.search);
+  const _q = _params.get('q');
+  // Modo incrustado: la pagina de ayuda carga esta app dentro de un
+  // iframe solo para mostrar el resultado de un ejemplo. Sin cabecera,
+  // sin mapa, sin panel lateral -- unicamente el panel de resultados,
+  // en modo lectura. La clase la lee el CSS para ocultar el resto del
+  // chrome, y buscador.js la usa para quitar los botones de seleccion.
+  if (_params.get('incrustado') === '1') document.body.classList.add('incrustado');
   if (_q) buscador.abrirCon(_q);
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
   Conj.suscribir(() => {

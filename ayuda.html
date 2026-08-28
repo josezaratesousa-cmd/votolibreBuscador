@@ -635,30 +635,40 @@ const CLAVE_TEMA = 'vl-tema-panama';
 // mismo pintado -- no una copia. Un solo iframe se mantiene abierto a la
 // vez para no cargar varias instancias completas de la app en paralelo.
 let _marcoAbierto = null;
+
+function cerrarMarco(marco) {
+  marco.classList.remove('on');
+  marco.innerHTML = '';
+  marco.previousElementSibling.querySelector('.probar')?.classList.remove('on');
+  if (_marcoAbierto === marco) _marcoAbierto = null;
+}
+
 function probar(boton, q) {
   const celda = boton.closest('.pr');
   const marco = celda.querySelector('.marco');
-  if (_marcoAbierto && _marcoAbierto !== marco) {
-    _marcoAbierto.classList.remove('on');
-    _marcoAbierto.innerHTML = '';
-    _marcoAbierto.previousElementSibling
-      .querySelector('.probar')?.classList.remove('on');
-  }
+  if (_marcoAbierto && _marcoAbierto !== marco) cerrarMarco(_marcoAbierto);
   const yaAbierto = marco.classList.contains('on');
-  if (yaAbierto) {
-    marco.classList.remove('on');
-    marco.innerHTML = '';
-    boton.classList.remove('on');
-    _marcoAbierto = null;
-    return;
-  }
-  marco.innerHTML = `<iframe src="index.html?q=${encodeURIComponent(q)}"
+  if (yaAbierto) { cerrarMarco(marco); boton.classList.remove('on'); return; }
+  // incrustado=1: la app se muestra sin cabecera/mapa/panel lateral, solo
+  // el panel de resultados en modo lectura -- sin +, sin ver detalle, sin
+  // "Agregar todos". Es el mismo renderizador real, solo mas silencioso.
+  marco.innerHTML = `<iframe src="index.html?q=${encodeURIComponent(q)}&incrustado=1"
     title="Resultado real de: ${q.replace(/"/g, '&quot;')}"></iframe>`;
   marco.classList.add('on');
   boton.classList.add('on');
   _marcoAbierto = marco;
   marco.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
+// La X dentro del iframe (modo incrustado) no cierra nada localmente --
+// avisa aqui via postMessage para que sea esta pagina quien cierre el
+// recuadro de prueba.
+window.addEventListener('message', (ev) => {
+  if (ev.origin !== location.origin) return;
+  if (ev.data && ev.data.tipo === 'vl-cerrar-prueba' && _marcoAbierto) {
+    cerrarMarco(_marcoAbierto);
+  }
+});
 
 document.getElementById('btnTema').addEventListener('click', () => {
   const actual = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
