@@ -1,7 +1,17 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+  // Se aplica antes de pintar para que no haya destello de tema, con la
+  // misma clave que usa el buscador -- localStorage se comparte entre
+  // paginas del mismo origen, asi que el tema elegido ahi es el que se
+  // ve aqui por defecto.
+  try {
+    var t = localStorage.getItem("vl-tema-panama");
+    document.documentElement.className = (t === "dark" || t === "light") ? t : "light";
+  } catch (e) { document.documentElement.className = "light"; }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cómo funciona VotoLibre Panamá 2024</title>
 <meta name="description" content="Qué se puede preguntar en VotoLibre y cómo funciona el sistema por dentro: clasificación de intención, extracción de condiciones y arquitectura de dos fases.">
@@ -34,11 +44,23 @@ nav.lateral button{
 }
 nav.lateral button:hover{background:var(--bg3);color:var(--text)}
 nav.lateral button.on{background:var(--bg4);color:var(--text);font-weight:600}
+nav.lateral .lateral-cab{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:26px;gap:10px;
+}
 nav.lateral .volver{
-  display:inline-block;margin-bottom:26px;color:var(--yellow-d);
-  font-size:13px;text-decoration:none;
+  color:var(--yellow-d);font-size:13px;text-decoration:none;
 }
 nav.lateral .volver:hover{text-decoration:underline}
+.tema-btn{
+  flex:none;width:30px;height:30px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+}
+.tema-btn:hover{color:var(--text)}
+.tema-btn svg{display:none}
+html.light .tema-btn .ic-luna{display:block}
+html.dark  .tema-btn .ic-sol{display:block}
 
 /* ── contenido ── */
 main{flex:1;max-width:760px;margin:0 auto;padding:48px 40px 90px}
@@ -91,7 +113,20 @@ code{
 <div class="envoltorio">
 
 <nav class="lateral">
-  <a class="volver" href="index.html">&larr; Volver al buscador</a>
+  <div class="lateral-cab">
+    <a class="volver" href="index.html">&larr; Volver al buscador</a>
+    <button id="btnTema" class="tema-btn" aria-label="Cambiar tema" title="Cambiar tema">
+      <svg class="ic-sol" viewBox="0 0 24 24" width="15" height="15" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41
+                 M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="ic-luna" viewBox="0 0 24 24" width="15" height="15" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+    </button>
+  </div>
   <div class="titulo">Contenido</div>
   <div>
     <button data-sec="uso" class="on">Uso</button>
@@ -341,6 +376,16 @@ graph LR
 </div>
 
 <script>
+// Mismo mecanismo de guardado que usa el buscador: la clave se comparte
+// via localStorage, asi que cambiar el tema aqui tambien lo cambia alla.
+const CLAVE_TEMA = 'vl-tema-panama';
+document.getElementById('btnTema').addEventListener('click', () => {
+  const actual = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  const siguiente = actual === 'dark' ? 'light' : 'dark';
+  document.documentElement.className = siguiente;
+  try { localStorage.setItem(CLAVE_TEMA, siguiente); } catch {}
+});
+
 document.querySelectorAll('nav.lateral button[data-sec]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('nav.lateral button[data-sec]').forEach(b => b.classList.remove('on'));
