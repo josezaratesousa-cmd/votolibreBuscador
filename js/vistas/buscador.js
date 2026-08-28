@@ -13,6 +13,7 @@
    el orden lo hace el servidor sobre el campo real.
    ============================================================ */
 import { estado, nodo, navegar, seleccionar, suscribir } from '../nucleo/estado.js';
+import { cargarHijos } from '../nucleo/datos.js';
 import { fmt, f1, esc, empatados, SESION, evento } from '../nucleo/util.js';
 import * as C from '../nucleo/conjunto.js';
 import * as G from '../nucleo/grafo_conjunto.js';
@@ -110,7 +111,7 @@ export function montar() {
   });
   botonIr.onclick = () => consultar(entrada.value);
 
-  cuerpo.addEventListener('click', e => {
+  cuerpo.addEventListener('click', async e => {
     // ORDEN IMPORTANTE: el botón + vive DENTRO de la fila, y la fila lleva
     // data-ir. Si se comprobara data-ir primero, añadir se interpretaría
     // como "abrir esta unidad" y la paleta se cerraría sin añadir nada.
@@ -165,7 +166,19 @@ export function montar() {
       // seleccionada: "ver" (▤) sumaba a la seleccion igual que "+".
       if (!nodo(id)) {
         const u = (ultimos || []).find(x => x.geo_id === id);
-        if (u) estado.nodos[id] = G.sintetico(u);
+        // "mesas raras" (modo comportamiento) no trae el reparto real de
+        // votos -- el experto solo calcula la señal de anomalia, no el
+        // detalle de cada candidatura. Un nodo sintetico con vec:[] (array
+        // vacio) es "truthy" en JS: engañaba a G.sintetico(), que tomaba la
+        // rama de "ya tengo vec real" y dejaba TANTO vec como metricas
+        // vacios -- el peor caso, el detalle mostraba cero en todo. Se pide
+        // el dato real del centro (que si trae el reparto de votos) y se
+        // extrae la mesa exacta antes de abrir el detalle.
+        if (u && u.nivel === 5 && (!u.vec || !u.vec.length) && id.includes('#')) {
+          await verDetalleReal(id, u);
+        } else if (u) {
+          estado.nodos[id] = G.sintetico(u);
+        }
       }
       seleccionar(id);
       // El buscador se queda abierto DEBAJO: al cerrar el detalle se vuelve
@@ -1254,6 +1267,36 @@ async function consultar(q, accion, filtro, limite, agrupar, nivel,
    comprueba cualquiera con los datos delante, que es lo que necesita un
    observador para decidir si va a mirarlo.
    ─────────────────────────────────────────────────────────────── */
+/**
+ * Pide el reparto real de votos de UNA mesa antes de abrir su detalle.
+ * Se usa cuando la unidad viene de un modo que no trae "vec" (p.ej.
+ * comportamiento, que solo calcula la señal de anomalia) -- sin esto,
+ * el nodo sintetico quedaba con vec:[] Y metricas:null a la vez, y el
+ * panel de detalle mostraba cero en todo.
+ *
+ * api/nodo.php da las mesas de un CENTRO, no de una mesa suelta: el id
+ * de mesa es "centro#numero", asi que se pide el centro y se busca la
+ * mesa exacta en la respuesta.
+ */
+async function verDetalleReal(id, u) {
+  const centroId = id.split('#')[0];
+  const filas = await cargarHijos(estado.cargo, centroId);
+  // fila: [id, padre, nombre, nivel, el, em, bl, nl, cen, vec[]]
+  const fila = filas.find(f => f[0] === id);
+  if (fila) {
+    estado.nodos[id] = {
+      id: fila[0], padre: null, nombre: fila[2], nivel: fila[3],
+      el: fila[4], em: fila[5], bl: fila[6], nl: fila[7],
+      cen: fila[8], vec: fila[9] || [], metricas: null,
+      hijos: [], contexto: u.contexto || '',
+    };
+  } else {
+    // el centro no devolvio esta mesa por algun motivo -- se cae al
+    // nodo sintetico de siempre, mejor una vista incompleta que ninguna
+    estado.nodos[id] = G.sintetico(u);
+  }
+}
+
 async function pintarComportamiento(acot) {
   const donde = acot.ambito_nombre ? ` en ${acot.ambito_nombre}` : '';
   cuerpo.innerHTML = `<div class="bs-cargando">Comparando cada mesa con su entorno${
@@ -1289,7 +1332,10 @@ async function pintarComportamiento(acot) {
   ultimos = d.unidades.map(u => ({
     geo_id: u.geo_id, nivel: 5, nombre: u.nombre,
     contexto: u.contexto, ganador: '', pct_ganador: 0,
-    participacion: (u.valores || {}).participacion || 0, vec: [],
+    participacion: (u.valores || {}).participacion || 0,
+    // vec queda SIN definir (no []): un array vacio es "truthy" en JS y
+    // engañaba a G.sintetico(), que tomaba la rama de "ya hay vec real"
+    // y dejaba tanto vec como metricas vacios a la vez.
   }));
 
   // El corte del concepto se dice siempre: el usuario no eligio ese numero
