@@ -127,6 +127,32 @@ code{
 }
 .diagrama svg{display:block;margin:0 auto;max-width:100%}
 
+/* "Ver mas" nativo (<details>), sin JS: el contenido extra no se mide
+   hasta que se abre, asi que no tiene el problema de Mermaid con
+   contenedores ocultos -- esto es solo texto. */
+.expandir{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:4px 18px;margin:14px 0 22px;
+}
+.expandir summary{
+  cursor:pointer;list-style:none;padding:12px 0;
+  font-size:14px;font-weight:600;color:var(--text);
+  display:flex;align-items:center;gap:9px;
+}
+.expandir summary::-webkit-details-marker{display:none}
+.expandir summary::before{
+  content:"";flex:none;width:7px;height:7px;
+  border-right:2px solid var(--yellow-d);border-bottom:2px solid var(--yellow-d);
+  transform:rotate(-45deg);transition:transform .18s;
+}
+.expandir[open] summary::before{transform:rotate(45deg)}
+.expandir h4{
+  font-size:14px;font-weight:600;margin:20px 0 8px;color:var(--text);
+}
+.expandir h4:first-of-type{margin-top:6px}
+.expandir p{font-size:14.5px;margin-bottom:14px}
+.expandir[open]{padding-bottom:14px}
+
 @media(max-width:820px){
   .envoltorio{flex-direction:column}
   nav.lateral{
@@ -444,6 +470,25 @@ code{
      inviable a la escala de un servicio público con miles de personas
      consultando resultados electorales en tiempo real.</p>
 
+  <h2>La estrategia: indexar primero, buscar después</h2>
+  <p>La idea central no es que el sistema "entienda" cada pregunta en el
+     momento en que llega. Es lo contrario: <b>todas las respuestas
+     posibles se precalculan y se organizan de antemano</b>, antes de que
+     nadie pregunte nada, y en el momento de la consulta solo hace falta
+     <b>localizar</b> cuál de ellas encaja. El trabajo pesado ya está
+     hecho; lo que ocurre en vivo es una búsqueda, no un razonamiento.</p>
+  <p>El nombre técnico de este enfoque es <b>recuperación densa</b>
+     (<i>dense retrieval</i>): un sistema que selecciona la respuesta más
+     cercana dentro de un índice ya construido, en lugar de generarla
+     palabra por palabra. Es la misma familia de técnica detrás de los
+     motores de búsqueda semántica, y es la diferencia de fondo con los
+     servicios públicos de un modelo de lenguaje: aquellos son
+     <b>generativos</b> —cada respuesta se construye desde cero, token a
+     token, con un costo que depende de cuánto texto produzcan—; este es
+     <b>de recuperación</b> —la respuesta ya existía como candidata en el
+     índice, y el costo depende del tamaño de ese índice, no de la
+     longitud de lo que se devuelve.</p>
+
   <h2>Arquitectura de dos fases</h2>
   <div class="diagrama" data-mermaid>
 %%{init: {'theme':'base', 'themeVariables': {
@@ -482,6 +527,49 @@ graph LR
      cuando cambian los datos o el vocabulario reconocido, no tiene que
      responder a nadie en el momento y puede tomarse el tiempo que haga
      falta. Es la única fase que usa GPU.</p>
+
+  <details class="expandir">
+    <summary>Ver más — qué se indexa y cómo se atiende la consulta</summary>
+
+    <h4>Qué se indexa</h4>
+    <p>La colección de Milvus guarda una fila por cada unidad electoral
+       —provincia, distrito, corregimiento, centro de votación y mesa—,
+       en los tres procesos (presidencial, alcaldía, representante). Cada
+       fila lleva un <b>vector de identidad</b> de 1024 dimensiones,
+       calculado sobre el nombre de la unidad y su ubicación en la
+       jerarquía: es lo único que participa de la búsqueda por parecido
+       semántico.</p>
+    <p>Junto al vector, cada fila lleva un conjunto de <b>campos
+       escalares</b> —numéricos y de texto— que no se buscan por
+       similitud, se usan para <b>filtrar por rango exacto</b>: padrón,
+       votantes, válidos, blancos, nulos, participación, porcentaje de
+       votos perdidos, candidatura ganadora, porcentaje y votos absolutos
+       del ganador, tipo de local (colegio, cárcel, hospital, casa
+       comunal…), circuito electoral, y los votos y el puesto obtenido
+       por cada una de las candidaturas en esa unidad. Dos mesas con
+       resultados parecidos no son "semánticamente similares" entre sí
+       —esa noción no aplica a los números—, así que las cifras nunca
+       entran en el vector, solo en el filtro.</p>
+
+    <h4>Qué más se indexa: las frases de ejemplo de intención</h4>
+    <p>Además de las unidades electorales, se indexan las frases de
+       ejemplo que representan cada tipo de pregunta —"quién ganó",
+       "más votantes", "participación baja"…—, también como vectores.
+       Es contra <i>este</i> índice, mucho más pequeño, que se compara la
+       pregunta para decidir qué se está pidiendo, antes de tocar el
+       índice de las 33.691 unidades.</p>
+
+    <h4>Cómo se resuelve una consulta contra el índice</h4>
+    <p>El índice vectorial usa <b>HNSW</b> (<i>Hierarchical Navigable
+       Small World</i>) con similitud <b>coseno</b> como métrica: una
+       estructura de grafo en capas que permite encontrar los vecinos más
+       cercanos sin comparar contra las 33.691 filas una por una. En el
+       momento de la consulta, la pregunta ya convertida en vector
+       recorre ese grafo y devuelve sus vecinos más próximos en
+       milisegundos; los campos escalares acotan el resultado por rango
+       antes o después de esa búsqueda, según convenga a cada tipo de
+       filtro.</p>
+  </details>
 
   <h3>Fase 2 — Clasificación de intención</h3>
   <p>La pregunta se vectoriza una sola vez y se compara contra el índice
