@@ -181,12 +181,8 @@ export function montar() {
     // "si"/"no" al riesgo economico: repetir la MISMA pregunta con la
     // respuesta ya fijada, para que el backend siga al paso siguiente
     // (pais_o_provincia si aplica, o el resultado real).
-    const riesgo = e.target.closest('[data-acepta-riesgo]');
-    if (riesgo) {
-      consultar(ultima, undefined, undefined, undefined, undefined,
-               undefined, riesgo.dataset.aceptaRiesgo === '1');
-      return;
-    }
+    // El boton de aceptar riesgo se quito: el cruce economico bloquea
+    // directo, sin nada que confirmar.
     const pop = e.target.closest('[data-pais-o-provincia]');
     if (pop) {
       // NO se fuerza el riesgo economico aqui: el backend pregunta pais o
@@ -784,25 +780,22 @@ function pintar(d) {
     return;
   }
 
-  // Cruce con condicion economica: se pregunta con dos botones, no se
-  // asume. El backend ahora SIEMPRE corta aqui hasta que llega
-  // acepta_riesgo=true -- ya no hay pintado directo "con_lugar" sin pasar
-  // por la pregunta.
+  // Cruce con condicion economica: se BLOQUEA directo, sin flujo de
+  // preguntas. El diseño anterior (aceptar riesgo, luego pais/provincia)
+  // dependia de estado repartido entre el frontend y varias peticiones, y
+  // una desincronizacion entre ellas dejaba al usuario en un bucle real:
+  // el mismo aviso una y otra vez sin llegar nunca al resultado. Un
+  // bloqueo fijo no tiene ese problema -- no hay nada que perder entre un
+  // clic y el siguiente porque no hay ningun clic que esperar.
   if (d.modo === 'socioeconomico') {
     cuerpo.innerHTML = `
       <div class="bs-vacio respuesta">
         <h4>Ese cruce puede llevar a una conclusión falsa</h4>
-        <p>Entiendo que preguntas por votantes de cierto nivel económico
-           ${d.con_lugar ? 'de esa zona' : ''} — el resultado de una zona no
-           dice cómo votó cada persona dentro de ella (falacia ecológica).</p>
-        <p class="fino">¿Quieres verlo igual? Te muestro el resultado
-           electoral real, sin la etiqueta económica.</p>
-        <div class="bs-dos" style="padding:15px 0 0">
-          <button class="bs-opc" data-acepta-riesgo="1">
-            <div class="k">Ver igual</div><div class="t">Sí, muéstralo</div></button>
-          <button class="bs-opc" data-acepta-riesgo="0">
-            <div class="k">Cerrar</div><div class="t">No, busco otra cosa</div></button>
-        </div>
+        <p>El resultado electoral de una zona no dice cómo votó cada persona
+           dentro de ella (falacia ecológica), así que no comparo resultados
+           con nivel económico.</p>
+        <p class="fino">Prueba sin esa condición: por ejemplo “actas de
+           Colón” en vez de “cómo votan los pobres en Colón”.</p>
       </div>`;
     return;
   }
