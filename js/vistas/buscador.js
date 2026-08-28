@@ -1284,10 +1284,20 @@ async function verDetalleReal(id, u) {
   // fila: [id, padre, nombre, nivel, el, em, bl, nl, cen, vec[]]
   const fila = filas.find(f => f[0] === id);
   if (fila) {
+    // api/nodo.php devuelve el vec por PARTIDO (12 columnas fijas,
+    // PARTIDOS en lib_datos.php), no por CANDIDATURA -- estado.grupos
+    // tiene 9 posiciones para presidencial, cada una sumando varias
+    // columnas de partido (Mulino = R.M. + ALIANZA, por ejemplo). Sin
+    // reagrupar, drawer.js leia estado.grupos[i] con i hasta 11 y
+    // fallaba con "Cannot read properties of undefined" en los indices
+    // que presidencial no tiene.
+    const vecPartidos = fila[9] || [];
+    const vecGrupos = (estado.grupos || []).map(g =>
+      (g.cols || []).reduce((a, i) => a + (vecPartidos[i] || 0), 0));
     estado.nodos[id] = {
       id: fila[0], padre: null, nombre: fila[2], nivel: fila[3],
       el: fila[4], em: fila[5], bl: fila[6], nl: fila[7],
-      cen: fila[8], vec: fila[9] || [], metricas: null,
+      cen: fila[8], vec: vecGrupos, metricas: null,
       hijos: [], contexto: u.contexto || '',
     };
   } else {
