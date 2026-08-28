@@ -335,41 +335,148 @@ pre .nm{color:#b5cea8}
      provincia— y señala las que se apartan de su entorno inmediato. No
      equivale a un ranking nacional: una mesa con 9% de nulos donde sus 77
      vecinas registran 1,4% no aparece en ningún top nacional, y es
-     precisamente la que conviene examinar.</p>
+     precisamente la que conviene examinar. Las mesas con una explicación
+     conocida —sin padrón, en cárceles u hospitales— quedan excluidas
+     antes de mostrar el resultado.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">qué mesas se comportaron distinto a su entorno</div>
+      <button class="probar" onclick="probar(this,'qué mesas se comportaron distinto a su entorno')">Probar resultado</button>
+    </div>
+    <div class="r">Lista de mesas cuya participación, nulos o margen se
+       apartan de sus vecinas más cercanas, con la explicación de cada
+       caso.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Actas con resultados idénticos</h2>
-  <p class="sub">Al voto exacto, ninguna de las 7.572 actas coincide con
-     otra. Redondeando al punto porcentual se identifican cinco parejas.</p>
+  <p class="sub">Cada acta —el resultado de una mesa— es un reparto de
+     votos entre todos los candidatos. Preguntar por actas "iguales" es
+     buscar dos mesas donde ese reparto haya sido exactamente el mismo,
+     no solo que haya ganado el mismo candidato. Al voto exacto, ninguna
+     de las 7.572 actas coincide con otra —con nueve candidaturas y
+     cientos de votantes por mesa, es estadísticamente muy improbable— y
+     esa ausencia de coincidencias es en sí misma la respuesta.
+     Redondeando al punto porcentual sí se identifican cinco parejas.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">actas que tengan el mismo resultado</div>
+      <button class="probar" onclick="probar(this,'actas que tengan el mismo resultado')">Probar resultado</button>
+    </div>
+    <div class="r">Ninguna coincide al voto exacto. Es la respuesta
+       correcta, no un error: con esa cantidad de candidaturas y votantes,
+       dos actas idénticas serían sospechosas.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Por partido, alianzas presidenciales</h2>
-  <p class="sub">El PRD y MOLIRENA respaldaron a Carrizo; R.M. a Mulino;
-     C.D. junto al Panameñista a Roux. La consulta admite cualquiera de
-     los dos nombres.</p>
+  <p class="sub">En la papeleta presidencial se elige a una persona, pero
+     detrás de cada candidatura hay uno o varios partidos que la
+     respaldan formalmente. El PRD y MOLIRENA presentaron juntos a
+     Carrizo; R.M. presentó a Mulino; C.D. y el Panameñista presentaron
+     juntos a Roux. Preguntar "dónde ganó el PRD" busca los resultados de
+     Carrizo, no un partido que no aparece por sí solo en esa papeleta —
+     la consulta admite el nombre del partido o el del candidato,
+     indistintamente.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">actas donde ganó el PRD</div>
+      <button class="probar" onclick="probar(this,'actas donde ganó el PRD')">Probar resultado</button>
+    </div>
+    <div class="r">69 actas donde ganó Carrizo, la candidatura que
+       respaldó el PRD.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Por circuito electoral</h2>
-  <p class="sub">La división usada para repartir los escaños, distinta de
-     distrito y corregimiento.</p>
+  <p class="sub">El circuito electoral es la división geográfica que se
+     usa específicamente para repartir los escaños de diputados: agrupa
+     varios distritos o partes de ellos, y no coincide con las divisiones
+     de provincia, distrito o corregimiento que organizan el resto del
+     sitio. Es un dato adicional de cada mesa, útil para quien sigue la
+     elección legislativa en particular.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">mesas del circuito 8-6</div>
+      <button class="probar" onclick="probar(this,'mesas del circuito 8-6')">Probar resultado</button>
+    </div>
+    <div class="r">537 mesas pertenecen a ese circuito, repartidas entre
+       varios distritos.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Por tipo de local</h2>
-  <p class="sub">Cárceles, hospitales, universidades, casas comunales.</p>
+  <p class="sub">Cada centro de votación funciona habitualmente como otra
+     cosa: una escuela, un hospital, una cárcel, una casa comunal, una
+     universidad. El Tribunal Electoral no publica ese dato directamente,
+     así que se deduce del propio nombre del centro, y permite preguntas
+     como "cómo votaron los penales" que de otro modo no tendrían forma
+     de resolverse.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">centros de votación en penales</div>
+      <button class="probar" onclick="probar(this,'centros de votación en penales')">Probar resultado</button>
+    </div>
+    <div class="r">15 centros penitenciarios en todo el país.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Preguntas con dos interpretaciones válidas</h2>
   <p class="sub">Algunas frases admiten dos lecturas correctas y opuestas
-     entre sí. En vez de elegir una de forma silenciosa, el sistema
-     pregunta antes de responder. Ocurre con "mejor" (¿en porcentaje o en
-     votos?), con "se pierden votos" (¿anulados o ausentismo?), con
-     "agrupar" (¿repartir o localizar dónde se concentra?) y con
-     "ciudades", que no es una división electoral en Panamá.</p>
+     entre sí, y ninguna de las dos es más "natural" que la otra. En vez
+     de elegir una de forma silenciosa —arriesgando responder algo
+     distinto de lo que se preguntó—, el sistema muestra ambas
+     interpretaciones con un adelanto de resultados y pide que se elija.
+     Ocurre con "mejor" (¿en porcentaje o en votos?), con "se pierden
+     votos" (¿anulados o ausentismo?), con "agrupar" (¿repartir el
+     resultado o localizar dónde se concentra?) y con "ciudades", que no
+     es una división electoral en Panamá.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">dónde le fue mejor a Mulino</div>
+      <button class="probar" onclick="probar(this,'dónde le fue mejor a Mulino')">Probar resultado</button>
+    </div>
+    <div class="r">El sistema pregunta si "mejor" se refiere al
+       porcentaje obtenido o a la cantidad de votos: en porcentaje ganan
+       mesas pequeñas con margen alto; en votos, los distritos con más
+       población. Son respuestas distintas y ambas correctas, según la
+       lectura.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Cuando falta el nivel geográfico</h2>
-  <p class="sub">Algunas consultas no especifican a qué nivel se refiere
-     el resultado, y esa elección cambia la respuesta de forma sustancial.
-     En esos casos el sistema solicita precisar el nivel.</p>
+  <p class="sub">Algunas consultas no dicen si el resultado debe verse
+     por provincia, distrito, corregimiento, centro o mesa, y esa
+     elección cambia la respuesta de forma sustancial: una mesa puede
+     tener 50% de nulos mientras su provincia entera está en 3%. En esos
+     casos el sistema pide precisar el nivel antes de responder, en vez
+     de decidirlo por su cuenta.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">dónde hubo más ausentismo</div>
+      <button class="probar" onclick="probar(this,'dónde hubo más ausentismo')">Probar resultado</button>
+    </div>
+    <div class="r">El sistema pregunta a qué nivel —provincias, distritos,
+       corregimientos, centros o actas— antes de mostrar el resultado.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>"Panamá" como país o como provincia</h2>
-  <p class="sub">El nombre corresponde tanto al país como a una de sus
-     dieciséis provincias. Si la frase no lo aclara, el sistema pregunta a
-     cuál de los dos se refiere.</p>
+  <p class="sub">El nombre corresponde tanto al país en su totalidad como
+     a una de sus dieciséis provincias, y las dos cosas se llaman igual.
+     Si la frase no lo aclara —por ejemplo, si no dice "la provincia de
+     Panamá"—, el sistema pregunta a cuál de los dos se refiere en lugar
+     de asumir uno de los dos en silencio.</p>
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">quién ganó en Panamá</div>
+      <button class="probar" onclick="probar(this,'quién ganó en Panamá')">Probar resultado</button>
+    </div>
+    <div class="r">El sistema pregunta si la consulta se refiere al país
+       completo o solo a la provincia de Panamá, antes de mostrar el
+       resultado.</div>
+    <div class="marco"></div>
+  </div>
 
   <h2>Verificación en blockchain</h2>
   <p class="sub">Las 22.382 actas de los tres procesos están registradas
