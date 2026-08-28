@@ -78,6 +78,11 @@ async function iniciar() {
   paneles.montar(() => { bloom.reencuadrar(); mapa.encuadrar(); });
   buscador.montar();   // paleta de búsqueda semántica (Ctrl+K)
   buscador.montarMovil();   // el campo de la cabecera, solo visible en teléfono
+  // La pagina de ayuda pasa la pregunta por la URL (?q=...) e incrusta
+  // esta pagina en un iframe: al cargar, se abre el buscador YA con esa
+  // consulta resuelta, mostrando el renderizador real -- no una copia.
+  const _q = new URLSearchParams(location.search).get('q');
+  if (_q) buscador.abrirCon(_q);
   conjunto.montar($('#sidebar'));   // panel del conjunto de trabajo
   Conj.suscribir(() => {
     // Cambiar la selección invalida el grafo que hubiera dibujado: sus nodos

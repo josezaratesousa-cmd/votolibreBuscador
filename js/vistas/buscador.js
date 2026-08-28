@@ -249,6 +249,19 @@ export function abrir() {
   if (ultimaRespuesta) pintar(ultimaRespuesta);
 }
 
+/**
+ * Abre el panel y ejecuta una consulta de una vez, para casos como la
+ * pagina de ayuda: un boton "probar" que carga index.html dentro de un
+ * iframe con la pregunta ya puesta, y aqui se resuelve mostrando el
+ * MISMO renderizador del buscador real -- nada de una segunda copia del
+ * pintado en otra pagina.
+ */
+export function abrirCon(q) {
+  entrada.value = q;
+  abrir();
+  consultar(q);
+}
+
 /** Al editar tras una busqueda: se retira el resultado viejo. */
 /** El texto cambia por teclado, por historial o por un ejemplo: el botón
  *  de borrar se actualiza desde aquí para no depender del evento `input`,

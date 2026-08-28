@@ -83,13 +83,38 @@ code{
   background:var(--bg2);border:1px solid var(--border);border-radius:10px;
   padding:16px 18px;margin:0 0 14px;
 }
+.pr .q-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .pr .q{
   font-family:var(--font-b);font-size:13.5px;color:var(--text);
-  margin-bottom:8px;
 }
 .pr .q::before{content:"❯ ";color:var(--yellow-d)}
 .pr .r{font-size:14.5px;color:var(--text2);line-height:1.6}
 .pr .r b{color:var(--text)}
+
+/* Boton "Probar": abre debajo el buscador REAL, en un iframe apuntando a
+   index.html?q=... -- nunca se reimplementa el pintado de resultados en
+   esta pagina, se reusa el mismo renderizador de siempre. */
+.pr .probar{
+  flex:none;cursor:pointer;font-family:var(--font-b);font-size:11px;
+  letter-spacing:.05em;padding:6px 12px;border-radius:20px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+}
+.pr .probar:hover{border-color:var(--yellow-d);color:var(--text)}
+.pr .probar.on{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+.pr .marco{
+  display:none;margin-top:12px;border-radius:9px;overflow:hidden;
+  border:1px solid var(--border);height:560px;
+}
+.pr .marco.on{display:block}
+.pr .marco iframe{width:100%;height:100%;border:none;background:var(--bg)}
+
+/* Casos limite: mismo bloque, con una nota aparte para lo que no
+   funciona todavia, en vez de mostrarlo como si funcionara. */
+.pr.limite{border-color:var(--bad)}
+.pr .nota-limite{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border);
+  font-size:13px;color:var(--text3);
+}
 
 .diagrama{
   background:#fff;border:1px solid var(--border);border-radius:10px;
@@ -146,27 +171,43 @@ code{
   <h2>Ejemplos</h2>
 
   <div class="pr">
-    <div class="q">distritos donde ganó Mulino</div>
+    <div class="q-fila">
+      <div class="q">distritos donde ganó Mulino</div>
+      <button class="probar" onclick="probar(this,'distritos donde ganó Mulino')">Probar resultado</button>
+    </div>
     <div class="r">57 distritos cumplen la condición. <b>Balboa</b> encabeza
        con 54,6%, seguido de <b>Portobelo</b> con 51,7%.</div>
+    <div class="marco"></div>
   </div>
 
   <div class="pr">
-    <div class="q">centros con más de 5000 votantes</div>
+    <div class="q-fila">
+      <div class="q">centros con más de 5000 votantes</div>
+      <button class="probar" onclick="probar(this,'centros con más de 5000 votantes')">Probar resultado</button>
+    </div>
     <div class="r">54 centros superan ese padrón. El más grande es el
        <b>Centro de Convenciones ATLAPA</b>, donde ganó Lombana con 43,9%.</div>
+    <div class="marco"></div>
   </div>
 
   <div class="pr">
-    <div class="q">distritos con más nulos</div>
+    <div class="q-fila">
+      <div class="q">distritos con más nulos</div>
+      <button class="probar" onclick="probar(this,'distritos con más nulos')">Probar resultado</button>
+    </div>
     <div class="r">85 distritos, ordenados de mayor a menor porcentaje de
        nulos y blancos. El primero es <b>Santa Catalina o Calovébora</b>.</div>
+    <div class="marco"></div>
   </div>
 
   <div class="pr">
-    <div class="q">actas en penales</div>
+    <div class="q-fila">
+      <div class="q">actas en penales</div>
+      <button class="probar" onclick="probar(this,'actas en penales')">Probar resultado</button>
+    </div>
     <div class="r">74 mesas instaladas en centros penitenciarios en todo
        el país.</div>
+    <div class="marco"></div>
   </div>
 
   <p>Para el catálogo completo de lo que el sistema admite, por categoría,
@@ -181,42 +222,66 @@ code{
   <h2>Por nivel</h2>
   <p class="sub">Provincia, distrito, corregimiento, centro o mesa.</p>
   <div class="pr">
-    <div class="q">quién ganó en Herrera</div>
+    <div class="q-fila">
+      <div class="q">quién ganó en Herrera</div>
+      <button class="probar" onclick="probar(this,'quién ganó en Herrera')">Probar resultado</button>
+    </div>
     <div class="r">7 distritos de la provincia. <b>Chitré</b> lo ganó
        Lombana con 35,6%.</div>
+    <div class="marco"></div>
   </div>
 
   <h2>Por candidato</h2>
   <div class="pr">
-    <div class="q">distritos donde ganó Zulay</div>
+    <div class="q-fila">
+      <div class="q">distritos donde ganó Zulay</div>
+      <button class="probar" onclick="probar(this,'distritos donde ganó Zulay')">Probar resultado</button>
+    </div>
     <div class="r">6 distritos, todos en comarcas indígenas. <b>Mironó</b>
        encabeza con 49,4%.</div>
+    <div class="marco"></div>
   </div>
   <div class="pr">
-    <div class="q">centros donde Mulino queda segundo</div>
+    <div class="q-fila">
+      <div class="q">centros donde Mulino queda segundo</div>
+      <button class="probar" onclick="probar(this,'centros donde Mulino queda segundo')">Probar resultado</button>
+    </div>
     <div class="r">703 centros donde Mulino no ganó pero terminó en
        segundo lugar.</div>
+    <div class="marco"></div>
   </div>
 
   <h2>Por cifra</h2>
   <div class="pr">
-    <div class="q">corregimientos con más del 10% de nulos</div>
+    <div class="q-fila">
+      <div class="q">corregimientos con más del 10% de nulos</div>
+      <button class="probar" onclick="probar(this,'corregimientos con más del 10% de nulos')">Probar resultado</button>
+    </div>
     <div class="r">11 corregimientos superan ese umbral. El primero,
        <b>Guararé Arriba</b>, con 41,4%.</div>
+    <div class="marco"></div>
   </div>
   <div class="pr">
-    <div class="q">distritos con participación menor al 70%</div>
+    <div class="q-fila">
+      <div class="q">distritos con participación menor al 70%</div>
+      <button class="probar" onclick="probar(this,'distritos con participación menor al 70%')">Probar resultado</button>
+    </div>
     <div class="r">5 distritos, encabezados por <b>Kankintú</b> con 28,1%
        de participación.</div>
+    <div class="marco"></div>
   </div>
 
   <h2>Sin especificar cifras</h2>
   <p class="sub">Conceptos como "reñido", "arrasó" o "ausentismo" implican
      una métrica y un sentido de orden aunque no se mencione un número.</p>
   <div class="pr">
-    <div class="q">provincias donde se da casi un empate</div>
+    <div class="q-fila">
+      <div class="q">provincias donde se da casi un empate</div>
+      <button class="probar" onclick="probar(this,'provincias donde se da casi un empate')">Probar resultado</button>
+    </div>
     <div class="r">16 provincias ordenadas de más ajustadas a más
        holgadas.</div>
+    <div class="marco"></div>
   </div>
 
   <h2>Comportamiento fuera de lo normal</h2>
@@ -272,6 +337,91 @@ code{
   <p class="sub">Las 22.382 actas de los tres procesos están registradas
      en redes públicas. Cada una permite descargar el acta publicada en
      IPFS, recalcular su hash y comprobar que no ha sido modificada.</p>
+
+  <h2>Consultas con varias condiciones a la vez</h2>
+  <p class="sub">Las cláusulas conectadas con "y" se combinan; distintos
+     tipos de restricción —lugar, candidato, posición, cifra— pueden
+     coexistir en una sola pregunta.</p>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">distritos donde ganó Mulino y Lombana quedó segundo</div>
+      <button class="probar" onclick="probar(this,'distritos donde ganó Mulino y Lombana quedó segundo')">Probar resultado</button>
+    </div>
+    <div class="r">33 distritos cumplen ambas condiciones a la vez.
+       Encabezan <b>Soná</b>, <b>Colón</b> y <b>Chepo</b>.</div>
+    <div class="marco"></div>
+  </div>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">mesas con menos de 30 votantes</div>
+      <button class="probar" onclick="probar(this,'mesas con menos de 30 votantes')">Probar resultado</button>
+    </div>
+    <div class="r">12 mesas registran menos de 30 personas en el padrón,
+       típicamente en comarcas de baja densidad poblacional.</div>
+    <div class="marco"></div>
+  </div>
+
+  <h2>Casos límite y consultas sin resultado</h2>
+  <p class="sub">Una respuesta vacía no siempre es un error: en varios
+     casos es la respuesta correcta, porque el dato simplemente no existe
+     así en la elección real.</p>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">mesas con menos de 3 votantes</div>
+      <button class="probar" onclick="probar(this,'mesas con menos de 3 votantes')">Probar resultado</button>
+    </div>
+    <div class="r">Sin resultados. La condición se interpreta
+       correctamente —no hay ningún error de extracción— pero ninguna
+       mesa del país tiene un padrón tan reducido.</div>
+    <div class="marco"></div>
+  </div>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">distritos con más del 100% de participación</div>
+      <button class="probar" onclick="probar(this,'distritos con más del 100% de participación')">Probar resultado</button>
+    </div>
+    <div class="r">Sin resultados: ningún distrito supera el 100% de
+       participación, como es de esperar.</div>
+    <div class="marco"></div>
+  </div>
+
+  <h2>Limitaciones conocidas</h2>
+  <p class="sub">No todo lo que se puede escribir en español se interpreta
+     hoy con precisión. Estos son ejemplos verificados de frases que el
+     sistema no resuelve correctamente todavía.</p>
+
+  <div class="pr limite">
+    <div class="q-fila">
+      <div class="q">corregimientos donde nadie votó por Torrijos</div>
+      <button class="probar" onclick="probar(this,'corregimientos donde nadie votó por Torrijos')">Probar resultado</button>
+    </div>
+    <div class="r">El sistema reconoce que la pregunta trata sobre los
+       votos de Torrijos, pero no traduce "nadie votó" a la condición
+       numérica equivalente (0 votos). Formulada como <b>"corregimientos
+       donde Torrijos sacó 0 votos"</b> sí se resuelve con precisión.</div>
+    <div class="nota-limite">Limitación conocida: la negación cuantificada
+       ("nadie", "ninguno") no siempre se traduce al umbral numérico que
+       implica.</div>
+    <div class="marco"></div>
+  </div>
+
+  <div class="pr limite">
+    <div class="q-fila">
+      <div class="q">provincia de Marte</div>
+      <button class="probar" onclick="probar(this,'provincia de Marte')">Probar resultado</button>
+    </div>
+    <div class="r">El sistema no reconoce el lugar —no existe en el
+       catálogo geográfico— pero, en lugar de indicarlo, la búsqueda cae
+       en un mecanismo de respaldo por parecido de texto y devuelve
+       provincias reales sin relación con la consulta.</div>
+    <div class="nota-limite">Limitación conocida: un nombre de lugar no
+       reconocido no siempre se comunica como tal.</div>
+    <div class="marco"></div>
+  </div>
 </section>
 
 <section id="implementacion">
@@ -338,10 +488,14 @@ graph LR
      en lugar de arriesgar una interpretación débil.</p>
 
   <div class="pr">
-    <div class="q">dónde le fue mejor a Mulino</div>
+    <div class="q-fila">
+      <div class="q">dónde le fue mejor a Mulino</div>
+      <button class="probar" onclick="probar(this,'dónde le fue mejor a Mulino')">Probar resultado</button>
+    </div>
     <div class="r">Puntuación 0,74 contra "quién ganó", frente a 0,58 de
        "participación alta" como segunda opción. La ventaja es suficiente
        para ejecutar de forma directa según el umbral descrito arriba.</div>
+    <div class="marco"></div>
   </div>
 
   <h3>Extracción determinista de condiciones</h3>
@@ -379,6 +533,36 @@ graph LR
 // Mismo mecanismo de guardado que usa el buscador: la clave se comparte
 // via localStorage, asi que cambiar el tema aqui tambien lo cambia alla.
 const CLAVE_TEMA = 'vl-tema-panama';
+// Boton "Probar resultado": alterna un iframe que carga index.html con
+// la pregunta en la URL. Es el buscador REAL -- mismo JS, mismo CSS,
+// mismo pintado -- no una copia. Un solo iframe se mantiene abierto a la
+// vez para no cargar varias instancias completas de la app en paralelo.
+let _marcoAbierto = null;
+function probar(boton, q) {
+  const celda = boton.closest('.pr');
+  const marco = celda.querySelector('.marco');
+  if (_marcoAbierto && _marcoAbierto !== marco) {
+    _marcoAbierto.classList.remove('on');
+    _marcoAbierto.innerHTML = '';
+    _marcoAbierto.previousElementSibling
+      .querySelector('.probar')?.classList.remove('on');
+  }
+  const yaAbierto = marco.classList.contains('on');
+  if (yaAbierto) {
+    marco.classList.remove('on');
+    marco.innerHTML = '';
+    boton.classList.remove('on');
+    _marcoAbierto = null;
+    return;
+  }
+  marco.innerHTML = `<iframe src="index.html?q=${encodeURIComponent(q)}"
+    title="Resultado real de: ${q.replace(/"/g, '&quot;')}"></iframe>`;
+  marco.classList.add('on');
+  boton.classList.add('on');
+  _marcoAbierto = marco;
+  marco.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 document.getElementById('btnTema').addEventListener('click', () => {
   const actual = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   const siguiente = actual === 'dark' ? 'light' : 'dark';
