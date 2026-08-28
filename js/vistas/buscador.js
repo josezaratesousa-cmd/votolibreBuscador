@@ -59,15 +59,11 @@ export function montar() {
   botonLimpiar.onclick = () => { entrada.value = ''; entrada.focus(); reposo(); };
 
   velo.querySelector('#bsInfo').onclick = () => {
-    caja.classList.add('escrito');
-    // Se guarda lo que habia: la ayuda ocupaba el cuerpo entero sin salida y
-    // dejaba atrapado al usuario, que perdia sus resultados por consultarla.
-    ayudaVolver = cuerpo.innerHTML;
-    cuerpo.innerHTML = AYUDA;
-    // el diagrama se escribe como texto plano dentro de [data-mermaid]; se
-    // renderiza aparte, despues de insertar el HTML, para no bloquear la
-    // apertura del panel mientras Mermaid procesa
-    dibujarDiagramas();
+    // La ayuda paso de ser un panel interno a una pagina publica aparte
+    // (ayuda.html): con la seccion de arquitectura, el texto a 14px en un
+    // panel de 400px quedaba demasiado apretado para leer con comodidad.
+    // Se abre en pestaña nueva para no perder la busqueda en curso.
+    window.open('ayuda.html', '_blank');
     // quien abre la ayuda no supo que preguntar; si luego reformula, es que
     // le hizo falta -- y eso no se ve mirando solo las busquedas
     evento('info', ultima || null);
