@@ -1318,12 +1318,26 @@ async function pintarComportamiento(acot) {
     </div>
     <div class="bs-grupo"><span><b>${d.total}</b> se apartan de su entorno${
       esc(donde)} · <span class="ord">las estructurales quedan fuera</span></span></div>
-    ${d.unidades.map(u => `
+    ${d.unidades.map(u => {
+      // "clave" del experto es "campo_universo" (p.ej. "pct_perdido_provincia"):
+      // el campo real es lo que hay antes del ultimo guion bajo del universo
+      // conocido. Sin esto, filaUnidad() caia en su respaldo por defecto
+      // (fmt(r.votantes)) y como el experto nunca trae votantes, la fila
+      // mostraba "0" -- un numero que no significa nada, en vez del dato
+      // que de verdad hizo que esa mesa se marcara como rara.
+      const _universos = ['centro', 'corregimiento', 'provincia'];
+      const _camp = _universos.reduce((c, un) =>
+        (u.clave || '').endsWith('_' + un) ? (u.clave || '').slice(0, -(un.length + 1)) : c,
+        (u.clave || '').split('_')[0]);
+      const _valores = u.valores || {};
+      return `
       ${filaUnidad({ geo_id: u.geo_id, nivel: 5, nombre: u.nombre,
                      contexto: u.contexto, ganador: '', pct_ganador: 0,
-                     participacion: (u.valores || {}).participacion })}
+                     participacion: _valores.participacion,
+                     pct_perdido: _valores.pct_perdido,
+                     margen: _valores.margen }, _camp)}
       <div class="bs-hallazgo" data-ir="${esc(u.geo_id)}">${esc(u.explicacion)}</div>
-    `).join('')}`;
+    `;}).join('')}`;
 }
 
 /* ── actas con el mismo resultado ────────────────────────────────
