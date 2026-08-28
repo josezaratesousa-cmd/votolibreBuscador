@@ -838,3 +838,14 @@
   font-family:var(--font-b);font-size:10.5px;letter-spacing:.1em;
   text-transform:uppercase;white-space:nowrap;
 }
+
+/* El diagrama de arquitectura: fondo blanco fijo, independiente del tema
+   claro/oscuro de la app -- Mermaid con fondo oscuro se veia mal (el
+   subgrafo salia con un rojizo que Mermaid usa de base y no se ajustaba
+   bien), asi que se opto por dejarlo siempre en fondo claro mientras se
+   ajustan los colores con calma. */
+.bs-diagrama{
+  background:#fff;border:1px solid var(--border);border-radius:9px;
+  padding:14px;margin:4px 0 16px;overflow-x:auto;
+}
+.bs-diagrama svg{display:block;margin:0 auto;max-width:100%}

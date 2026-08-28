@@ -64,6 +64,10 @@ export function montar() {
     // dejaba atrapado al usuario, que perdia sus resultados por consultarla.
     ayudaVolver = cuerpo.innerHTML;
     cuerpo.innerHTML = AYUDA;
+    // el diagrama se escribe como texto plano dentro de [data-mermaid]; se
+    // renderiza aparte, despues de insertar el HTML, para no bloquear la
+    // apertura del panel mientras Mermaid procesa
+    dibujarDiagramas();
     // quien abre la ayuda no supo que preguntar; si luego reformula, es que
     // le hizo falta -- y eso no se ve mirando solo las busquedas
     evento('info', ultima || null);
@@ -537,6 +541,52 @@ const AYUDA = `
      —financiación de campaña, encuestas, biografías de candidatos, hora de
      instalación de las mesas— se indica como tal en lugar de inferirse: la
      única fuente son los resultados oficiales del Tribunal Electoral.</p>
+
+  <div class="bs-ayuda-sep"><span>Cómo funciona por dentro</span></div>
+
+  <p>El sistema no envía cada pregunta a un modelo de lenguaje para que
+     genere una respuesta. Ese enfoque sería inviable con miles de consultas
+     simultáneas: generar texto token a token es lento y consume una
+     cantidad de cómputo considerable por cada palabra. En su lugar, el
+     proceso se divide en dos fases con costos muy distintos entre sí.</p>
+
+  <div class="bs-diagrama" data-mermaid>
+%%{init: {'theme':'base', 'themeVariables': {
+  'background': '#ffffff',
+  'primaryColor': '#f5f6f8',
+  'primaryTextColor': '#141a21',
+  'primaryBorderColor': '#dce0e6',
+  'lineColor': '#5B8DEF',
+  'clusterBkg': '#ffffff',
+  'clusterBorder': '#dce0e6',
+  'edgeLabelBackground': '#ffffff',
+  'fontFamily': 'Barlow, system-ui, sans-serif'
+}}}%%
+graph LR
+  subgraph F1[" Fase 1 · Indexar — usa GPU, por lotes "]
+    A[Datos electorales<br/>y frases de ejemplo] --> B[(Índice vectorial)]
+  end
+  subgraph F2[" Fase 2 · Responder — sin GPU, por consulta "]
+    C[Pregunta] --> D[Comparación de vectores] --> E[Resultado]
+  end
+  B -. índice ya construido .-> D
+
+  style F1 fill:#ffffff,stroke:#dce0e6,color:#141a21
+  style F2 fill:#ffffff,stroke:#dce0e6,color:#141a21
+  style A fill:#f5f6f8,stroke:#dce0e6,color:#141a21
+  style B fill:#f5f6f8,stroke:#dce0e6,color:#141a21
+  style C fill:#f5f6f8,stroke:#dce0e6,color:#141a21
+  style D fill:#f5f6f8,stroke:#dce0e6,color:#141a21
+  style E fill:#f5f6f8,stroke:#dce0e6,color:#141a21
+  </div>
+
+  <p class="sub">La Fase 1 ocurre por lotes, cuando cambian los datos o el
+     vocabulario reconocido: no tiene que responder a nadie en el momento,
+     así que puede tomarse su tiempo. La Fase 2 ocurre en cada pregunta y
+     nunca vuelve a usar la GPU para indexar nada nuevo — solo compara la
+     pregunta, ya convertida en vector, contra lo que la Fase 1 dejó
+     construido. Esa comparación es una multiplicación de matriz, una
+     operación de milisegundos, no una generación de texto.</p>
 </div>`;
 
 /* ── historial ──────────────────────────────────────────────────
@@ -1567,4 +1617,22 @@ function quizaLanzar(ultimoBoton) {
     caja.classList.remove('conversando');
     consultar(ultima, accion, undefined, undefined, undefined, nivel);
   }, rapido ? 0 : 520);
+}
+
+/**
+ * Renderiza los diagramas Mermaid de la ayuda. Cada contenedor
+ * [data-mermaid] trae su definicion como TEXTO PLANO dentro del propio
+ * HTML; Mermaid la reemplaza por el SVG correspondiente.
+ *
+ * Se llama despues de insertar el HTML de la ayuda, nunca antes: Mermaid
+ * necesita que el nodo ya este en el DOM para medir el texto y calcular el
+ * tamaño del SVG.
+ */
+function dibujarDiagramas() {
+  if (!window.mermaid) return;      // el CDN pudo no cargar aun
+  const nodos = document.querySelectorAll('[data-mermaid]');
+  if (!nodos.length) return;
+  try {
+    window.mermaid.run({ nodes: nodos });
+  } catch { /* si falla, se queda el texto plano visible -- no rompe nada */ }
 }
