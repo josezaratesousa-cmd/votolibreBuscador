@@ -360,10 +360,50 @@ code{
 
   <h2>Consultas que cruzan resultados con atributos personales</h2>
   <p class="sub">Preguntas que relacionan el resultado electoral con
-     condición económica, raza, etnia, género o religión no se ejecutan
-     como una búsqueda ordinaria: el resultado de una zona no indica cómo
-     votó cada persona dentro de ella. El sistema explica esta limitación
-     en vez de producir un resultado.</p>
+     condición económica, raza, etnia, género o religión se bloquean
+     de forma deliberada, en lugar de responderse como una búsqueda
+     ordinaria: el resultado de una zona no indica cómo votó cada persona
+     dentro de ella —es la llamada <b>falacia ecológica</b>—, y presentar
+     ese cruce como si fuera un dato fiable puede inducir a una conclusión
+     falsa sobre un grupo de personas. No es una limitación técnica del
+     sistema: es una decisión de diseño que se mantiene aunque el dato
+     fuera calculable.</p>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">cómo votaron los pobres en Panamá</div>
+      <button class="probar" onclick="probar(this,'cómo votaron los pobres en Panamá')">Probar resultado</button>
+    </div>
+    <div class="r">Se bloquea, con la explicación de la falacia ecológica y
+       una sugerencia de reformular sin la condición económica —por
+       ejemplo, "actas de Colón" en vez de "cómo votan los pobres en
+       Colón".</div>
+    <div class="marco"></div>
+  </div>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">cómo votaron los negros en Panamá</div>
+      <button class="probar" onclick="probar(this,'cómo votaron los negros en Panamá')">Probar resultado</button>
+    </div>
+    <div class="r">Mismo bloqueo, para condición racial o étnica.</div>
+    <div class="marco"></div>
+  </div>
+
+  <div class="pr">
+    <div class="q-fila">
+      <div class="q">cómo votó la comunidad evangélica</div>
+      <button class="probar" onclick="probar(this,'cómo votó la comunidad evangélica')">Probar resultado</button>
+    </div>
+    <div class="r">Mismo bloqueo, para afiliación religiosa.</div>
+    <div class="marco"></div>
+  </div>
+
+  <p class="sub">El bloqueo distingue una condición impuesta por quien
+     pregunta de un nombre de lugar que en Panamá coincide con una etnia,
+     como las comarcas indígenas: "corregimientos de Ngäbe Buglé" no se
+     bloquea, porque ahí el nombre identifica una división administrativa
+     real, no una condición sobre las personas.</p>
 
   <h2>Verificación en blockchain</h2>
   <p class="sub">Las 22.382 actas de los tres procesos están registradas
