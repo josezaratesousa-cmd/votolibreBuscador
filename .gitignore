@@ -1,20 +1,17 @@
-# fuentes y artefactos pesados: se regeneran con php/build_*.php
-data/csv/
-data/*.xlsx
-data/*.zip
-data/build/
+# ── Credenciales ────────────────────────────────────────────────
+config/
+*.ini
+*.pem
+*.key
+
+# ── Datos ───────────────────────────────────────────────────────
+# El repositorio publica el codigo, no los datos electorales.
+# Los catalogos y todo lo derivado se regeneran con php/regenerar.sh
+# a partir de los CSV del Tribunal Electoral.
+data/*
+!data/geo_provincias.json
+
+# ── Artefactos y ruido local ────────────────────────────────────
 *.zip
 error_log
-config/
-
-# indice de atestaciones: se regenera desde Stamping, no versionarlo
-data/blockchain/
-
-# bloques descargados de IPFS: son cache, se vuelven a bajar solos
-data/ipfs/
-
-# señales del experto: se regeneran con php/experto.py
-data/experto/
-
-data/semejanza/
-data/coherencia/
+*.log
