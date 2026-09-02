@@ -1,11 +1,18 @@
 # No servir fuentes ni artefactos del módulo por HTTP
-<FilesMatch "\.(zip|csv|xlsx|log)$">
+<FilesMatch "\.(zip|csv|xlsx|log|ini|env|pem|key|p12|pfx)$">
   Require all denied
 </FilesMatch>
 <Files "error_log">
   Require all denied
 </Files>
 Options -Indexes
+
+# Credenciales: el directorio completo, no solo por extension.
+<IfModule mod_alias.c>
+  RedirectMatch 404 /panama/config/
+  RedirectMatch 404 /\.git
+</IfModule>
+
 
 # Mientras el módulo está en desarrollo: nada de caché en código ni datos.
 # Con módulos ES el navegador puede quedarse con una mezcla de versiones
