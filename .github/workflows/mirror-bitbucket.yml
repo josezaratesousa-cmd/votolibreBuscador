@@ -1,0 +1,27 @@
+name: Mirror to Bitbucket
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  delete:
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-bitbucket
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to Bitbucket
+        env:
+          BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
+        run: |
+          URL="https://x-bitbucket-api-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/quanticvision/votolibrebuscador.git"
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          git push --prune "$URL" '+refs/remotes/origin/*:refs/heads/*' '^refs/remotes/origin/HEAD' '+refs/tags/*:refs/tags/*'
